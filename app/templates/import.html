@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Import an estimate</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <nav><a href="/">Home</a></nav>
+  <h1>Import a lump-sum estimate</h1>
+  <p>The check re-adds every line, flags a stated total that does not match, flags lines with no quantity, and flags a missing overhead or profit line.</p>
+</header>
+<main>
+  <form method="post" action="/import" enctype="multipart/form-data">
+    <label>CSV <input type="file" name="file" accept=".csv,text/csv"></label>
+    <label>Or paste<textarea name="pasted" rows="8"></textarea></label>
+    <button type="submit">Leave both empty to load the 880 sq ft addition fixture</button>
+  </form>
+</main>
+</body>
+</html>

@@ -1,0 +1,45 @@
+:root {
+  --paper: #f6f3ec;
+  --ink: #1c1915;
+  --muted: #5c564c;
+  --line: #d9d2c5;
+  --blue: #1e4d7b;
+  --accept: #1d6b45;
+  --check: #8a5a12;
+  --unknown: #5e584e;
+  --bad: #8d2b2b;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.45 "Segoe UI", system-ui, sans-serif; }
+header, main { width: min(1100px, calc(100% - 2rem)); margin: 0 auto; }
+header { padding: 1.2rem 0 0.4rem; }
+h1, h2, h3 { font-family: Georgia, serif; font-weight: 600; }
+a { color: var(--blue); }
+nav a { margin-right: 1rem; }
+.banner { background: #fff; border: 1px solid var(--line); padding: 0.7rem 0.9rem; }
+table { width: 100%; border-collapse: collapse; background: #fff; }
+th, td { border-bottom: 1px solid var(--line); text-align: left; padding: 0.45rem 0.4rem; vertical-align: top; }
+th { font-size: 0.78rem; letter-spacing: 0.03em; text-transform: uppercase; color: var(--muted); }
+.num { text-align: right; white-space: nowrap; }
+.bucket { font-weight: 700; }
+.bucket.accept { color: var(--accept); }
+.bucket.check { color: var(--check); }
+.bucket.unknown, .bucket.lump { color: var(--unknown); }
+.cardgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.6rem; }
+.card { background: #fff; border: 1px solid var(--line); padding: 0.7rem; }
+.card strong { display: block; font-family: Georgia, serif; font-size: 1.15rem; }
+.warn { background: #fff6e8; border: 1px solid #e2c48a; padding: 0.6rem 0.8rem; }
+.stale { color: var(--bad); font-weight: 700; }
+.crop { max-width: 280px; border: 1px solid var(--line); }
+form.inline { display: inline; }
+button, .btn { background: var(--blue); color: #fff; border: 0; padding: 0.4rem 0.7rem; cursor: pointer; text-decoration: none; display: inline-block; }
+button.quiet, .quiet { background: transparent; color: var(--blue); border: 1px solid var(--blue); }
+label { display: block; margin: 0.35rem 0; }
+input, select, textarea { font: inherit; padding: 0.3rem; }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+@media (max-width: 800px) { .split { grid-template-columns: 1fr; } }
+footer { color: var(--muted); padding: 2rem 0; font-size: 0.9rem; }
+@media print {
+  nav, form, .noprint { display: none; }
+  body { background: #fff; }
+}
