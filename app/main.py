@@ -59,6 +59,7 @@ from app.estimate import (
 )
 from app.exports import job_csv, write_client_pdf, write_contractor_pdf
 from app.money import money, protected_bid, sanity, score_lines, waterfall
+from app.permits import compute_permits, load_fees, permit_direct_line
 from app.pricing import find_benchmark, history_range, is_stale, load_catalog, validity_warnings
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -132,6 +133,7 @@ def blank_job(user_id: int, company_id: int, **extra):
         "excluded_json": "[]",
         "production_json": "{}",
         "waste_json": "{}",
+        "permits_json": "{}",
     }
     base.update(extra)
     return base
@@ -153,6 +155,24 @@ def all_jobs(conn, company_id=None):
             }
         )
     return rows
+
+
+def _permit_sheet(row, bid_cents):
+    saved = loads(row, "permits_json", {}) or {}
+    toggles = saved.get("toggles") or {}
+    override = saved.get("valuation")
+    valuation = override if override not in (None, "") else (None if bid_cents is None else Decimal(bid_cents) / Decimal(100))
+    return compute_permits(
+        valuation=valuation,
+        column=saved.get("column") or "energy_da",
+        sqft=row["sqft"],
+        circuits=saved.get("circuits"),
+        fixtures=saved.get("fixtures"),
+        registers=saved.get("registers"),
+        conditioned_sf=saved.get("conditioned_sf"),
+        existing_sf=saved.get("existing_sf"),
+        toggles=toggles,
+    )
 
 
 def compose(conn, row, user):
@@ -201,6 +221,25 @@ def compose(conn, row, user):
         wf = waterfall(direct, oh, cont, profit) if percents_set else None
         bid = wf["bid_cents"] if wf and not blockers else None
         waterfall_active = bid is not None
+    permit_sheet = _permit_sheet(row, bid)
+    permit_cents = permit_sheet.get("total_cents") or 0
+    if permit_cents:
+        direct += permit_cents
+        high_direct += permit_cents
+        if row["kind"] == "import" and row["use_waterfall"] and percents_set:
+            wf = waterfall(direct, oh, cont, profit)
+            bid = wf["bid_cents"]
+            waterfall_active = True
+        elif row["kind"] == "import":
+            bid = direct
+            wf = waterfall(scope_direct + permit_cents, oh, cont, profit) if percents_set else None
+        else:
+            wf = waterfall(direct, oh, cont, profit) if percents_set else None
+            bid = wf["bid_cents"] if wf and not blockers else None
+            waterfall_active = bid is not None
+        permit_line = permit_direct_line(permit_sheet)
+        if permit_line:
+            enriched.append(permit_line)
     if bid is not None:
         update_job(conn, row["id"], {"bid_cents": bid})
     comparable = row["kind"] == "import"
@@ -269,6 +308,8 @@ def compose(conn, row, user):
         "percents_set": percents_set,
         "is_stale": is_stale,
         "today": today,
+        "permits": permit_sheet,
+        "permit_inputs": loads(row, "permits_json", {}) or {},
     }
 
 
@@ -723,6 +764,53 @@ def job_settings(request: Request, job_id: str, name: str = Form(""), trade: str
     return RedirectResponse(f"/jobs/{job_id}?toast=Job+updated#overview", status_code=303)
 
 
+@app.post("/jobs/{job_id}/permits")
+def save_permits(
+    request: Request,
+    job_id: str,
+    valuation: str = Form(""),
+    column: str = Form("energy_da"),
+    circuits: str = Form(""),
+    fixtures: str = Form(""),
+    registers: str = Form(""),
+    conditioned_sf: str = Form(""),
+    existing_sf: str = Form(""),
+    school: str = Form(""),
+    fire: str = Form(""),
+    fire_developer: str = Form(""),
+    fuel_mod: str = Form(""),
+    planning_zcr: str = Form(""),
+    planning_spr: str = Form(""),
+):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    if not owned_job(conn, actor, job_id):
+        return missing(request, actor)
+    def optional_number(raw: str):
+        raw = (raw or "").strip().replace(",", "")
+        return raw if raw else None
+    payload = {
+        "valuation": optional_number(valuation),
+        "column": column if column in {"energy_da", "energy"} else "energy_da",
+        "circuits": optional_number(circuits),
+        "fixtures": optional_number(fixtures),
+        "registers": optional_number(registers),
+        "conditioned_sf": optional_number(conditioned_sf),
+        "existing_sf": optional_number(existing_sf),
+        "toggles": {
+            "school": bool(school),
+            "fire": bool(fire),
+            "fire_developer": bool(fire_developer),
+            "fuel_mod": bool(fuel_mod),
+            "planning_zcr": bool(planning_zcr),
+            "planning_spr": bool(planning_spr),
+        },
+    }
+    update_job(conn, job_id, {"permits_json": json.dumps(payload)})
+    return RedirectResponse(f"/jobs/{job_id}?toast=Permit+fees+saved#permits", status_code=303)
+
+
 @app.post("/jobs/{job_id}/delete")
 def remove_job(request: Request, job_id: str):
     actor, conn, denied = gate(request)
@@ -965,7 +1053,7 @@ def prices(request: Request):
     if not log_path.exists():
         log_path = ROOT / "data" / "fetch_log.json"
     log = json.loads(log_path.read_text())
-    return render(request, "prices.html", "Price Book", actor, page="prices", catalog=catalog, log=log, today=TODAY(), is_stale=is_stale)
+    return render(request, "prices.html", "Price Book", actor, page="prices", catalog=catalog, log=log, today=TODAY(), is_stale=is_stale, permit_fees=load_fees())
 
 
 @app.get("/metrics", response_class=HTMLResponse)

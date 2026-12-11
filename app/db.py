@@ -82,7 +82,8 @@ CREATE TABLE IF NOT EXISTS jobs (
   labor_excluded_json TEXT DEFAULT '[]',
   excluded_json TEXT DEFAULT '[]',
   production_json TEXT DEFAULT '{}',
-  waste_json TEXT DEFAULT '{}'
+  waste_json TEXT DEFAULT '{}',
+  permits_json TEXT DEFAULT '{}'
 );
 """
 
@@ -91,6 +92,7 @@ JOB_FIELDS = (
     "fire_zone", "status", "demo", "bid_cents", "valid_through", "created", "result_json",
     "choices_json", "checklist_json", "actuals_json", "reference_json", "baseline_json",
     "acknowledge", "use_waterfall", "labor_excluded_json", "excluded_json", "production_json", "waste_json",
+    "permits_json",
 )
 
 
@@ -115,6 +117,7 @@ def _add(db, table: str, name: str, ddl: str):
 def _migrate(db):
     if "jobs" in {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}:
         _add(db, "jobs", "company_id", "INTEGER")
+        _add(db, "jobs", "permits_json", "TEXT DEFAULT '{}'")
     if "users" in {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}:
         _add(db, "users", "company_id", "INTEGER")
         _add(db, "users", "email", "TEXT")

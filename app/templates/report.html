@@ -8,6 +8,7 @@
     <a href="#pricing">Pricing</a>
     <a href="#profit">Profit</a>
     <a href="#checklist">Checklist</a>
+    <a href="#permits">Permits</a>
     <a href="#proposal">Client Proposal</a>
   </nav>
 
@@ -260,6 +261,55 @@
     {% else %}
       <p class="empty">Pick a project type to load the checklist.</p>
     {% endfor %}
+  </section>
+
+  <section id="permits" class="tab-panel">
+    <h2>LA County unincorporated permit fees</h2>
+    <p>{{ permits.table_note }} {{ permits.dapts }}</p>
+    {% if permits.band %}
+      <p class="warn">Cited estimate band for the valuation fees: {{ money(permits.band.low_cents) }} (energy only) to {{ money(permits.band.high_cents) }} (energy and disabled access). The figure used in this bid is the column you select, plus any trade counts and optional lines you turn on.</p>
+    {% endif %}
+    <form method="post" action="/jobs/{{ job.id }}/permits" class="noprint">
+      <label>Permit valuation, dollars
+        <input name="valuation" inputmode="decimal" value="{% if permits.valuation is not none %}{{ permits.valuation }}{% endif %}">
+      </label>
+      <p class="muted">Defaults to this job's bid before permit fees are added. The County plan check engineer sets the official valuation. The County's own $/sf guide sheet was not found.</p>
+      <label><input type="radio" name="column" value="energy_da" {% if permits.column == 'energy_da' %}checked{% endif %}> Energy and disabled access</label>
+      <label><input type="radio" name="column" value="energy" {% if permits.column == 'energy' %}checked{% endif %}> Energy only</label>
+      <label>Electrical branch circuits <input name="circuits" inputmode="numeric" value="{{ permit_inputs.circuits or '' }}"></label>
+      <label>Plumbing fixtures <input name="fixtures" inputmode="numeric" value="{{ permit_inputs.fixtures or '' }}"></label>
+      <label>Air registers <input name="registers" inputmode="numeric" value="{{ permit_inputs.registers or '' }}"></label>
+      <label>Conditioned square feet <input name="conditioned_sf" inputmode="decimal" value="{{ permit_inputs.conditioned_sf or '' }}"></label>
+      <p class="muted">Leave the counts blank and those permits are not priced. Counts are not guessed. Job square feet: {{ job.sqft or "not set" }}.</p>
+      <h3>Optional, off until you confirm the parcel</h3>
+      {% set t = permit_inputs.toggles or {} %}
+      <label><input type="checkbox" name="school" value="1" {% if t.school %}checked{% endif %}> AVUHSD school fee. Confirm it applies to this parcel. Only additions over 500 sf, then on the whole square footage.</label>
+      <label><input type="checkbox" name="fire" value="1" {% if t.fire %}checked{% endif %}> County Fire plan review and inspection. Confirm it applies to this parcel.</label>
+      <label><input type="checkbox" name="fire_developer" value="1" {% if t.fire_developer %}checked{% endif %}> Fire developer fee, Antelope Valley. Confirm it applies to this parcel.</label>
+      <label>Existing structure, square feet <input name="existing_sf" inputmode="decimal" value="{{ permit_inputs.existing_sf or '' }}"></label>
+      <label><input type="checkbox" name="fuel_mod" value="1" {% if t.fuel_mod %}checked{% endif %}> Fuel modification. Confirm it applies to this parcel. Only when the addition is 50% or more of the existing structure.</label>
+      <label><input type="checkbox" name="planning_zcr" value="1" {% if t.planning_zcr %}checked{% endif %}> Regional Planning, zoning conformance review. Confirm it applies to this parcel.</label>
+      <label><input type="checkbox" name="planning_spr" value="1" {% if t.planning_spr %}checked{% endif %}> Regional Planning, residential site plan review. Confirm it applies to this parcel.</label>
+      <button type="submit">Update permit fees</button>
+    </form>
+    {% if permits.total_cents is not none %}
+      <p>Total in this bid: <strong>{{ money(permits.total_cents) }}</strong>. Part 1 is {{ money(permits.part1_cents) }}.</p>
+    {% else %}
+      <p class="empty">No permit total yet. Enter a valuation.</p>
+    {% endif %}
+    <div class="table-wrap">
+    <table>
+      <tr><th>Line</th><th>Formula</th><th>Amount</th><th>Source</th></tr>
+      {% for line in permits.lines %}
+      <tr>
+        <td>{{ line.name }}{% if line.part == 'not_found' %} <span class="stale">not found</span>{% elif line.note %} <br><small>{{ line.note }}</small>{% endif %}</td>
+        <td>{{ line.formula }}{% if line.quote %}<br><small class="muted">{{ line.quote }}</small>{% endif %}</td>
+        <td class="num">{{ line.amount }}</td>
+        <td>{% if line.source_url %}<a href="{{ line.source_url }}">{{ line.source_title }}</a><br><small>{{ line.effective_date }} · {{ line.jurisdiction }}</small>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    </div>
   </section>
 
   <section id="proposal" class="tab-panel">

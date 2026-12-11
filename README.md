@@ -64,6 +64,8 @@ Not read, and not filled in:
 - Lowe's search returned HTTP 403 Access Denied.
 - The BLS OEWS May 2025 metro file and the Los Angeles HTML table returned HTTP 403 or a table index, not the wage rows. There is no BLS wage in the database.
 
+Permit fees for unincorporated LA County are a separate cited schedule in `data/permit_fees.json`, with the County valuation table in `data/permit_valuation_table.json`. The Permits tab on a job looks up building permit and plan check from that table, adds issuance, CBSC, and any electrical, plumbing, or mechanical counts you enter. Optional school, fire, and planning lines stay off until you confirm they apply to the parcel. Anything without a source is marked not found. The total is an estimate; DAPTS is the official fee. It is one direct-cost line in the waterfall. The client proposal shows that line as Permits & fees, with no sources and no formulas.
+
 A retail shelf price, when one is present, is a ceiling. Your own number is labeled **your price** and overrides the cited one. A line with no price is **needs price**, stays out of the total, and is counted in dollars at risk. Production rates are contractor input. None were estimated.
 
 Prices older than 30 days are marked. The client proposal says **Price valid through** a date you can edit (30 days unless you change it). The contractor view warns when a cited price on that job is already older than the validity window, or will pass 30 days before the proposal expires.

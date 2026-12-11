@@ -48,4 +48,26 @@
 {% endfor %}
 </ul>
 <p>Refresh with <code>python scripts/refresh_prices.py</code>.</p>
+<h2 id="permit-fees">Permit fees, LA County unincorporated</h2>
+<p>{{ permit_fees.rule }} {{ permit_fees.scope }}. Read {{ permit_fees.generated }}.</p>
+<div class="table-wrap">
+<table>
+  <tr><th>Fee</th><th>Jurisdiction</th><th>Effective</th><th>Amount</th><th>Source</th></tr>
+  {% for row in permit_fees.fees %}
+  <tr>
+    <td>{{ row.fee_name }}<br><small class="muted">{{ row.formula_rate }}</small></td>
+    <td>{{ row.jurisdiction }}</td>
+    <td>{{ row.effective_date }}</td>
+    <td class="num">{% if row.amount is not none %}{{ row.amount }} {{ row.unit }}{% else %}see formula{% endif %}</td>
+    <td><a href="{{ row.source_url }}">{{ row.source_title }}</a><br><small>{{ row.quote }}</small></td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+<h3>Not found</h3>
+<ul>
+{% for row in permit_fees.not_found %}
+  <li><strong>{{ row.item }}</strong> — not found. {{ row.tried }}</li>
+{% endfor %}
+</ul>
 {% endblock %}
