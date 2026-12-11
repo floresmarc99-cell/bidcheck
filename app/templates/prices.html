@@ -1,0 +1,305 @@
+{% extends "base.html" %}
+{% block content %}
+{% include "trends_card.html" %}
+<p>{{ catalog.retail_note }}</p>
+<p>{{ catalog.production_note }}</p>
+<h2>Records read on {{ catalog.retrieved }}</h2>
+<div class="table-wrap">
+<table>
+  <tr><th>Item</th><th>Price</th><th>Type</th><th>Place</th><th>Date</th><th>Source</th></tr>
+  {% for row in catalog.records %}
+  <tr>
+    <td>{{ row.item }}</td>
+    <td class="num">${{ "%.2f"|format(row.price) }} / {{ row.unit }}</td>
+    <td>{{ row.price_type }}</td>
+    <td>{{ row.location }}</td>
+    <td>{{ row.price_date or "no date on the page" }}<br>retrieved {{ row.date_retrieved }}
+      {% if is_stale(row, today) %}<br><span class="stale">Older than 30 days</span>{% endif %}
+    </td>
+    <td><a href="{{ row.source_url }}">{{ row.source_name }}</a><br><small>{{ row.notes }}</small></td>
+  </tr>
+  {% else %}
+  <tr><td colspan="6">No cited prices are loaded.</td></tr>
+  {% endfor %}
+</table>
+</div>
+<h2>Whole-building ranges</h2>
+<p>Contractor-published ballparks. Not an official index. Not used to build a line price.</p>
+<div class="table-wrap">
+<table>
+  <tr><th>Range</th><th>$/sq ft</th><th>Published</th><th>Source</th></tr>
+  {% for row in catalog.benchmarks %}
+  <tr>
+    <td>{{ row.publisher }} — {{ row.label }}</td>
+    <td>{{ row.low|int }}–{{ row.high|int }}{% if row.high_open %}+{% endif %}</td>
+    <td>{{ row.published_date }}{% if row.modified_date %}<br>modified {{ row.modified_date }}{% endif %}
+      {% if is_stale(row, today) %}<br><span class="stale">Older than 30 days</span>{% endif %}
+    </td>
+    <td><a href="{{ row.source_url }}">page</a></td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+<h2>Sources that failed</h2>
+<ul>
+{% for row in log.attempts %}
+  <li><strong>{{ row.source }}</strong> — {{ row.result }} <a href="{{ row.url }}">link</a></li>
+{% else %}
+  <li>No failed reads are logged.</li>
+{% endfor %}
+</ul>
+<p>Refresh with <code>python scripts/refresh_prices.py</code>.</p>
+<h2 id="materials">Materials</h2>
+<p>{{ materials.checked_label }}. {{ materials.price_count }} listed prices, {{ materials.item_count }} items in {{ materials.categories|length }} categories. Averages use only listings that could be converted to a real unit. A price marked per listing as sold is the package as titled, not a per-foot or per-piece rate. A listing whose pack size or square feet isn't shown is greyed out and left out of the average. Nothing here is estimated.</p>
+<p class="muted">No earlier week is on file, so there is no change since last week yet. A later check appends a row to the history (item, date, average, count).</p>
+<div class="filters" id="material-filters">
+  <label>Search <input id="material-search" type="search" placeholder="Item, spec, or seller"></label>
+  <label>Category
+    <select id="material-category">
+      <option value="">All categories</option>
+      {% for group in materials.categories %}
+      <option value="{{ group.name }}">{{ group.name }}</option>
+      {% endfor %}
+      <option value="LA concrete &amp; site">LA concrete &amp; site</option>
+    </select>
+  </label>
+  <label class="check"><input type="checkbox" id="material-local"> LA-local</label>
+  <label class="check"><input type="checkbox" id="material-single"> Single source</label>
+</div>
+<details class="history">
+  <summary>Price history</summary>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Item</th><th>Date</th><th>Average</th><th>Count</th><th>Since previous check</th></tr>
+    {% for row in materials.history %}
+    <tr>
+      <td>{{ row.item }}</td>
+      <td>{{ row.date }}</td>
+      <td class="num">{% if row.average %}{{ row.average }}{% else %}—{% endif %}</td>
+      <td class="num">{{ row.count }}</td>
+      <td class="muted">No earlier week</td>
+    </tr>
+    {% endfor %}
+  </table>
+  </div>
+</details>
+{% for group in materials.categories %}
+<h3 data-cat-heading="{{ group.name }}">{{ group.name }}</h3>
+{% for item in group.entries %}
+<details class="material" data-category="{{ item.category }}" data-local="{{ '1' if item.has_local else '0' }}" data-single="{{ '1' if item.single_source else '0' }}" data-name="{{ (item.item ~ ' ' ~ item.spec ~ ' ' ~ item.listings|map(attribute='seller')|join(' '))|lower }}">
+  <summary>
+    <span class="material-name">{{ item.item }}</span>
+    <span class="muted">{{ item.spec }}</span>
+    {% if item.no_price %}
+      <span class="badge warn">no price found</span>
+    {% elif item.listing_as_sold %}
+      <span class="material-avg">{{ item.avg }}</span>
+      <span class="badge warn">per listing as sold, see product title</span>
+      <span class="muted">{{ item.low }}–{{ item.high }}</span>
+      <span class="muted">{{ item.sources_count }} source{% if item.sources_count != 1 %}s{% endif %}</span>
+      {% if item.single_source %}<span class="badge warn">single source</span>{% endif %}
+    {% else %}
+      <span class="material-avg">{{ item.avg }} {{ item.unit }}</span>
+      <span class="muted">{{ item.low }}–{{ item.high }}</span>
+      <span class="muted">{{ item.sources_count }} source{% if item.sources_count != 1 %}s{% endif %}</span>
+      {% if item.single_source %}<span class="badge warn">single source</span>{% endif %}
+    {% endif %}
+  </summary>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Seller</th><th>Product</th><th>Price</th><th>Unit conversion</th><th>Where</th><th>Source</th></tr>
+    {% for row in item.listings %}
+    <tr class="{% if row.excluded %}excluded{% endif %}">
+      <td>{{ row.seller }}</td>
+      <td>{{ row.product }}{% if row.sku %}<br><small class="muted">{{ row.sku }}</small>{% endif %}</td>
+      <td class="num">{% if row.listing_as_sold %}{{ row.price }} per listing as sold, see product title{% elif row.normalized_price %}{{ row.normalized_price }} {{ row.normalized_unit }}{% else %}{{ row.price }} {{ row.unit }}{% endif %}</td>
+      <td>{% if row.excluded %}{{ row.reason }}{% elif row.listing_as_sold %}Pack or length stays in the product title{% elif row.conversion %}{{ row.conversion }} from {{ row.price }} {{ row.unit }}{% else %}Listed {{ row.price }} {{ row.unit }}{% endif %}</td>
+      <td><span class="badge {% if row.badge == 'LA-local' %}local{% else %}national{% endif %}">{{ row.badge }}</span>{% if row.batch %}<br><small class="muted">{{ row.batch }}</small>{% endif %}</td>
+      <td>{% if row.url %}<a href="{{ row.url }}">listing</a>{% endif %}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6">no price found</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+</details>
+{% endfor %}
+{% endfor %}
+<h2 id="la-concrete" data-cat-heading="LA concrete & site">LA concrete &amp; site</h2>
+<p>Ready-mix by PSI, delivery and environmental fees, pumping, porta-potties, dumpsters, base materials, temporary fence, and equipment rental. Every row is LA-local. Only rows marked for the average are averaged. Cost-guide rows are labeled and left out. Suppliers with no posted price are a call list.</p>
+{% for group in materials.la_concrete.categories %}
+<h3 data-cat-heading="{{ group.name }}">{{ group.name }}</h3>
+{% for item in group.entries %}
+<details class="material" data-category="LA concrete & site" data-group="{{ group.name }}" data-local="1" data-single="{{ '1' if item.single_source else '0' }}" data-name="{{ (item.item ~ ' ' ~ item.spec ~ ' ' ~ item.listings|map(attribute='seller')|join(' ') ~ ' ' ~ item.calls|map(attribute='seller')|join(' '))|lower }}">
+  <summary>
+    <span class="material-name">{{ item.item }}</span>
+    <span class="badge local">LA-local</span>
+    {% if item.no_price %}
+      <span class="badge warn">no price found</span>
+    {% else %}
+      <span class="material-avg">{{ item.avg }} {{ item.unit }}</span>
+      <span class="muted">{{ item.low }}–{{ item.high }}</span>
+      <span class="muted">{{ item.n }} price{% if item.n != 1 %}s{% endif %}</span>
+      {% if item.single_source %}<span class="badge warn">single source</span>{% endif %}
+    {% endif %}
+  </summary>
+  {% if item.listings %}
+  <div class="table-wrap">
+  <table>
+    <tr><th>Seller</th><th>Product</th><th>Price</th><th>Note</th><th>Phone</th><th>Source</th></tr>
+    {% for row in item.listings %}
+    <tr class="{% if row.excluded %}excluded{% endif %}">
+      <td>{{ row.seller }} <span class="badge local">LA-local</span></td>
+      <td>{{ row.product }}{% if row.cost_guide %}<br><span class="badge warn">cost-guide reference</span>{% endif %}</td>
+      <td class="num">{% if row.normalized_price %}{{ row.normalized_price }} {{ row.normalized_unit }}{% elif row.price %}{{ row.price }} {{ row.unit }}{% else %}—{% endif %}</td>
+      <td>{% if row.excluded %}{{ row.reason }}. Not in the average.{% elif row.conversion %}{{ row.conversion }}{% else %}In the average.{% endif %}{% if row.notes %}<br><small class="muted">{{ row.notes }}</small>{% endif %}</td>
+      <td>{{ row.phone }}</td>
+      <td>{% if row.url %}<a href="{{ row.url }}">listing</a>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  </div>
+  {% endif %}
+  {% if item.calls %}
+  <h4>Call for a quote</h4>
+  <ul>
+  {% for call in item.calls %}
+    <li>{{ call.seller }}{% if call.phone %} — {{ call.phone }}{% endif %}{% if call.notes %} <span class="muted">{{ call.notes }}</span>{% endif %}</li>
+  {% endfor %}
+  </ul>
+  {% endif %}
+</details>
+{% endfor %}
+{% endfor %}
+<h3 data-cat-heading="no price found">No price found</h3>
+<p>Pass 2 searches that returned listings, none of which matched the item or the seller list. These are not prices.</p>
+<ul id="not-found-list">
+{% for row in materials.not_found %}
+  <li><strong>{{ row.search_tried }}</strong> <span class="muted">{{ row.category }}</span> — no price found. {{ row.listings_returned_but_none_matched_or_allowlisted }} listings were returned and not used.</li>
+{% endfor %}
+</ul>
+<script>
+(function () {
+  var search = document.getElementById("material-search");
+  var category = document.getElementById("material-category");
+  var localOnly = document.getElementById("material-local");
+  var singleOnly = document.getElementById("material-single");
+  function apply() {
+    var query = (search.value || "").trim().toLowerCase();
+    var cat = category.value;
+    var cards = document.querySelectorAll("details.material");
+    cards.forEach(function (el) {
+      var name = el.getAttribute("data-name") || "";
+      var ok = (!query || name.indexOf(query) !== -1)
+        && (!cat || el.getAttribute("data-category") === cat)
+        && (!localOnly.checked || el.getAttribute("data-local") === "1")
+        && (!singleOnly.checked || el.getAttribute("data-single") === "1");
+      el.hidden = !ok;
+    });
+    document.querySelectorAll("[data-cat-heading]").forEach(function (heading) {
+      var name = heading.getAttribute("data-cat-heading");
+      if (name === "no price found") {
+        heading.hidden = (cat !== "" && cat !== "no price found") || query !== "";
+        var list = document.getElementById("not-found-list");
+        if (list) list.hidden = heading.hidden;
+        return;
+      }
+      var any = false;
+      cards.forEach(function (el) {
+        var belongs = el.getAttribute("data-category") === name || el.getAttribute("data-group") === name;
+        if (!el.hidden && belongs) any = true;
+      });
+      heading.hidden = !any;
+    });
+  }
+  [search, category, localOnly, singleOnly].forEach(function (el) {
+    el.addEventListener("input", apply);
+    el.addEventListener("change", apply);
+  });
+})();
+</script>
+<section id="labor">
+<h2>Labor</h2>
+<h3>Wages by trade</h3>
+<p>OEWS medians and percentiles are the Los Angeles–Long Beach–Anaheim metro (area 31080), May 2025. The DIR total is labeled a public works ceiling. It is not a private billed rate. Antelope Valley does not have its own OEWS area.</p>
+<div class="table-wrap">
+<table class="wages">
+  <tr><th>Trade</th><th>OEWS p10</th><th>p25</th><th>Median</th><th>p75</th><th>p90</th><th>DIR prevailing total</th></tr>
+  {% for row in wages %}
+  <tr>
+    <td>{{ row.trade }}{% if row.oews %}<br><small class="muted">{{ row.oews.occupation }}</small>{% endif %}</td>
+    <td class="num">{% if row.oews %}{{ row.oews.hourly_p10 }}{% else %}—{% endif %}</td>
+    <td class="num">{% if row.oews %}{{ row.oews.hourly_p25 }}{% else %}—{% endif %}</td>
+    <td class="num">{% if row.oews %}{{ row.oews.hourly_median }}{% else %}—{% endif %}</td>
+    <td class="num">{% if row.oews %}{{ row.oews.hourly_p75 }}{% else %}—{% endif %}</td>
+    <td class="num">{% if row.oews %}{{ row.oews.hourly_p90 }}{% else %}—{% endif %}</td>
+    <td>{% if row.prevailing %}<strong>{{ row.prevailing.total_hourly_with_fringe }}</strong> <span class="badge">public works ceiling</span>
+      <br><small class="muted">{{ row.prevailing.classification }}</small>
+      {% if row.prevailing.total_is_computed.startswith('yes') %}<br><small>Total is basic plus listed employer payments. DIR residential sheets show the components.</small>{% endif %}
+      {% if row.prevailing.pearblossom_antelope_valley_note %}<br><small>{{ row.prevailing.pearblossom_antelope_valley_note }}</small>{% endif %}
+    {% else %}—{% endif %}</td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+<h3>Burden</h3>
+<p>Payroll taxes are the published employer rates. Workers' comp is WCIRB advisory pure premium by class code. <strong>Pure premium, policy rates run higher.</strong></p>
+<div class="table-wrap">
+<table>
+  <tr><th>Item</th><th>Class or scope</th><th>Rate</th><th>Who pays</th><th>Effective</th><th>Source</th></tr>
+  {% for row in burden %}
+  <tr>
+    <td>{{ row.item }}{% if row.category.startswith('Workers') %} <span class="badge">pure premium, policy rates run higher</span>{% endif %}</td>
+    <td>{{ row.class_code_or_scope }}</td>
+    <td class="num">{{ row.rate }} {{ row.unit_or_base }}</td>
+    <td>{{ row.who_pays }}</td>
+    <td>{{ row.effective_date }}</td>
+    <td><a href="{{ row.source_url }}">{{ row.source_name }}</a></td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+<h3>Hours per task</h3>
+<p>Cited hours stay a reference. A source from before 2010 is tagged older benchmark. Not-found and paid-source rows are listed and are not used as hours.</p>
+<div class="table-wrap">
+<table>
+  <tr><th>Task</th><th>Hours</th><th>Unit</th><th>Source</th><th>Year</th></tr>
+  {% for row in hours %}
+  <tr>
+    <td>{{ row.task }}
+      {% if row.older_benchmark %}<span class="badge">older benchmark</span>{% endif %}
+      {% if row.not_found %}<span class="badge warn">not found</span>{% endif %}
+      {% if row.paid_source %}<span class="badge warn">paid source</span>{% endif %}
+    </td>
+    <td class="num">{{ row.hours_per_unit or "—" }}</td>
+    <td>{{ row.unit }}</td>
+    <td>{% if row.source_url %}<a href="{{ row.source_url }}">{{ row.source }}</a>{% else %}{{ row.source }}{% endif %}</td>
+    <td>{{ row.source_date or "—" }}</td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+</section>
+<h2 id="permit-fees">Permit fees, LA County unincorporated</h2>
+<p>{{ permit_fees.rule }} {{ permit_fees.scope }}. Read {{ permit_fees.generated }}.</p>
+<div class="table-wrap">
+<table>
+  <tr><th>Fee</th><th>Jurisdiction</th><th>Effective</th><th>Amount</th><th>Source</th></tr>
+  {% for row in permit_fees.fees %}
+  <tr>
+    <td>{{ row.fee_name }}<br><small class="muted">{{ row.formula_rate }}</small></td>
+    <td>{{ row.jurisdiction }}</td>
+    <td>{{ row.effective_date }}</td>
+    <td class="num">{% if row.amount is not none %}{{ row.amount }} {{ row.unit }}{% else %}see formula{% endif %}</td>
+    <td><a href="{{ row.source_url }}">{{ row.source_title }}</a><br><small>{{ row.quote }}</small></td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+<h3>Not found</h3>
+<ul>
+{% for row in permit_fees.not_found %}
+  <li><strong>{{ row.item }}</strong> — not found. {{ row.tried }}</li>
+{% endfor %}
+</ul>
+{% endblock %}
