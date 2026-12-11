@@ -254,6 +254,7 @@ def match_line(line: dict, book: dict | None = None) -> dict | None:
         return None
     return {
         "item": item["item"],
+        "category": item.get("category") or "",
         "spec": item["spec"],
         "avg": item["avg"],
         "low": item["low"],

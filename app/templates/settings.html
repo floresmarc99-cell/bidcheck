@@ -34,6 +34,17 @@
   <label>Contingency % <input name="contingency" value="{{ user.contingency }}" inputmode="decimal"></label>
   <label>Profit / markup % <input name="profit" value="{{ user.profit }}" inputmode="decimal"></label>
   <label>Proposal stays valid, days <input name="validity_days" value="{{ user.validity_days }}" inputmode="numeric"></label>
+  <h2>Your crew rates</h2>
+  <p>When a rate is filled in, jobs use it instead of the public wage benchmark and label it your rate. A blank trade keeps the public figure as a reference only. Labor dollars are still not filled in automatically.</p>
+  {% for trade in crew_trades %}
+  <label>{{ trade.label }} ($/hr)
+    <input name="crew:{{ trade.occupation }}" value="{{ trade.rate }}" inputmode="decimal" placeholder="blank = public benchmark">
+  </label>
+  {% endfor %}
+  <label>Your burden %
+    <input name="burden_pct" value="{{ user.burden_pct }}" inputmode="decimal" placeholder="blank = not applied">
+  </label>
+  <p class="muted">Your burden percent overrides the public payroll and workers' comp benchmarks on a job and is labeled your rate. It is not added to a line until you price labor yourself.</p>
   <label>Wage basis
     <select name="wage_basis">
       <option value="" {% if not user.wage_basis %}selected{% endif %}>Not selected</option>

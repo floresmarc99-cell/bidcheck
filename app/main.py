@@ -58,6 +58,23 @@ from app.estimate import (
     unpriced,
 )
 from app.exports import job_csv, write_client_pdf, write_contractor_pdf
+from app.factors import (
+    NEXT_PPI_RELEASE,
+    PPI_NOTE,
+    PPI_SCHEDULE,
+    WASTE_LINE,
+    burden_rows,
+    filter_code,
+    hour_rows,
+    labor_reference,
+    ppi_summary,
+    ppi_warnings,
+    sales_tax,
+    utility_options,
+    wage_table,
+    waste_percent,
+    waste_range,
+)
 from app.materials import load_materials, match_line
 from app.money import money, protected_bid, sanity, score_lines, waterfall
 from app.permits import compute_permits, load_fees, permit_direct_line
@@ -135,6 +152,8 @@ def blank_job(user_id: int, company_id: int, **extra):
         "production_json": "{}",
         "waste_json": "{}",
         "permits_json": "{}",
+        "city": "",
+        "code_json": "{}",
     }
     base.update(extra)
     return base
@@ -156,6 +175,105 @@ def all_jobs(conn, company_id=None):
             }
         )
     return rows
+
+
+def _crew(user) -> dict:
+    raw = user.get("crew_json") if isinstance(user, dict) else "{}"
+    try:
+        data = json.loads(raw or "{}")
+    except json.JSONDecodeError:
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _annotate_lines(lines, waste, user):
+    crew = _crew(user)
+    burden = (user.get("burden_pct") or "").strip() if isinstance(user, dict) else ""
+    for line in lines:
+        category = WASTE_LINE.get(line.get("code") or "")
+        span = waste_range(category) if category else None
+        if span:
+            saved = waste.get(line["code"])
+            line["waste_factor"] = {
+                "category": category,
+                "low": span["low"],
+                "high": span["high"],
+                "midpoint": span["midpoint"],
+                "percent": waste_percent(category, saved if saved not in (None, "") else None),
+                "saved": saved not in (None, ""),
+                "sources": span["sources"],
+            }
+        ref = labor_reference(line, crew)
+        if ref and burden:
+            ref["burden_pct"] = burden
+            ref["burden_label"] = "your rate"
+        if ref:
+            line["labor_ref"] = ref
+
+
+def _sales_tax_view(row, lines) -> dict | None:
+    tax = sales_tax(row["city"] if row["city"] else "")
+    if not tax:
+        return None
+    material = sum(line.get("material_cents") or 0 for line in lines if line.get("code") != "permits_fees")
+    cents = int((Decimal(material) * tax["rate_percent"] / Decimal(100)).quantize(Decimal("1")))
+    return {**tax, "material_cents": material, "tax_cents": cents}
+
+
+def _code_view(row) -> dict:
+    saved = loads(row, "code_json", {}) or {}
+    inputs = {
+        "sf": saved.get("sf") if saved.get("sf") not in (None, "") else ("" if row["sqft"] is None else int(row["sqft"]) if float(row["sqft"]) == int(row["sqft"]) else row["sqft"]),
+        "climate_zone": saved.get("climate_zone") or "",
+        "bedrooms": saved.get("bedrooms") or "",
+        "sprinklers": saved.get("sprinklers") or "",
+        "fuel_or_garage": saved.get("fuel_or_garage") or "",
+        "hvac": saved.get("hvac") or "",
+    }
+    ready = inputs["sf"] not in ("", None) and str(inputs["climate_zone"]) != "" and inputs["bedrooms"] in {"yes", "no"} and inputs["sprinklers"] in {"yes", "no"} and inputs["fuel_or_garage"] in {"yes", "no"} and inputs["hvac"] in {"new", "extended"}
+    rules = []
+    if ready:
+        rules = filter_code(
+            sf=int(float(inputs["sf"])),
+            climate_zone=int(inputs["climate_zone"]),
+            bedrooms=inputs["bedrooms"] == "yes",
+            sprinklers=inputs["sprinklers"] == "yes",
+            fuel_or_garage=inputs["fuel_or_garage"] == "yes",
+            hvac=inputs["hvac"],
+        )
+    return {"inputs": inputs, "ready": ready, "rules": rules}
+
+
+def _apply_utilities(sheet, toggles):
+    extra = 0
+    for option in utility_options():
+        on = bool(toggles.get(option["key"]))
+        if not on:
+            continue
+        if option["fixed"]:
+            cents = int((Decimal(option["amount"]) * 100).quantize(Decimal("1")))
+            extra += cents
+            amount = option["amount"]
+        else:
+            cents = 0
+            amount = option["amount"]
+        sheet["lines"].append({
+            "name": f"{option['utility']}: {option['item']}",
+            "formula": option["quote"] or option["item"],
+            "amount": amount,
+            "quote": option["quote"],
+            "source_url": option["url"],
+            "source_title": option["utility"],
+            "effective_date": option["effective"],
+            "jurisdiction": option["utility"],
+            "part": "utility",
+            "note": option["note"],
+        })
+    if extra and sheet.get("total_cents"):
+        sheet["total_cents"] += extra
+    elif extra:
+        sheet["total_cents"] = extra
+    return sheet
 
 
 def _permit_sheet(row, bid_cents):
@@ -195,6 +313,7 @@ def compose(conn, row, user):
         ref = match_line(line, material_book)
         if ref:
             line["material_ref"] = ref
+    _annotate_lines(enriched, waste, user)
     today = TODAY()
     valid = datetime.strptime(row["valid_through"], "%Y-%m-%d").date() if row["valid_through"] else today
     created = datetime.fromisoformat(row["created"]).date() if row["created"] else today
@@ -227,7 +346,7 @@ def compose(conn, row, user):
         wf = waterfall(direct, oh, cont, profit) if percents_set else None
         bid = wf["bid_cents"] if wf and not blockers else None
         waterfall_active = bid is not None
-    permit_sheet = _permit_sheet(row, bid)
+    permit_sheet = _apply_utilities(_permit_sheet(row, bid), (loads(row, "permits_json", {}) or {}).get("toggles") or {})
     permit_cents = permit_sheet.get("total_cents") or 0
     if permit_cents:
         direct += permit_cents
@@ -316,6 +435,11 @@ def compose(conn, row, user):
         "today": today,
         "permits": permit_sheet,
         "permit_inputs": loads(row, "permits_json", {}) or {},
+        "utilities": utility_options(),
+        "sales_tax": _sales_tax_view(row, enriched),
+        "price_flags": ppi_warnings(enriched),
+        "code": _code_view(row),
+        "ppi_note": PPI_NOTE,
     }
 
 
@@ -539,7 +663,13 @@ def home(request: Request):
     if denied:
         return denied
     cards = job_cards(conn, actor)
-    return render(request, "dashboard.html", "Dashboard", actor, page="dashboard", jobs=cards, summary=status_counts(cards), money=money)
+    trends = ppi_summary()
+    return render(
+        request, "dashboard.html", "Dashboard", actor, page="dashboard", jobs=cards, summary=status_counts(cards), money=money,
+        trends=trends, ppi_note=PPI_NOTE, ppi_next=NEXT_PPI_RELEASE, ppi_schedule=PPI_SCHEDULE,
+        ppi_month=trends[0]["latest_month"] if trends else "",
+        ppi_preliminary=trends[0].get("latest_preliminary") if trends else "",
+    )
 
 
 @app.get("/jobs", response_class=HTMLResponse)
@@ -745,7 +875,7 @@ def report(request: Request, job_id: str):
 
 
 @app.post("/jobs/{job_id}/settings")
-def job_settings(request: Request, job_id: str, name: str = Form(""), trade: str = Form(""), project_type: str = Form(""), area_tier: str = Form(""), sqft: str = Form(""), fire_zone: str = Form(""), valid_through: str = Form(""), status: str = Form("draft"), acknowledge: str = Form(""), use_waterfall: str = Form("")):
+def job_settings(request: Request, job_id: str, name: str = Form(""), trade: str = Form(""), project_type: str = Form(""), area_tier: str = Form(""), sqft: str = Form(""), city: str = Form(""), fire_zone: str = Form(""), valid_through: str = Form(""), status: str = Form("draft"), acknowledge: str = Form(""), use_waterfall: str = Form("")):
     actor, conn, denied = gate(request)
     if denied:
         return denied
@@ -759,6 +889,7 @@ def job_settings(request: Request, job_id: str, name: str = Form(""), trade: str
         "trade": trade,
         "project_type": project_type,
         "area_tier": area_tier,
+        "city": city.strip(),
     }
     if name.strip():
         fields["name"] = name.strip()
@@ -787,6 +918,10 @@ def save_permits(
     fuel_mod: str = Form(""),
     planning_zcr: str = Form(""),
     planning_spr: str = Form(""),
+    water_meter: str = Form(""),
+    septic: str = Form(""),
+    sce: str = Form(""),
+    gas: str = Form(""),
 ):
     actor, conn, denied = gate(request)
     if denied:
@@ -811,10 +946,42 @@ def save_permits(
             "fuel_mod": bool(fuel_mod),
             "planning_zcr": bool(planning_zcr),
             "planning_spr": bool(planning_spr),
+            "water_meter": bool(water_meter),
+            "septic": bool(septic),
+            "sce": bool(sce),
+            "gas": bool(gas),
         },
     }
     update_job(conn, job_id, {"permits_json": json.dumps(payload)})
     return RedirectResponse(f"/jobs/{job_id}?toast=Permit+fees+saved#permits", status_code=303)
+
+
+@app.post("/jobs/{job_id}/code")
+def save_code(
+    request: Request,
+    job_id: str,
+    sf: str = Form(""),
+    climate_zone: str = Form(""),
+    bedrooms: str = Form(""),
+    sprinklers: str = Form(""),
+    fuel_or_garage: str = Form(""),
+    hvac: str = Form(""),
+):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    if not owned_job(conn, actor, job_id):
+        return missing(request, actor)
+    payload = {
+        "sf": sf.strip(),
+        "climate_zone": climate_zone.strip(),
+        "bedrooms": bedrooms if bedrooms in {"yes", "no"} else "",
+        "sprinklers": sprinklers if sprinklers in {"yes", "no"} else "",
+        "fuel_or_garage": fuel_or_garage if fuel_or_garage in {"yes", "no"} else "",
+        "hvac": hvac if hvac in {"new", "extended"} else "",
+    }
+    update_job(conn, job_id, {"code_json": json.dumps(payload)})
+    return RedirectResponse(f"/jobs/{job_id}?toast=Code+checklist+updated#code", status_code=303)
 
 
 @app.post("/jobs/{job_id}/delete")
@@ -870,6 +1037,24 @@ def choose_price(request: Request, job_id: str, code: str = Form(...), record_id
         "labor_excluded_json": json.dumps(sorted(labor_ex)),
     })
     return RedirectResponse(f"/jobs/{job_id}#takeoff", status_code=303)
+
+
+@app.post("/jobs/{job_id}/waste")
+def save_waste(request: Request, job_id: str, code: str = Form(...), waste: str = Form(""), back: str = Form("takeoff")):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    row = owned_job(conn, actor, job_id)
+    if not row:
+        return missing(request, actor)
+    waste_map = loads(row, "waste_json", {}) or {}
+    if waste.strip():
+        waste_map[code] = waste.strip()
+    else:
+        waste_map.pop(code, None)
+    update_job(conn, job_id, {"waste_json": json.dumps(waste_map)})
+    anchor = "pricing" if back == "pricing" else "takeoff"
+    return RedirectResponse(f"/jobs/{job_id}#{anchor}", status_code=303)
 
 
 @app.post("/jobs/{job_id}/checklist")
@@ -1059,7 +1244,15 @@ def prices(request: Request):
     if not log_path.exists():
         log_path = ROOT / "data" / "fetch_log.json"
     log = json.loads(log_path.read_text())
-    return render(request, "prices.html", "Price Book", actor, page="prices", catalog=catalog, log=log, today=TODAY(), is_stale=is_stale, permit_fees=load_fees(), materials=load_materials())
+    trends = ppi_summary()
+    return render(
+        request, "prices.html", "Price Book", actor, page="prices", catalog=catalog, log=log, today=TODAY(),
+        is_stale=is_stale, permit_fees=load_fees(), materials=load_materials(),
+        wages=wage_table(), burden=burden_rows(), hours=hour_rows(), trends=trends,
+        ppi_note=PPI_NOTE, ppi_next=NEXT_PPI_RELEASE, ppi_schedule=PPI_SCHEDULE,
+        ppi_month=trends[0]["latest_month"] if trends else "",
+        ppi_preliminary=trends[0].get("latest_preliminary") if trends else "",
+    )
 
 
 @app.get("/metrics", response_class=HTMLResponse)
@@ -1165,11 +1358,25 @@ async def import_post(request: Request, file: UploadFile | None = File(None), pa
     return RedirectResponse(f"/jobs/{job['id']}", status_code=303)
 
 
+def _crew_trades(actor) -> list[dict]:
+    crew = _crew(actor)
+    trades = []
+    seen = set()
+    for row in wage_table():
+        occupation = (row.get("oews") or {}).get("occupation") or ""
+        if not occupation or occupation in seen:
+            continue
+        seen.add(occupation)
+        trades.append({"occupation": occupation, "label": row["trade"], "rate": crew.get(occupation, "")})
+    return trades
+
+
 def _settings_page(request, actor, conn, tab, error="", status_code=200):
     return render(
         request, "settings.html", "Settings", actor, status_code=status_code, page="settings", tab=tab, error=error,
         people=list_company_users(conn, actor["company_id"]),
         invites=list_invites(conn, actor["company_id"]),
+        crew_trades=_crew_trades(actor),
     )
 
 
@@ -1228,19 +1435,35 @@ async def save_company(request: Request, company: str = Form(""), license_no: st
 
 
 @app.post("/settings/defaults")
-def save_defaults(request: Request, overhead: str = Form(""), contingency: str = Form(""), profit: str = Form(""), validity_days: int = Form(30), wage_basis: str = Form("")):
+async def save_defaults(request: Request):
     actor, conn, denied = gate(request)
     if denied:
         return denied
+    form = await request.form()
+    wage_basis = str(form.get("wage_basis") or "")
     if wage_basis not in {"", "public", "private"}:
         wage_basis = ""
-    days = validity_days if validity_days > 0 else 30
+    try:
+        days = int(form.get("validity_days") or 30)
+    except ValueError:
+        days = 30
+    if days <= 0:
+        days = 30
+    crew = {}
+    for key, value in form.items():
+        if not str(key).startswith("crew:"):
+            continue
+        text = str(value).strip()
+        if text:
+            crew[str(key).split(":", 1)[1]] = text
     update_company(conn, actor["company_id"], {
-        "overhead": overhead.strip(),
-        "contingency": contingency.strip(),
-        "profit": profit.strip(),
+        "overhead": str(form.get("overhead") or "").strip(),
+        "contingency": str(form.get("contingency") or "").strip(),
+        "profit": str(form.get("profit") or "").strip(),
         "validity_days": days,
         "wage_basis": wage_basis,
+        "burden_pct": str(form.get("burden_pct") or "").strip(),
+        "crew_json": json.dumps(crew),
     })
     return RedirectResponse("/settings/defaults?toast=Bid+defaults+saved", status_code=303)
 

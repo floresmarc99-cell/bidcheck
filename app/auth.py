@@ -59,4 +59,6 @@ def actor_from(user, company) -> dict:
         "profit": "" if company["profit"] is None else company["profit"],
         "wage_basis": company["wage_basis"] or "",
         "validity_days": company["validity_days"] or 30,
+        "burden_pct": company["burden_pct"] or "",
+        "crew_json": company["crew_json"] or "{}",
     }

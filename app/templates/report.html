@@ -9,6 +9,7 @@
     <a href="#profit">Profit</a>
     <a href="#checklist">Checklist</a>
     <a href="#permits">Permits</a>
+    <a href="#code">Code</a>
     <a href="#proposal">Client Proposal</a>
   </nav>
 
@@ -64,6 +65,7 @@
       </label>
       <label>Area tier <input name="area_tier" value="{{ job.area_tier or '' }}" placeholder="green_addition, yd_adu"></label>
       <label>Square feet <input name="sqft" value="{{ job.sqft or '' }}"></label>
+      <label>City <input name="city" value="{{ job.city or '' }}" placeholder="blank = unincorporated LA County"></label>
       <label>Price valid through <input type="date" name="valid_through" value="{{ job.valid_through }}"></label>
       <label>Status
         <select name="status">
@@ -161,6 +163,8 @@
     {% else %}
     <section class="empty"><h2>No takeoff lines</h2><p>This job has no measured lines. Nothing was priced.</p></section>
     {% endif %}
+    <h2>Waste, tax, and labor reference</h2>
+    {% with back='takeoff' %}{% include "line_factors.html" %}{% endwith %}
     <h2>Conflicts</h2>
     {% for conflict in conflicts %}
       <article class="card">
@@ -227,6 +231,8 @@
     {% else %}
     <p class="empty">No takeoff line matches a material price book item.</p>
     {% endif %}
+    <h2>Waste, tax, and labor reference</h2>
+    {% with back='pricing' %}{% include "line_factors.html" %}{% endwith %}
   </section>
 
   <section id="profit" class="tab-panel">
@@ -315,6 +321,15 @@
       <label><input type="checkbox" name="fuel_mod" value="1" {% if t.fuel_mod %}checked{% endif %}> Fuel modification. Confirm it applies to this parcel. Only when the addition is 50% or more of the existing structure.</label>
       <label><input type="checkbox" name="planning_zcr" value="1" {% if t.planning_zcr %}checked{% endif %}> Regional Planning, zoning conformance review. Confirm it applies to this parcel.</label>
       <label><input type="checkbox" name="planning_spr" value="1" {% if t.planning_spr %}checked{% endif %}> Regional Planning, residential site plan review. Confirm it applies to this parcel.</label>
+      <h3>Utility fees</h3>
+      <p class="muted">Each one stays off until you turn it on. Confirm for parcel. Actual-cost notes have no fixed fee.</p>
+      {% for option in utilities %}
+      <label><input type="checkbox" name="{{ option.key }}" value="1" {% if t[option.key] %}checked{% endif %}>
+        {{ option.utility }}: {{ option.item }}{% if option.fixed %} — ${{ option.amount }} {{ option.unit }}{% else %} — {{ option.amount }}, no fixed fee{% endif %}.
+        <span class="badge">confirm for parcel</span>
+        {% if option.url %}<a href="{{ option.url }}">source</a>{% endif %}
+      </label>
+      {% endfor %}
       <button type="submit">Update permit fees</button>
     </form>
     {% if permits.total_cents is not none %}
@@ -335,6 +350,61 @@
       {% endfor %}
     </table>
     </div>
+  </section>
+
+  <section id="code" class="tab-panel">
+    <h2>Code checklist</h2>
+    <p>Filtered by the addition you describe. A rule that depends on the parcel stays marked confirm. Nothing here adds dollars.</p>
+    <form method="post" action="/jobs/{{ job.id }}/code" class="noprint">
+      <label>Addition size, sf <input name="sf" inputmode="decimal" value="{{ code.inputs.sf }}"></label>
+      <label>Climate zone <input name="climate_zone" inputmode="numeric" value="{{ code.inputs.climate_zone }}" placeholder="14"></label>
+      <label>Bedrooms in the addition
+        <select name="bedrooms">
+          <option value="" {% if not code.inputs.bedrooms %}selected{% endif %}>Not set</option>
+          <option value="no" {% if code.inputs.bedrooms == 'no' %}selected{% endif %}>No</option>
+          <option value="yes" {% if code.inputs.bedrooms == 'yes' %}selected{% endif %}>Yes</option>
+        </select>
+      </label>
+      <label>Existing sprinklers
+        <select name="sprinklers">
+          <option value="" {% if not code.inputs.sprinklers %}selected{% endif %}>Not set</option>
+          <option value="no" {% if code.inputs.sprinklers == 'no' %}selected{% endif %}>No</option>
+          <option value="yes" {% if code.inputs.sprinklers == 'yes' %}selected{% endif %}>Yes</option>
+        </select>
+      </label>
+      <label>Fuel appliances or attached garage
+        <select name="fuel_or_garage">
+          <option value="" {% if not code.inputs.fuel_or_garage %}selected{% endif %}>Not set</option>
+          <option value="no" {% if code.inputs.fuel_or_garage == 'no' %}selected{% endif %}>No</option>
+          <option value="yes" {% if code.inputs.fuel_or_garage == 'yes' %}selected{% endif %}>Yes</option>
+        </select>
+      </label>
+      <label>HVAC
+        <select name="hvac">
+          <option value="" {% if not code.inputs.hvac %}selected{% endif %}>Not set</option>
+          <option value="extended" {% if code.inputs.hvac == 'extended' %}selected{% endif %}>Existing system extended</option>
+          <option value="new" {% if code.inputs.hvac == 'new' %}selected{% endif %}>New or replacement system</option>
+        </select>
+      </label>
+      <button type="submit">Update checklist</button>
+    </form>
+    {% if code.ready %}
+    <div class="table-wrap">
+    <table>
+      <tr><th>Rule</th><th>Result</th><th>Section</th><th>Source</th></tr>
+      {% for rule in code.rules %}
+      <tr>
+        <td>{{ rule.rule }}<br><small class="muted">{{ rule.requirement }}</small></td>
+        <td>{% if rule.confirm %}<span class="badge warn">confirm</span>{% else %}{{ rule.result }}{% endif %}</td>
+        <td>{{ rule.section }}</td>
+        <td><a href="{{ rule.source_url }}">{{ rule.edition }}</a></td>
+      </tr>
+      {% endfor %}
+    </table>
+    </div>
+    {% else %}
+    <p class="empty">Set size, climate zone, bedrooms, sprinklers, fuel or garage, and HVAC to filter the 42 rules.</p>
+    {% endif %}
   </section>
 
   <section id="proposal" class="tab-panel">

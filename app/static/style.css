@@ -131,7 +131,11 @@ th { font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; colo
 .job-tabs:has(#profit:target) a[href="#profit"],
 .job-tabs:has(#checklist:target) a[href="#checklist"],
 .job-tabs:has(#proposal:target) a[href="#proposal"],
-.job-tabs:has(#permits:target) a[href="#permits"] { color: var(--ink); border-bottom-color: var(--blue); }
+.job-tabs:has(#permits:target) a[href="#permits"],
+.job-tabs:has(#code:target) a[href="#code"] { color: var(--ink); border-bottom-color: var(--blue); }
+tr.flagged { background: #fff1d6; }
+#labor table.wages { table-layout: fixed; }
+#labor table.wages td, #labor table.wages th { overflow-wrap: anywhere; }
 .tab-panel { display: none; }
 .tab-panel:target { display: block; }
 .job-tabs:not(:has(.tab-panel:target)) #overview { display: block; }

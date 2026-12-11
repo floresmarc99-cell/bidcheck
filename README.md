@@ -2,7 +2,7 @@
 
 A bid-check app for a small general contractor. Marc Flores is the owner. The design partner is Phoenix General Construction, his father's Los Angeles general contracting business. The app is a demo for an NSF SBIR Project Pitch. It is a checked takeoff with a calibration log, not a full estimating system.
 
-Sign in to a company account. The sidebar opens Dashboard, Jobs, New Bid Check, Price Book, and Win/Loss. Settings sits at the bottom with the account. A job opens into Overview, Takeoff, Pricing, Profit, Checklist, and Client Proposal.
+Sign in to a company account. The sidebar opens Dashboard, Jobs, New Bid Check, Price Book, and Win/Loss. Settings sits at the bottom with the account. A job opens into Overview, Takeoff, Pricing, Profit, Checklist, Permits, Code, and Client Proposal.
 
 You upload a plan PDF or an estimate, pick a trade, and get:
 
@@ -15,6 +15,7 @@ You upload a plan PDF or an estimate, pick a trade, and get:
 - a place to store a reference takeoff and a metrics page
 - a one-prompt baseline when a model key is set
 - win/loss and actual cost, and a missed-scope checklist
+- a Price Book labor section (OEWS wages beside DIR prevailing totals, payroll and workers' comp burden, and cited hours), company crew rates under Bid Defaults, waste and LA County sales tax on the takeoff, optional utility fees, national PPI price trends, and a code checklist filtered by the addition
 
 ## Run locally
 

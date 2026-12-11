@@ -20,6 +20,8 @@ CREATE TABLE IF NOT EXISTS companies (
   profit TEXT,
   wage_basis TEXT,
   validity_days INTEGER DEFAULT 30,
+  burden_pct TEXT,
+  crew_json TEXT DEFAULT '{}',
   demo INTEGER DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS users (
@@ -83,7 +85,9 @@ CREATE TABLE IF NOT EXISTS jobs (
   excluded_json TEXT DEFAULT '[]',
   production_json TEXT DEFAULT '{}',
   waste_json TEXT DEFAULT '{}',
-  permits_json TEXT DEFAULT '{}'
+  permits_json TEXT DEFAULT '{}',
+  city TEXT DEFAULT '',
+  code_json TEXT DEFAULT '{}'
 );
 """
 
@@ -92,7 +96,7 @@ JOB_FIELDS = (
     "fire_zone", "status", "demo", "bid_cents", "valid_through", "created", "result_json",
     "choices_json", "checklist_json", "actuals_json", "reference_json", "baseline_json",
     "acknowledge", "use_waterfall", "labor_excluded_json", "excluded_json", "production_json", "waste_json",
-    "permits_json",
+    "permits_json", "city", "code_json",
 )
 
 
@@ -118,6 +122,11 @@ def _migrate(db):
     if "jobs" in {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}:
         _add(db, "jobs", "company_id", "INTEGER")
         _add(db, "jobs", "permits_json", "TEXT DEFAULT '{}'")
+        _add(db, "jobs", "city", "TEXT DEFAULT ''")
+        _add(db, "jobs", "code_json", "TEXT DEFAULT '{}'")
+    if "companies" in {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}:
+        _add(db, "companies", "burden_pct", "TEXT")
+        _add(db, "companies", "crew_json", "TEXT DEFAULT '{}'")
     if "users" in {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}:
         _add(db, "users", "company_id", "INTEGER")
         _add(db, "users", "email", "TEXT")
