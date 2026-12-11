@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="noprint"><a class="btn" href="/jobs/new">New bid check</a></p>
+{% if jobs %}
+<div class="table-wrap">
+<table>
+  <tr><th>Job</th><th>Status</th><th>Total</th><th>$/sf</th><th>Date</th></tr>
+  {% for job in jobs %}
+  <tr>
+    <td><a href="/jobs/{{ job.id }}">{{ job.name }}</a>
+      <br><small class="muted">{{ job.kind }}{% if job.trade %} · {{ job.trade }}{% endif %}{% if job.demo %} · DEMO, not a real job{% endif %}</small>
+    </td>
+    <td><span class="pill {{ job.status }}">{{ status_label(job.status) }}</span></td>
+    <td class="num">{% if job.bid_cents is not none %}{{ money(job.bid_cents) }}{% else %}Not calculated{% endif %}</td>
+    <td class="num">{% if job.psf is not none %}${{ "%.2f"|format(job.psf) }}{% else %}—{% endif %}</td>
+    <td>{{ job.created }}</td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+{% else %}
+<section class="empty">
+  <h2>No saved jobs</h2>
+  <p>Upload a plan or an estimate. The job stays on this account.</p>
+  <p><a class="btn" href="/jobs/new">New bid check</a></p>
+</section>
+{% endif %}
+{% endblock %}
