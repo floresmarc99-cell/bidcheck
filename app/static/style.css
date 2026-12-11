@@ -169,6 +169,9 @@ details.material summary { cursor: pointer; display: flex; flex-wrap: wrap; gap:
 .material-avg { font-variant-numeric: tabular-nums; }
 tr.excluded { color: var(--muted); background: #f3f0ea; }
 details.history { margin: 12px 0 20px; }
+.filters { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: end; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; margin: 12px 0 18px; }
+.filters label.check { display: flex; align-items: center; gap: 6px; margin: 0; }
+.filters input[type="search"], .filters select { max-width: 280px; }
 @media print {
   .sidebar, .topbar, .noprint, form, .tabs { display: none !important; }
   .main { margin: 0; }

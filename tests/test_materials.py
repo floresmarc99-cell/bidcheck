@@ -20,15 +20,16 @@ def test_seed_counts_and_summary_averages():
     book = load_materials()
     raw = list(csv.DictReader((ROOT / "data" / "prices_raw.csv").open()))
     summary = list(csv.DictReader((ROOT / "data" / "pricebook_summary.csv").open()))
-    assert len(raw) == 858
-    assert len(summary) == 130
-    assert book["price_count"] == 858
-    assert book["item_count"] == 130
-    assert len(book["categories"]) == 12
+    assert len(raw) == 5069
+    assert len(summary) == 1149
+    assert book["price_count"] == 5069
+    assert book["item_count"] == 1149
+    assert len(book["categories"]) == 15
+    assert sum(1 for row in raw if row.get("batch") == "pass2") > 0
     assert book["checked"] == CHECKED
     included = [row for row in raw if not is_excluded(row)]
     excluded = [row for row in raw if is_excluded(row)]
-    assert len(included) + len(excluded) == 858
+    assert len(included) + len(excluded) == 5069
     by_item = {}
     for row in summary:
         prices = [
@@ -52,17 +53,35 @@ def test_seed_counts_and_summary_averages():
             assert row["avg"] == ""
             assert shown["no_price"] is True
         by_item[row["item"]] = prices
-    # Putting an excluded listing into the average would move it.
-    nails = [Decimal(row["price"]) for row in raw if row["item"] == "Framing nails 3-1/4 x .131"]
+    # Putting an excluded listing's package price into the average would move it.
+    nail_rows = [row for row in raw if row["item"] == "Framing nails 3-1/4 x .131"]
     included_nails = by_item["Framing nails 3-1/4 x .131"]
-    assert len(nails) > len(included_nails)
-    polluted = sum(nails) / len(nails)
-    assert abs(polluted - Decimal("52.45")) > Decimal("0.5")
+    package_prices = [Decimal(row["price"]) for row in nail_rows if row["price"]]
+    assert len(package_prices) > len(included_nails)
+    polluted = sum(package_prices) / len(package_prices)
+    clean = sum(included_nails) / len(included_nails)
+    assert abs(polluted - clean) > Decimal("0.5")
+    sold = next(item for item in book["items"] if item["listing_as_sold"] and item["n"])
+    assert match_line({"item": sold["item"]}, book) is None
+    assert is_excluded({"normalized_price": "", "conversion": "not normalized: coverage not shown"})
+    assert not is_excluded({"normalized_price": "1.00", "conversion": "", "normalized_unit": "$/listing as sold"})
 
 
 def test_history_and_reference_does_not_reach_the_client():
     book = load_materials()
-    assert len(book["history"]) == 130
+    assert len(book["history"]) == 1149
+    assert len(book["not_found"]) == 124
+    concrete = next(
+        item
+        for group in book["la_concrete"]["categories"]
+        for item in group["entries"]
+        if item["item"] == "Ready-mix concrete 2500 PSI"
+    )
+    assert concrete["n"] == 3
+    assert concrete["avg"] == "127.78"
+    assert concrete["has_local"] is True
+    assert any(row["cost_guide"] for group in book["la_concrete"]["categories"] for item in group["entries"] for row in item["listings"])
+    assert any(call["phone"] for call in book["la_concrete"]["calls"])
     assert {row["date"] for row in book["history"]} == {CHECKED}
     assert change_since_previous(book["history"], "Bagged concrete 80 lb") is None
     moved = change_since_previous(
@@ -78,7 +97,7 @@ def test_history_and_reference_does_not_reach_the_client():
     assert ref["avg"] == "128.7"
     assert ref["no_price"] is False
     assert match_line({"code": "floor_finish", "item": "Floor finish"}, book) is None
-    missing = match_line({"code": "holdown", "item": "Simpson HDU2 holdown"}, book)
+    missing = match_line({"item": "Ceramic tile 12x12"}, book)
     assert missing["no_price"] is True
     assert missing["avg"] == ""
     line = {
