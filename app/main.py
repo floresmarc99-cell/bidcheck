@@ -58,6 +58,20 @@ from app.estimate import (
     unpriced,
 )
 from app.exports import job_csv, write_client_pdf, write_contractor_pdf
+from app.gapfill import (
+    default_allowances,
+    default_exclusions,
+    duration_weeks,
+    general_conditions,
+    la_penalty_line,
+    labor_extras,
+    norwalk_view,
+    price_age_days,
+    price_is_stale,
+    reprice_lines,
+    school_amount,
+    school_fees,
+)
 from app.factors import (
     NEXT_PPI_RELEASE,
     PPI_NOTE,
@@ -154,6 +168,7 @@ def blank_job(user_id: int, company_id: int, **extra):
         "permits_json": "{}",
         "city": "",
         "code_json": "{}",
+        "extras_json": "{}",
     }
     base.update(extra)
     return base
@@ -294,6 +309,39 @@ def _permit_sheet(row, bid_cents):
     )
 
 
+def _job_extras(row) -> dict:
+    saved = loads(row, "extras_json", {}) or {}
+    return {
+        "benefits": bool(saved.get("benefits")),
+        "gl": bool(saved.get("gl")),
+        "crew_size": saved.get("crew_size") or 3,
+        "gc": saved.get("gc") or {},
+        "exclusions": saved.get("exclusions") or default_exclusions(),
+        "allowances": saved.get("allowances") or default_allowances(),
+        "reprice_history": saved.get("reprice_history") or [],
+    }
+
+
+def _job_extras_view(row, lines) -> dict:
+    extras = _job_extras(row)
+    today = TODAY()
+    for line in lines:
+        ref = line.get("material_ref") or {}
+        checked = ref.get("date_checked") or ""
+        if ref:
+            ref["age_days"] = price_age_days(checked, today)
+            ref["stale"] = price_is_stale(checked, today)
+    duration = duration_weeks(lines, extras["crew_size"])
+    return {
+        "extras": extras,
+        "duration": duration,
+        "general_conditions": general_conditions(duration.get("weeks"), extras["gc"]),
+        "labor_extras": labor_extras(),
+        "reprice": extras["reprice_history"][-1] if extras["reprice_history"] else None,
+        "schools": school_fees(),
+    }
+
+
 def compose(conn, row, user):
     catalog = load_catalog()
     result = loads(row, "result_json", {})
@@ -346,7 +394,36 @@ def compose(conn, row, user):
         wf = waterfall(direct, oh, cont, profit) if percents_set else None
         bid = wf["bid_cents"] if wf and not blockers else None
         waterfall_active = bid is not None
-    permit_sheet = _apply_utilities(_permit_sheet(row, bid), (loads(row, "permits_json", {}) or {}).get("toggles") or {})
+    permit_inputs_early = loads(row, "permits_json", {}) or {}
+    permit_toggles = permit_inputs_early.get("toggles") or {}
+    if permit_inputs_early.get("permit_city") == "norwalk":
+        permit_sheet = norwalk_view(permit_inputs_early.get("valuation"), permit_toggles)
+    else:
+        permit_sheet = _apply_utilities(_permit_sheet(row, bid), permit_toggles)
+        if permit_toggles.get("la_penalty") and permit_sheet.get("total_cents"):
+            penalty = la_penalty_line(permit_sheet["total_cents"])
+            permit_sheet["lines"].append(penalty)
+            permit_sheet["total_cents"] += penalty["amount_cents"]
+    district = permit_inputs_early.get("school_district") or ""
+    if district:
+        school = school_amount(district, row["sqft"])
+        if school:
+            cents = None if school.get("amount") is None else int((school["amount"] * Decimal(100)).quantize(Decimal("1")))
+            permit_sheet["lines"].append({
+                "name": school["item"],
+                "formula": school.get("reason") or "",
+                "amount": "" if cents is None else f"${cents // 100:,}.{cents % 100:02d}",
+                "amount_cents": cents,
+                "quote": school.get("date") or "",
+                "source_url": school.get("url") or "",
+                "source_title": school["district"],
+                "effective_date": school.get("retrieved") or "",
+                "jurisdiction": school["district"],
+                "note": "confirm",
+                "part": "school",
+            })
+            if cents:
+                permit_sheet["total_cents"] = (permit_sheet.get("total_cents") or 0) + cents
     permit_cents = permit_sheet.get("total_cents") or 0
     if permit_cents:
         direct += permit_cents
@@ -442,6 +519,7 @@ def compose(conn, row, user):
         "ppi_note": PPI_NOTE,
         "scope": result.get("scope") or {},
         "plan_pages": result.get("pages") or [],
+        **_job_extras_view(row, enriched),
     }
 
 
@@ -967,6 +1045,11 @@ def save_permits(
     septic: str = Form(""),
     sce: str = Form(""),
     gas: str = Form(""),
+    permit_city: str = Form("la_county"),
+    school_district: str = Form(""),
+    norwalk_mep: str = Form(""),
+    norwalk_penalty: str = Form(""),
+    la_penalty: str = Form(""),
 ):
     actor, conn, denied = gate(request)
     if denied:
@@ -995,10 +1078,93 @@ def save_permits(
             "septic": bool(septic),
             "sce": bool(sce),
             "gas": bool(gas),
+            "norwalk_mep": bool(norwalk_mep),
+            "norwalk_penalty": bool(norwalk_penalty),
+            "la_penalty": bool(la_penalty),
         },
+        "permit_city": permit_city if permit_city in {"la_county", "norwalk"} else "la_county",
+        "school_district": school_district if school_district in {"", "Norwalk-La Mirada USD", "LAUSD"} else "",
     }
     update_job(conn, job_id, {"permits_json": json.dumps(payload)})
     return RedirectResponse(f"/jobs/{job_id}?toast=Permit+fees+saved#permits", status_code=303)
+
+
+@app.post("/jobs/{job_id}/conditions")
+def save_conditions(
+    request: Request,
+    job_id: str,
+    crew_size: str = Form("3"),
+    potty: str = Form(""),
+    dumpster_swaps: str = Form(""),
+    fence_ft: str = Form(""),
+    supervision_rate: str = Form(""),
+    benefits: str = Form(""),
+    gl: str = Form(""),
+):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    row = owned_job(conn, actor, job_id)
+    if not row:
+        return missing(request, actor)
+    extras = _job_extras(row)
+    try:
+        crew = int(crew_size)
+    except ValueError:
+        crew = 3
+    extras["crew_size"] = crew if crew > 0 else 3
+    extras["gc"] = {
+        "potty": bool(potty),
+        "dumpster_swaps": dumpster_swaps.strip(),
+        "fence_ft": fence_ft.strip(),
+        "supervision_rate": supervision_rate.strip(),
+    }
+    extras["benefits"] = bool(benefits)
+    extras["gl"] = bool(gl)
+    update_job(conn, job_id, {"extras_json": json.dumps(extras)})
+    return RedirectResponse(f"/jobs/{job_id}?toast=Duration+saved#duration", status_code=303)
+
+
+@app.post("/jobs/{job_id}/exclusions")
+def save_exclusions(request: Request, job_id: str, exclusions: str = Form(""), allowances: str = Form("")):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    row = owned_job(conn, actor, job_id)
+    if not row:
+        return missing(request, actor)
+    extras = _job_extras(row)
+    extras["exclusions"] = [{"text": line.strip(), "on": True} for line in exclusions.splitlines() if line.strip()]
+    parsed = []
+    defaults = {item["name"]: item["overage"] for item in default_allowances()}
+    for line in allowances.splitlines():
+        if not line.strip():
+            continue
+        name, amount = (line.split("|", 1) + [""])[:2]
+        parsed.append({"name": name.strip(), "amount": amount.strip(), "overage": defaults.get(name.strip(), "")})
+    if parsed:
+        extras["allowances"] = parsed
+    update_job(conn, job_id, {"extras_json": json.dumps(extras)})
+    return RedirectResponse(f"/jobs/{job_id}?toast=Proposal+text+saved#proposal", status_code=303)
+
+
+@app.post("/jobs/{job_id}/reprice")
+def reprice(request: Request, job_id: str):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    row = owned_job(conn, actor, job_id)
+    if not row:
+        return missing(request, actor)
+    view = compose(conn, row, actor)
+    compared = reprice_lines(view["lines"])
+    compared["at"] = TODAY().isoformat()
+    extras = _job_extras(row)
+    history = list(extras.get("reprice_history") or [])
+    history.append(compared)
+    extras["reprice_history"] = history
+    update_job(conn, job_id, {"extras_json": json.dumps(extras)})
+    return RedirectResponse(f"/jobs/{job_id}?toast=Reprice+saved#reprice", status_code=303)
 
 
 @app.post("/jobs/{job_id}/code")
@@ -1207,13 +1373,19 @@ def _proposal_model(conn, row, user):
         return None, "Bid is not calculated. Unpriced lines are still in the total, or overhead, contingency, and profit are blank."
     if row["kind"] == "import" and not row["acknowledge"]:
         return None, "The stated total does not match the lines. Acknowledge the recomputed total before a client proposal."
+    library = [item["text"] for item in (view.get("extras") or {}).get("exclusions") or [] if item.get("on") and item.get("text")]
+    exclusions = list(view["exclusions"] or []) + library
     model = build_client(
         view["lines"],
         view["bid_cents"],
         company_for_client(user) if isinstance(user, dict) else {"company": user["company"], "license_no": user["license_no"]},
         row["valid_through"],
-        view["exclusions"] or ["Work not listed above is not included."],
+        exclusions or ["Work not listed above is not included."],
     )
+    model["allowances"] = [
+        item for item in (view.get("extras") or {}).get("allowances") or []
+        if str(item.get("amount") or "").strip()
+    ]
     return model, ""
 
 
@@ -1292,7 +1464,7 @@ def prices(request: Request):
     trends = ppi_summary()
     return render(
         request, "prices.html", "Price Book", actor, page="prices", catalog=catalog, log=log, today=TODAY(),
-        is_stale=is_stale, permit_fees=load_fees(), materials=load_materials(),
+        is_stale=is_stale, permit_fees=load_fees(), materials=load_materials(), labor_extras=labor_extras(),
         wages=wage_table(), burden=burden_rows(), hours=hour_rows(), trends=trends,
         ppi_note=PPI_NOTE, ppi_next=NEXT_PPI_RELEASE, ppi_schedule=PPI_SCHEDULE,
         ppi_month=trends[0]["latest_month"] if trends else "",

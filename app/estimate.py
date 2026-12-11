@@ -258,6 +258,15 @@ def client_html(model: dict) -> str:
         f"<tr><td>{_esc(row['item'])}</td><td class='num'>{money(row['cents'])}</td></tr>" for row in model["rows"]
     )
     exclusions = "\n".join(f"<li>{_esc(item)}</li>" for item in model["exclusions"]) or "<li>Work not listed above is not included.</li>"
+    allowance_rows = model.get("allowances") or []
+    if allowance_rows:
+        allowance_html = "\n".join(
+            f"<li>{_esc(row.get('name') or 'Allowance')}: ${ _esc(row.get('amount') or '') }. {_esc(row.get('overage') or '')}</li>"
+            for row in allowance_rows
+        )
+        allowance_block = f"<h2>Allowances</h2>\n<ul>{allowance_html}</ul>"
+    else:
+        allowance_block = "<p>Allowances: none stated.</p>"
     license_line = _esc(model["license"]) if model["license"] else "______________"
     identity = _client_identity(model)
     return f"""<!DOCTYPE html>
@@ -281,7 +290,7 @@ img {{ max-height: 64px; }}
 </table>
 <h2>Not included</h2>
 <ul>{exclusions}</ul>
-<p>Allowances: none stated.</p>
+{allowance_block}
 <p>Payment terms: to be written here before this proposal is sent.</p>
 <div class="sig">
 <p>Contractor signature ______________________ Date __________</p>

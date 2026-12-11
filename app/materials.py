@@ -6,6 +6,8 @@ import csv
 from decimal import Decimal
 from pathlib import Path
 
+from app.gapfill import gap_catalog
+
 ROOT = Path(__file__).resolve().parents[1]
 RAW_PATH = ROOT / "data" / "prices_raw.csv"
 SUMMARY_PATH = ROOT / "data" / "pricebook_summary.csv"
@@ -238,6 +240,7 @@ def load_materials() -> dict:
         "history": history,
         "not_found": _rows(NOT_FOUND_PATH) if NOT_FOUND_PATH.exists() else [],
         "la_concrete": load_la_concrete(),
+        "gap": gap_catalog(),
     }
 
 
@@ -265,4 +268,10 @@ def match_line(line: dict, book: dict | None = None) -> dict | None:
         "no_price": item["no_price"],
         "single_source": item["single_source"],
         "checked_label": book["checked_label"],
+        "date_checked": _latest_checked(item.get("listings") or []),
     }
+
+
+def _latest_checked(listings: list[dict]) -> str:
+    dates = [row.get("date_checked") or "" for row in listings if row.get("date_checked")]
+    return max(dates) if dates else ""

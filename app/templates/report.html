@@ -66,6 +66,43 @@
         <button type="submit">Save scope</button>
       </form>
     </section>
+    <section id="duration">
+      <h2>Duration and general conditions</h2>
+      <p>{{ duration.note }}</p>
+      {% if duration.weeks is not none %}
+        <p>Cited hours {{ duration.hours }}. Crew {{ duration.crew }}. Estimated duration <strong>{{ "%.2f"|format(duration.weeks) }} weeks</strong>.</p>
+      {% endif %}
+      {% if extras.benefits %}
+        <p>Benefits toggle is on: {{ labor_extras.benefits_pct }}% of wages, national ECEC, not your burden. Not written into the line.</p>
+      {% endif %}
+      {% if extras.gl %}
+        <p>General liability toggle is on: {{ labor_extras.gl_low_pct }}%–{{ labor_extras.gl_high_pct }}% of receipts, cost guide (not official). No single rate is filled in.</p>
+      {% endif %}
+      <form method="post" action="/jobs/{{ job.id }}/conditions" class="noprint">
+        <label>Crew size <input name="crew_size" value="{{ extras.crew_size }}" inputmode="numeric"></label>
+        <label><input type="checkbox" name="potty" value="1" {% if extras.gc.potty %}checked{% endif %}> Porta-potty, $168.98 per month (All Site Rentals)</label>
+        <label>Dumpster swaps, 10 yd at $753 (L.A Dumpster) <input name="dumpster_swaps" value="{{ extras.gc.dumpster_swaps or '' }}" inputmode="numeric"></label>
+        <label>Temp fence, feet, at $4.50 per ft per month (Atwins, Port of LA bid) <input name="fence_ft" value="{{ extras.gc.fence_ft or '' }}" inputmode="decimal"></label>
+        <label>Supervision, your $ per week <input name="supervision_rate" value="{{ extras.gc.supervision_rate or '' }}" inputmode="decimal" placeholder="blank = not priced"></label>
+        <label><input type="checkbox" name="benefits" value="1" {% if extras.benefits %}checked{% endif %}> Show ECEC benefits %</label>
+        <label><input type="checkbox" name="gl" value="1" {% if extras.gl %}checked{% endif %}> Show GL insurance range</label>
+        <button type="submit">Update duration</button>
+      </form>
+      {% if general_conditions.lines %}
+      <div class="table-wrap">
+      <table>
+        <tr><th>Item</th><th>Amount</th><th>How</th></tr>
+        {% for line in general_conditions.lines %}
+        <tr>
+          <td>{{ line.item }} {% if line.label %}<span class="badge">{{ line.label }}</span>{% endif %}</td>
+          <td class="num">{% if line.amount is not none %}${{ line.amount }}{% else %}—{% endif %}</td>
+          <td>{{ line.formula }} {% if line.url %}<a href="{{ line.url }}">{{ line.seller }}</a>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </table>
+      </div>
+      {% endif %}
+    </section>
     <h3>Top lines to verify</h3>
     <ol>
     {% for line in card.top %}
@@ -269,7 +306,7 @@
         <td>{{ ref.item }}<br><small class="muted">{{ ref.spec }}</small></td>
         <td class="num">{% if ref.no_price %}no price found{% else %}{{ ref.avg }} {{ ref.unit }}{% endif %}</td>
         <td class="num">{% if ref.no_price %}—{% else %}{{ ref.low }}–{{ ref.high }}{% endif %}</td>
-        <td>{{ ref.sources_count }}{% if ref.single_source %} <span class="badge warn">single source</span>{% endif %}{% if ref.no_price %} <span class="badge warn">no price found</span>{% endif %}<br><small class="muted">{{ ref.checked_label }}. Not used as this line's price.</small></td>
+        <td>{{ ref.sources_count }}{% if ref.single_source %} <span class="badge warn">single source</span>{% endif %}{% if ref.no_price %} <span class="badge warn">no price found</span>{% endif %}{% if ref.stale %} <span class="badge warn">older than 90 days</span>{% endif %}<br><small class="muted">Checked {{ ref.date_checked or "date not on the row" }}{% if ref.age_days is not none %} ({{ ref.age_days }} days){% endif %}. Not used as this line's price.</small></td>
       </tr>
       {% endfor %}
     </table>
@@ -279,6 +316,29 @@
     {% endif %}
     <h2>Waste, tax, and labor reference</h2>
     {% with back='pricing' %}{% include "line_factors.html" %}{% endwith %}
+    <section id="reprice">
+      <h2>Reprice at today's prices</h2>
+      <p>Compares each line that already has a material dollar amount with the current price-book average. Lines without a saved price or a current average are left out.</p>
+      <form method="post" action="/jobs/{{ job.id }}/reprice" class="noprint"><button type="submit">Reprice at today's prices</button></form>
+      {% if reprice and reprice.lines %}
+        <p>Saved material dollars {{ money(reprice.saved_cents) }}. At current averages {{ money(reprice.current_cents) }}. Change {{ money(reprice.delta_cents) }} ({{ reprice.pct }}%). Snapshot {{ reprice.at }}.</p>
+        <div class="table-wrap">
+        <table>
+          <tr><th>Line</th><th>Saved</th><th>Today</th><th>Change</th></tr>
+          {% for row in reprice.lines %}
+          <tr>
+            <td>{{ row.item }}</td>
+            <td class="num">{{ money(row.saved_cents) }}</td>
+            <td class="num">{{ money(row.current_cents) }}</td>
+            <td class="num">{{ money(row.delta_cents) }} ({{ row.pct }}%)</td>
+          </tr>
+          {% endfor %}
+        </table>
+        </div>
+      {% else %}
+        <p class="empty">No reprice snapshot yet.</p>
+      {% endif %}
+    </section>
   </section>
 
   <section id="profit" class="tab-panel">
@@ -341,12 +401,27 @@
   </section>
 
   <section id="permits" class="tab-panel">
-    <h2>LA County unincorporated permit fees</h2>
+    <h2>Permit fees</h2>
+    <p>Unincorporated LA County is the default. Norwalk uses only the FY26-27 bands quoted in the gap-fill file.</p>
     <p>{{ permits.table_note }} {{ permits.dapts }}</p>
     {% if permits.band %}
       <p class="warn">Cited estimate band for the valuation fees: {{ money(permits.band.low_cents) }} (energy only) to {{ money(permits.band.high_cents) }} (energy and disabled access). The figure used in this bid is the column you select, plus any trade counts and optional lines you turn on.</p>
     {% endif %}
     <form method="post" action="/jobs/{{ job.id }}/permits" class="noprint">
+      <label>City
+        <select name="permit_city">
+          <option value="la_county" {% if (permit_inputs.permit_city or 'la_county') == 'la_county' %}selected{% endif %}>Unincorporated LA County</option>
+          <option value="norwalk" {% if permit_inputs.permit_city == 'norwalk' %}selected{% endif %}>Norwalk</option>
+        </select>
+      </label>
+      <label>School district
+        <select name="school_district">
+          <option value="">None</option>
+          {% for fee in schools %}
+          <option value="{{ fee.district }}" {% if permit_inputs.school_district == fee.district %}selected{% endif %}>{{ fee.district }}{% if fee.not_found %} — not found{% else %} ${{ fee.rate }}/sf{% endif %}{% if fee.exempt_sf %}, exempt at or under {{ fee.exempt_sf }} sf{% endif %} — confirm</option>
+          {% endfor %}
+        </select>
+      </label>
       <label>Permit valuation, dollars
         <input name="valuation" inputmode="decimal" value="{% if permits.valuation is not none %}{{ permits.valuation }}{% endif %}">
       </label>
@@ -367,6 +442,10 @@
       <label><input type="checkbox" name="fuel_mod" value="1" {% if t.fuel_mod %}checked{% endif %}> Fuel modification. Confirm it applies to this parcel. Only when the addition is 50% or more of the existing structure.</label>
       <label><input type="checkbox" name="planning_zcr" value="1" {% if t.planning_zcr %}checked{% endif %}> Regional Planning, zoning conformance review. Confirm it applies to this parcel.</label>
       <label><input type="checkbox" name="planning_spr" value="1" {% if t.planning_spr %}checked{% endif %}> Regional Planning, residential site plan review. Confirm it applies to this parcel.</label>
+      <h3>Work without a permit</h3>
+      <label><input type="checkbox" name="la_penalty" value="1" {% if t.la_penalty %}checked{% endif %}> LA County investigation fee: equal to the permit fees, minimum $504.47. Confirm.</label>
+      <label><input type="checkbox" name="norwalk_penalty" value="1" {% if t.norwalk_penalty %}checked{% endif %}> Norwalk investigation fee: equal to the building permit fee, in addition. Confirm.</label>
+      <label><input type="checkbox" name="norwalk_mep" value="1" {% if t.norwalk_mep %}checked{% endif %}> Norwalk plumbing, electrical, and mechanical, each 10% of the building permit fee.</label>
       <h3>Utility fees</h3>
       <p class="muted">Each one stays off until you turn it on. Confirm for parcel. Actual-cost notes have no fixed fee.</p>
       {% for option in utilities %}
@@ -455,6 +534,27 @@
 
   <section id="proposal" class="tab-panel">
     <h2>Client proposal</h2>
+    <form method="post" action="/jobs/{{ job.id }}/exclusions" class="noprint" id="exclusions">
+      <h3>Exclusions</h3>
+      <p>One per line. These words go on the client proposal. Sources and markup do not.</p>
+      <textarea name="exclusions" rows="8">{% for item in extras.exclusions %}{% if item.on %}{{ item.text }}
+{% endif %}{% endfor %}</textarea>
+      <h3>Allowances</h3>
+      <p>One per line: name | amount. Leave the amount blank and it stays off the proposal. The overage rule is added in plain language.</p>
+      <textarea name="allowances" rows="7">{% for item in extras.allowances %}{{ item.name }} | {{ item.amount }}
+{% endfor %}</textarea>
+      <button type="submit">Save exclusions and allowances</button>
+    </form>
+    <div id="proposal-client-text">
+      <h3>Not included</h3>
+      <ul>{% for item in extras.exclusions %}{% if item.on %}<li>{{ item.text }}</li>{% endif %}{% endfor %}</ul>
+      <h3>Allowances</h3>
+      {% set stated = [] %}
+      {% for item in extras.allowances %}{% if item.amount %}{% set _ = stated.append(item) %}{% endif %}{% endfor %}
+      {% if stated %}
+      <ul>{% for item in stated %}<li>{{ item.name }}: ${{ item.amount }}. {{ item.overage }}</li>{% endfor %}</ul>
+      {% else %}<p>Allowances: none stated.</p>{% endif %}
+    </div>
     <p>This view is what the client sees: scope and price. Sources, wages, and markup stay on the other tabs and on the contractor PDF.</p>
     {% if proposal %}
       {% if proposal.logo_url %}<p><img class="logo-preview" src="{{ proposal.logo_url }}" alt="Logo"></p>{% endif %}
@@ -473,6 +573,12 @@
       </div>
       <h3>Not included</h3>
       <ul>{% for item in proposal.exclusions %}<li>{{ item }}</li>{% else %}<li>Work not listed above is not included.</li>{% endfor %}</ul>
+      <h3>Allowances</h3>
+      {% if proposal.allowances %}
+      <ul>{% for item in proposal.allowances %}<li>{{ item.name }}: ${{ item.amount }}. {{ item.overage }}</li>{% endfor %}</ul>
+      {% else %}
+      <p>Allowances: none stated.</p>
+      {% endif %}
       <p class="noprint"><a class="btn" href="/jobs/{{ job.id }}/proposal.pdf">Download client PDF</a></p>
     {% else %}
       <p class="error">{{ proposal_block }}</p>

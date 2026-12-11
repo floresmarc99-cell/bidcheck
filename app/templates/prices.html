@@ -218,6 +218,31 @@
   });
 })();
 </script>
+<section id="systems">
+<h2>Gap-fill prices</h2>
+<p>{{ materials.gap.count }} cited listings added Dec 11, 2026. A cost-guide row is labeled cost guide (not official). Not-found rows stay blank. These listings are not folded into the category averages above.</p>
+{% for group in materials.gap.categories %}
+<div id="gap-{{ group.name|lower|replace(' ', '-') }}">
+<h3>{{ group.name }}</h3>
+<div class="table-wrap">
+<table>
+  <tr><th>Item</th><th>Price</th><th>Unit rate</th><th>Source</th><th>Checked</th></tr>
+  {% for row in group.entries %}
+  <tr>
+    <td>{{ row.item }}{% if row.spec %}<br><small class="muted">{{ row.spec }}</small>{% endif %}</td>
+    <td class="num">{% if row.not_found %}not found{% else %}{{ row.price }} {{ row.unit }}{% endif %}</td>
+    <td class="num">{% if row.normalized_price %}{{ row.normalized_price }} {{ row.normalized_unit }}{% else %}—{% endif %}</td>
+    <td>{% if row.url %}<a href="{{ row.url }}">{{ row.seller or row.source_label }}</a>{% else %}{{ row.seller }}{% endif %}
+      {% if row.source_label == 'cost guide (not official)' %}<br><span class="badge warn">cost guide (not official)</span>{% elif row.not_found %}<br><span class="badge warn">not found</span>{% else %}<br><small class="muted">{{ row.source_label }}</small>{% endif %}
+    </td>
+    <td>{{ row.date_checked }}</td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+</div>
+{% endfor %}
+</section>
 <section id="labor">
 <h2>Labor</h2>
 <h3>Wages by trade</h3>
@@ -244,6 +269,7 @@
 </div>
 <h3>Burden</h3>
 <p>Payroll taxes are the published employer rates. Workers' comp is WCIRB advisory pure premium by class code. <strong>Pure premium, policy rates run higher.</strong></p>
+<p>Non-legally-required fringe from the BLS ECEC construction average is {{ labor_extras.benefits_pct }}% of wages (national, June 2026). General liability cost guides put a GC at {{ labor_extras.gl_low_pct }}%–{{ labor_extras.gl_high_pct }}% of receipts. Both are optional toggles on a job, off until you turn them on.</p>
 <div class="table-wrap">
 <table>
   <tr><th>Item</th><th>Class or scope</th><th>Rate</th><th>Who pays</th><th>Effective</th><th>Source</th></tr>

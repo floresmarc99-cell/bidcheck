@@ -4,6 +4,8 @@ A bid-check app for a small general contractor. Marc Flores is the owner. The de
 
 Sign in to a company account. The sidebar opens Dashboard, Jobs, New Bid Check, Price Book, and Win/Loss. Settings sits at the bottom with the account. A job opens into Overview, Takeoff, Pricing, Profit, Checklist, Permits, Code, and Client Proposal.
 
+Gap-fill prices (systems, subs, countertops, appliances, stucco, Simpson hardware) sit beside the price book with their sources. Cost-guide rows are labeled cost guide (not official). Norwalk permit bands and school-district fees are a city option next to unincorporated LA County. A job can estimate duration from cited hours and a crew size, price dumpster, porta-potty, fence, and an optional supervision rate for that duration, and carry exclusions and allowances onto the client proposal in plain language. Reprice compares a saved material amount with the current price-book average and keeps the snapshot.
+
 The plan reader takes the sheet number, title, and scale from the title block and checks them against the cover sheet index. A cover scope block (areas, occupancy, construction type, climate zone, and legalize or as-built items) becomes the job's scope and stays editable. Scanned sheets with no text layer are read with Tesseract, and each field keeps an OCR confidence. Window and door schedule rows become takeoff lines with the sheet cited. The same space stated at two areas, or a note that is not in the scope, is flagged. A legalize or as-built scope tags the lines so pricing can keep that work separate. A missing or low-confidence number is a check, and no quantity is invented.
 
 You upload a plan PDF or an estimate, pick a trade, and get:
