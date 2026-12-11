@@ -16,6 +16,18 @@ from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
+from app.actuals import (
+    accuracy_report,
+    calibration_factors,
+    cost_total,
+    dollars_input,
+    estimate_by_trade,
+    history_for_company,
+    hours_input,
+    job_actuals_view,
+    normalize_saved,
+    parse_actuals_form,
+)
 from app.auth import COOKIE, DEMO_EMAIL, DEMO_PASSWORD, actor_from, hash_password, verify_password
 from app.checklist import applicable, exclusion_lines
 from app.db import (
@@ -75,10 +87,41 @@ from app.factors import (
     waste_percent,
     waste_range,
 )
+from app.invoices import (
+    age_label,
+    apply_invoice_prices,
+    book_names,
+    confirmed_prices,
+    form_from_post as invoice_form,
+    get_invoice,
+    insert_invoice,
+    invoice_label,
+    list_invoices,
+    new_invoice_id,
+    price_book_items,
+    rank_matches,
+    read_upload as read_invoice_upload,
+    replace_lines,
+)
 from app.materials import load_materials, match_line
 from app.money import money, protected_bid, sanity, score_lines, waterfall
 from app.permits import compute_permits, load_fees, permit_direct_line
-from app.pricing import find_benchmark, history_range, is_stale, load_catalog, validity_warnings
+from app.pricing import age_days, find_benchmark, history_range, is_stale, load_catalog, validity_warnings
+from app.quotes import (
+    apply_selected_quotes,
+    form_from_post as quote_form,
+    get_quote,
+    insert_quote,
+    list_quotes,
+    new_quote_id,
+    quote_flags,
+    quote_panel,
+    read_upload as read_quote_upload,
+    replaced_import_cents,
+    select_quote,
+    update_quote,
+)
+from app.trades import canon, known_trades, trade_label
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = Path(os.environ.get("BIDCHECK_DATA", ROOT / "data"))
@@ -102,6 +145,10 @@ def status_label(value: str) -> str:
 templates.env.globals["status_label"] = status_label
 templates.env.globals["demo_email"] = DEMO_EMAIL
 templates.env.globals["demo_password"] = DEMO_PASSWORD
+templates.env.globals["dollars_input"] = dollars_input
+templates.env.globals["hours_input"] = hours_input
+templates.env.globals["trade_label"] = trade_label
+templates.env.globals["known_trades"] = known_trades
 
 
 def pct(value):
@@ -154,6 +201,8 @@ def blank_job(user_id: int, company_id: int, **extra):
         "permits_json": "{}",
         "city": "",
         "code_json": "{}",
+        "cost_actuals_json": "{}",
+        "use_calibration": 0,
     }
     base.update(extra)
     return base
@@ -315,6 +364,13 @@ def compose(conn, row, user):
             line["material_ref"] = ref
     _annotate_lines(enriched, waste, user)
     today = TODAY()
+    company_id = user.get("company_id") if isinstance(user, dict) else user["company_id"]
+    invoice_prices = confirmed_prices(conn, company_id) if company_id else {}
+    apply_invoice_prices(enriched, invoice_prices, today)
+    job_quotes = list_quotes(conn, company_id, row["id"]) if company_id else []
+    quote_trades = apply_selected_quotes(enriched, job_quotes)
+    line_trades = {canon(line.get("trade") or "") for line in enriched}
+    panel = quote_panel(job_quotes, line_trades, today)
     valid = datetime.strptime(row["valid_through"], "%Y-%m-%d").date() if row["valid_through"] else today
     created = datetime.fromisoformat(row["created"]).date() if row["created"] else today
     window = max((valid - created).days, 1)
@@ -324,9 +380,10 @@ def compose(conn, row, user):
     oh, cont, profit = pct(user["overhead"]), pct(user["contingency"]), pct(user["profit"])
     percents_set = None not in (oh, cont, profit)
     waterfall_active = False
+    enriched_by_code = {line.get("code"): line for line in enriched}
     if row["kind"] == "import":
-        scope_direct = sum(line["amount_cents"] for line in lines if line.get("code") != "contingency")
-        full_direct = sum(line["amount_cents"] for line in lines)
+        scope_direct = sum(replaced_import_cents(line, enriched_by_code) for line in lines if line.get("code") != "contingency")
+        full_direct = sum(replaced_import_cents(line, enriched_by_code) for line in lines)
         blockers = []
         if row["use_waterfall"] and percents_set:
             direct = scope_direct
@@ -402,7 +459,18 @@ def compose(conn, row, user):
         review = review_import(lines, stated, row["sqft"], benchmark, True)
         review["sanity"] = sanity(review["line_total_cents"], row["sqft"], benchmark, True)
     actuals = loads(row, "actuals_json", {})
-    actual_total = sum(int(value) for value in actuals.values()) if actuals else None
+    cost_saved = normalize_saved(loads(row, "cost_actuals_json", {}))
+    if cost_saved["complete"] and cost_saved["mode"] == "by_trade" and cost_saved["trades"]:
+        actual_total = sum(cost_total(entry) or 0 for entry in cost_saved["trades"].values())
+    elif cost_saved["complete"] and cost_saved["mode"] == "total":
+        actual_total = cost_total(cost_saved.get("total"))
+    elif actuals:
+        try:
+            actual_total = sum(int(value) for value in actuals.values())
+        except (TypeError, ValueError):
+            actual_total = None
+    else:
+        actual_total = None
     realized = None
     if row["status"] == "won" and bid and actual_total is not None:
         realized = {"actual_cents": actual_total, "margin": (bid - actual_total) / bid}
@@ -428,6 +496,16 @@ def compose(conn, row, user):
         "exclusions": exclusions,
         "money": money,
         "actuals": actuals,
+        "actuals_view": job_actuals_view(
+            loads(row, "cost_actuals_json", {}),
+            estimate_by_trade(row, user),
+            row["sqft"],
+            history_for_company(list_jobs(conn, company_id), user) if company_id else [],
+            bool(int(row["use_calibration"] or 0)),
+            bool(user.get("offer_calibration", 1)) if isinstance(user, dict) else True,
+            [trade_label(name) for name in quote_trades],
+        ),
+        "quote_panel": panel,
         "realized": realized,
         "title": row["name"],
         "percents_set": percents_set,
@@ -664,8 +742,10 @@ def home(request: Request):
         return denied
     cards = job_cards(conn, actor)
     trends = ppi_summary()
+    accuracy = accuracy_report(history_for_company(list_jobs(conn, actor["company_id"]), actor))
     return render(
         request, "dashboard.html", "Dashboard", actor, page="dashboard", jobs=cards, summary=status_counts(cards), money=money,
+        accuracy=accuracy,
         trends=trends, ppi_note=PPI_NOTE, ppi_next=NEXT_PPI_RELEASE, ppi_schedule=PPI_SCHEDULE,
         ppi_month=trends[0]["latest_month"] if trends else "",
         ppi_preliminary=trends[0].get("latest_preliminary") if trends else "",
@@ -992,6 +1072,8 @@ def remove_job(request: Request, job_id: str):
     if not owned_job(conn, actor, job_id):
         return missing(request, actor)
     delete_job(conn, job_id)
+    conn.execute("DELETE FROM sub_quotes WHERE company_id = ? AND job_id = ?", (actor["company_id"], job_id))
+    conn.commit()
     folder = DATA / "jobs" / job_id
     if folder.exists():
         shutil.rmtree(folder, ignore_errors=True)
@@ -1072,17 +1154,221 @@ def checklist(request: Request, job_id: str, item_id: str = Form(...), state: st
 
 
 @app.post("/jobs/{job_id}/actuals")
-def actuals(request: Request, job_id: str, trade: str = Form(...), amount: str = Form(...)):
+async def save_cost_actuals(request: Request, job_id: str):
     actor, conn, denied = gate(request)
     if denied:
         return denied
     row = owned_job(conn, actor, job_id)
     if not row:
         return missing(request, actor)
-    data = loads(row, "actuals_json", {})
-    data[trade] = int(round(float(amount) * 100))
-    update_job(conn, job_id, {"actuals_json": json.dumps(data)})
-    return RedirectResponse(f"/jobs/{job_id}#overview", status_code=303)
+    form = await request.form()
+    payload, error = parse_actuals_form(form)
+    if error:
+        return RedirectResponse(f"/jobs/{job_id}?toast={_toast(error)}#actuals", status_code=303)
+    history = history_for_company(list_jobs(conn, actor["company_id"]), actor)
+    ready = bool(actor.get("offer_calibration", 1)) and bool(calibration_factors(history))
+    if ready:
+        use_calibration = 1 if str(form.get("use_calibration") or "") == "1" else 0
+    else:
+        use_calibration = int(row["use_calibration"] or 0)
+    update_job(conn, job_id, {"cost_actuals_json": json.dumps(payload), "use_calibration": use_calibration})
+    return RedirectResponse(f"/jobs/{job_id}?toast=Actuals+saved#actuals", status_code=303)
+
+
+UPLOAD_SUFFIXES = {".pdf", ".png", ".jpg", ".jpeg", ".webp", ".gif", ".tif", ".tiff"}
+READ_NOTE = {
+    "text": "Read from the PDF text. Check every field before saving.",
+    "ocr": "Read with OCR. Check every field before saving.",
+    "none": "No text was read from this file. The fields are blank. Nothing was guessed.",
+}
+
+
+def _toast(text: str) -> str:
+    from urllib.parse import quote
+    return quote(text)
+
+
+def _store_upload(company_id: int, kind: str, stem: str, filename: str, raw: bytes):
+    suffix = Path(filename or "").suffix.lower()
+    if suffix not in UPLOAD_SUFFIXES:
+        return None, "Upload a PDF or an image."
+    if not raw:
+        return None, "That file was empty."
+    if len(raw) > 15_000_000:
+        return None, "That file is larger than 15 MB."
+    folder = DATA / "companies" / str(company_id) / kind
+    folder.mkdir(parents=True, exist_ok=True)
+    dest = folder / f"{stem}{suffix}"
+    dest.write_bytes(raw)
+    return dest, ""
+
+
+def _safe_file(stored: str) -> Path | None:
+    if not stored:
+        return None
+    path = Path(stored).resolve()
+    root = DATA.resolve()
+    if root not in path.parents or not path.is_file():
+        return None
+    return path
+
+
+def _media(path: Path) -> str:
+    return {
+        ".pdf": "application/pdf",
+        ".png": "image/png",
+        ".jpg": "image/jpeg",
+        ".jpeg": "image/jpeg",
+        ".webp": "image/webp",
+        ".gif": "image/gif",
+        ".tif": "image/tiff",
+        ".tiff": "image/tiff",
+    }.get(path.suffix.lower(), "application/octet-stream")
+
+
+def _present_quote(quote: dict) -> dict:
+    shown = dict(quote)
+    shown["total_input"] = dollars_input(quote.get("total_cents"))
+    items = []
+    for item in quote.get("line_items") or []:
+        qty = item.get("qty")
+        items.append({
+            **item,
+            "amount_input": dollars_input(item.get("amount_cents")),
+            "qty_input": "" if qty is None else f"{qty:g}",
+        })
+    shown["line_items"] = items
+    shown["inclusions_text"] = "\n".join(quote.get("inclusions") or [])
+    shown["exclusions_text"] = "\n".join(quote.get("exclusions") or [])
+    return shown
+
+
+def _quote_page(request, actor, conn, row, quote, error=""):
+    result = loads(row, "result_json", {})
+    line_trades = {canon(line.get("trade") or "") for line in (result.get("lines") or [])}
+    others = [
+        item for item in list_quotes(conn, actor["company_id"], row["id"])
+        if item["status"] == "confirmed" and canon(item["trade"]) == canon(quote.get("trade") or "") and item["selected"] and item["id"] != quote["id"]
+    ]
+    use_on_job = bool(quote.get("selected")) or (quote.get("status") != "confirmed" and not others)
+    image = _safe_file(quote.get("source_file") or "")
+    return render(
+        request, "quote_confirm.html", "Confirm sub quote", actor, page="jobs",
+        job=row, quote=_present_quote(quote), error=error,
+        flags=quote_flags(quote, line_trades, TODAY()),
+        read_note=READ_NOTE.get(quote.get("read_method") or "", READ_NOTE["none"]),
+        use_on_job=use_on_job,
+        image_url=f"/jobs/{row['id']}/quotes/{quote['id']}/file" if image and image.suffix.lower() != ".pdf" else "",
+        file_url=f"/jobs/{row['id']}/quotes/{quote['id']}/file" if image else "",
+    )
+
+
+@app.post("/jobs/{job_id}/quotes")
+async def upload_quote(request: Request, job_id: str, file: UploadFile = File(...)):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    if not owned_job(conn, actor, job_id):
+        return missing(request, actor)
+    quote_id = new_quote_id()
+    raw = await file.read()
+    dest, error = _store_upload(actor["company_id"], "quotes", quote_id, file.filename or "", raw)
+    if error:
+        return RedirectResponse(f"/jobs/{job_id}?toast={_toast(error)}#quotes", status_code=303)
+    parsed = read_quote_upload(dest)
+    insert_quote(conn, {
+        "id": quote_id,
+        "company_id": actor["company_id"],
+        "job_id": job_id,
+        "status": "draft",
+        "selected": 0,
+        "sub_name": parsed["sub_name"],
+        "trade": parsed["trade"],
+        "quote_date": parsed["quote_date"],
+        "total_cents": parsed["total_cents"],
+        "line_items": parsed["line_items"],
+        "inclusions": parsed["inclusions"],
+        "exclusions": parsed["exclusions"],
+        "source_file": str(dest),
+        "read_method": parsed["read_method"],
+        "created": datetime.utcnow().isoformat(timespec="seconds"),
+    })
+    return RedirectResponse(f"/jobs/{job_id}/quotes/{quote_id}", status_code=303)
+
+
+@app.get("/jobs/{job_id}/quotes/{quote_id}", response_class=HTMLResponse)
+def quote_confirm(request: Request, job_id: str, quote_id: str):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    row = owned_job(conn, actor, job_id)
+    quote = get_quote(conn, quote_id)
+    if not row or not quote or quote["company_id"] != actor["company_id"] or quote["job_id"] != job_id:
+        return missing(request, actor)
+    return _quote_page(request, actor, conn, row, quote)
+
+
+@app.post("/jobs/{job_id}/quotes/{quote_id}")
+async def save_quote(request: Request, job_id: str, quote_id: str):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    row = owned_job(conn, actor, job_id)
+    quote = get_quote(conn, quote_id)
+    if not row or not quote or quote["company_id"] != actor["company_id"] or quote["job_id"] != job_id:
+        return missing(request, actor)
+    form = await request.form()
+    parsed, error = quote_form(form)
+    if error:
+        draft = dict(quote)
+        draft.update(parsed or {})
+        if not parsed:
+            draft["sub_name"] = str(form.get("sub_name") or "")
+            draft["trade"] = str(form.get("trade") or "")
+            draft["quote_date"] = str(form.get("quote_date") or "")
+        return _quote_page(request, actor, conn, row, draft, error)
+    selected = 1 if form.get("use_on_job") else 0
+    update_quote(conn, quote_id, {
+        "status": "confirmed",
+        "selected": 0,
+        "sub_name": parsed["sub_name"],
+        "trade": parsed["trade"],
+        "quote_date": parsed["quote_date"],
+        "total_cents": parsed["total_cents"],
+        "line_items_json": json.dumps(parsed["line_items"]),
+        "inclusions_json": json.dumps(parsed["inclusions"]),
+        "exclusions_json": json.dumps(parsed["exclusions"]),
+    })
+    if selected:
+        select_quote(conn, actor["company_id"], job_id, quote_id)
+    return RedirectResponse(f"/jobs/{job_id}?toast=Quote+saved#quotes", status_code=303)
+
+
+@app.post("/jobs/{job_id}/quotes/{quote_id}/use")
+def use_quote(request: Request, job_id: str, quote_id: str):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    if not owned_job(conn, actor, job_id):
+        return missing(request, actor)
+    if not select_quote(conn, actor["company_id"], job_id, quote_id):
+        return missing(request, actor)
+    return RedirectResponse(f"/jobs/{job_id}?toast=Quote+used+on+this+job#quotes", status_code=303)
+
+
+@app.get("/jobs/{job_id}/quotes/{quote_id}/file")
+def quote_file(request: Request, job_id: str, quote_id: str):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    row = owned_job(conn, actor, job_id)
+    quote = get_quote(conn, quote_id)
+    if not row or not quote or quote["company_id"] != actor["company_id"] or quote["job_id"] != job_id:
+        return Response(status_code=404)
+    path = _safe_file(quote.get("source_file") or "")
+    if not path:
+        return Response(status_code=404)
+    return Response(path.read_bytes(), media_type=_media(path))
 
 
 @app.post("/jobs/{job_id}/reference")
@@ -1253,6 +1539,167 @@ def prices(request: Request):
         ppi_month=trends[0]["latest_month"] if trends else "",
         ppi_preliminary=trends[0].get("latest_preliminary") if trends else "",
     )
+
+
+def _present_invoice(invoice: dict) -> dict:
+    shown = dict(invoice)
+    items = price_book_items()
+    lines = []
+    for line in invoice.get("lines") or []:
+        suggestions = rank_matches(line.get("description") or "", items)
+        chosen = line.get("match_item") or line.get("suggested_item") or ""
+        if chosen and not any(item["item"] == chosen for item in suggestions):
+            suggestions.insert(0, {"item": chosen, "spec": "", "unit": "", "score": line.get("suggested_score") or 0})
+        qty = line.get("qty")
+        lines.append({
+            **line,
+            "suggestions": suggestions,
+            "chosen": chosen,
+            "price_input": dollars_input(line.get("unit_price_cents")),
+            "qty_input": "" if qty is None else f"{qty:g}",
+        })
+    shown["lines"] = lines
+    return shown
+
+
+def _invoice_rows(conn, company_id: int, today: date):
+    book = {item["item"]: item for item in price_book_items() if item.get("item")}
+    chosen = confirmed_prices(conn, company_id)
+    drafts = []
+    rows = []
+    for invoice in list_invoices(conn, company_id):
+        if invoice["status"] != "confirmed":
+            drafts.append(invoice)
+            continue
+        for line in invoice["lines"]:
+            public = book.get(line["match_item"]) if line["match_confirmed"] else None
+            hit = chosen.get(line["match_item"]) if line["match_confirmed"] else None
+            in_use = bool(
+                hit
+                and hit.get("unit_price_cents") == line["unit_price_cents"]
+                and hit.get("invoice_date") == invoice["invoice_date"]
+                and hit.get("supplier") == invoice["supplier"]
+            )
+            rows.append({
+                "description": line["description"],
+                "sku": line["sku"],
+                "qty": line["qty"],
+                "unit": line["unit"],
+                "unit_price_cents": line["unit_price_cents"],
+                "label": invoice_label(invoice["supplier"], invoice["invoice_date"]),
+                "age_label": age_label(invoice["invoice_date"], today),
+                "age_days": age_days(invoice["invoice_date"], today),
+                "public_price": None if not public or public.get("no_price") or not public.get("avg") else public.get("avg"),
+                "public_unit": "" if not public else public.get("unit") or "",
+                "match_item": line["match_item"] if line["match_confirmed"] else "",
+                "in_use": in_use,
+            })
+    return drafts, rows
+
+
+@app.get("/prices/mine", response_class=HTMLResponse)
+def my_prices(request: Request):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    drafts, rows = _invoice_rows(conn, actor["company_id"], TODAY())
+    return render(request, "my_prices.html", "My prices", actor, page="prices", drafts=drafts, rows=rows, money=money)
+
+
+@app.post("/prices/mine")
+async def upload_invoice(request: Request, file: UploadFile = File(...)):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    invoice_id = new_invoice_id()
+    raw = await file.read()
+    dest, error = _store_upload(actor["company_id"], "invoices", invoice_id, file.filename or "", raw)
+    if error:
+        return RedirectResponse(f"/prices/mine?toast={_toast(error)}", status_code=303)
+    parsed = read_invoice_upload(dest)
+    insert_invoice(conn, {
+        "id": invoice_id,
+        "company_id": actor["company_id"],
+        "status": "draft",
+        "supplier": parsed["supplier"],
+        "invoice_date": parsed["invoice_date"],
+        "source_file": str(dest),
+        "read_method": parsed["read_method"],
+        "created": datetime.utcnow().isoformat(timespec="seconds"),
+        "lines": [
+            {
+                "description": line["description"],
+                "sku": line.get("sku") or "",
+                "qty": line.get("qty"),
+                "unit": line.get("unit") or "",
+                "unit_price_cents": line.get("unit_price_cents"),
+                "match_item": "",
+                "match_confirmed": 0,
+                "suggested_item": line.get("suggested_item") or "",
+                "suggested_score": line.get("suggested_score") or 0,
+            }
+            for line in parsed["lines"]
+        ],
+    })
+    return RedirectResponse(f"/prices/mine/{invoice_id}", status_code=303)
+
+
+@app.get("/prices/mine/{invoice_id}", response_class=HTMLResponse)
+def invoice_confirm(request: Request, invoice_id: str):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    invoice = get_invoice(conn, invoice_id)
+    if not invoice or invoice["company_id"] != actor["company_id"]:
+        return missing(request, actor, "That invoice is not on this account.")
+    image = _safe_file(invoice.get("source_file") or "")
+    return render(
+        request, "invoice_confirm.html", "Confirm invoice", actor, page="prices",
+        invoice=_present_invoice(invoice), error="",
+        read_note=READ_NOTE.get(invoice.get("read_method") or "", READ_NOTE["none"]),
+        image_url=f"/prices/mine/{invoice_id}/file" if image and image.suffix.lower() != ".pdf" else "",
+        file_url=f"/prices/mine/{invoice_id}/file" if image else "",
+    )
+
+
+@app.post("/prices/mine/{invoice_id}")
+async def save_invoice(request: Request, invoice_id: str):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    invoice = get_invoice(conn, invoice_id)
+    if not invoice or invoice["company_id"] != actor["company_id"]:
+        return missing(request, actor, "That invoice is not on this account.")
+    form = await request.form()
+    parsed, error = invoice_form(form, book_names())
+    if error:
+        shown = _present_invoice(invoice)
+        shown["supplier"] = str(form.get("supplier") or invoice["supplier"])
+        shown["invoice_date"] = str(form.get("invoice_date") or invoice["invoice_date"])
+        image = _safe_file(invoice.get("source_file") or "")
+        return render(
+            request, "invoice_confirm.html", "Confirm invoice", actor, page="prices",
+            invoice=shown, error=error,
+            read_note=READ_NOTE.get(invoice.get("read_method") or "", READ_NOTE["none"]),
+            image_url=f"/prices/mine/{invoice_id}/file" if image and image.suffix.lower() != ".pdf" else "",
+            file_url=f"/prices/mine/{invoice_id}/file" if image else "",
+        )
+    replace_lines(conn, invoice_id, actor["company_id"], parsed, parsed["lines"])
+    return RedirectResponse("/prices/mine?toast=Invoice+saved", status_code=303)
+
+
+@app.get("/prices/mine/{invoice_id}/file")
+def invoice_file(request: Request, invoice_id: str):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    invoice = get_invoice(conn, invoice_id)
+    if not invoice or invoice["company_id"] != actor["company_id"]:
+        return Response(status_code=404)
+    path = _safe_file(invoice.get("source_file") or "")
+    if not path:
+        return Response(status_code=404)
+    return Response(path.read_bytes(), media_type=_media(path))
 
 
 @app.get("/metrics", response_class=HTMLResponse)
@@ -1464,6 +1911,7 @@ async def save_defaults(request: Request):
         "wage_basis": wage_basis,
         "burden_pct": str(form.get("burden_pct") or "").strip(),
         "crew_json": json.dumps(crew),
+        "offer_calibration": 1 if form.get("offer_calibration") else 0,
     })
     return RedirectResponse("/settings/defaults?toast=Bid+defaults+saved", status_code=303)
 

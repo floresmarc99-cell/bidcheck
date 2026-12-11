@@ -1,0 +1,45 @@
+<section id="quotes" class="tab-panel">
+  <h2>Sub quotes</h2>
+  <p>Upload a PDF or a photo of a subcontractor quote. Check the fields before they are saved. A quote you mark for use replaces Bidcheck's lines for that trade on this job. The line is labeled with the sub and the date. The client proposal does not show the sub, the date, or the quote.</p>
+  <form method="post" action="/jobs/{{ job.id }}/quotes" enctype="multipart/form-data" class="noprint">
+    <label>Quote PDF or image <input type="file" name="file" accept="application/pdf,image/*" required></label>
+    <button type="submit">Read quote</button>
+  </form>
+  {% if quote_panel.drafts %}
+    <h3>Needs confirmation</h3>
+    <ul>
+    {% for quote in quote_panel.drafts %}
+      <li><a href="/jobs/{{ job.id }}/quotes/{{ quote.id }}">{{ quote.sub_name or "Unread quote" }}{% if quote.trade %} · {{ trade_label(quote.trade) }}{% endif %}</a></li>
+    {% endfor %}
+    </ul>
+  {% endif %}
+  {% if quote_panel.groups %}
+    {% for trade, group in quote_panel.groups.items() %}
+      <h3>{{ group[0].trade_label }}</h3>
+      <div class="quote-board">
+      {% for quote in group %}
+        <article class="card">
+          <strong>{{ quote.sub_name }}</strong>
+          <p>{{ quote.label }}</p>
+          <p class="num">{{ money(quote.total_cents) }}</p>
+          {% if quote.selected %}<p><span class="badge local">Used on this job</span></p>{% endif %}
+          {% if quote.selected and not quote.on_lines %}<p class="warn">No line on this job uses this trade, so the quote was not added to the bid.</p>{% endif %}
+          {% if quote.line_items %}
+            <ul>{% for item in quote.line_items %}<li>{{ item.description }}{% if item.amount_cents is not none %} · {{ money(item.amount_cents) }}{% endif %}</li>{% endfor %}</ul>
+          {% endif %}
+          {% if quote.inclusions %}<p>Includes: {{ quote.inclusions|join('; ') }}</p>{% endif %}
+          {% if quote.exclusions %}<p>Excludes: {{ quote.exclusions|join('; ') }}</p>{% endif %}
+          {% for flag in quote.flags %}<p class="warn">{{ flag.detail }}</p>{% endfor %}
+          <p class="noprint"><a href="/jobs/{{ job.id }}/quotes/{{ quote.id }}">Edit</a>
+          {% if not quote.selected %}
+            <form method="post" action="/jobs/{{ job.id }}/quotes/{{ quote.id }}/use"><button type="submit">Use this quote</button></form>
+          {% endif %}
+          </p>
+        </article>
+      {% endfor %}
+      </div>
+    {% endfor %}
+  {% elif not quote_panel.drafts %}
+    <p class="empty">No sub quotes on this job yet.</p>
+  {% endif %}
+</section>

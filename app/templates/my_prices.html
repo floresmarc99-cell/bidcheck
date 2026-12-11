@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<nav class="settings-nav">
+  <a href="/prices">Public prices</a>
+  <a href="/prices/mine" class="active">My prices</a>
+</nav>
+<section id="my-prices">
+  <h2>My prices</h2>
+  <p>Upload a supplier invoice or a receipt. Check each line before it is saved. On a job, your latest invoice price is used ahead of the public price and labeled with the supplier and the date. The public price stays beside it. These prices stay on this company account. They are not printed on the client proposal.</p>
+  <form method="post" action="/prices/mine" enctype="multipart/form-data" class="noprint">
+    <label>Invoice or receipt <input type="file" name="file" accept="application/pdf,image/*" required></label>
+    <button type="submit">Read invoice</button>
+  </form>
+  {% if drafts %}
+    <h3>Needs confirmation</h3>
+    <ul>
+    {% for invoice in drafts %}
+      <li><a href="/prices/mine/{{ invoice.id }}">{{ invoice.supplier or "Unread invoice" }}{% if invoice.invoice_date %} · {{ invoice.invoice_date }}{% endif %}</a></li>
+    {% endfor %}
+    </ul>
+  {% endif %}
+  {% if rows %}
+  <h3>Confirmed lines</h3>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Item</th><th>Your price</th><th>Source</th><th>Age</th><th>Public price</th><th>Match</th></tr>
+    {% for row in rows %}
+    <tr>
+      <td>{{ row.description }}{% if row.sku %}<br><small class="muted">{{ row.sku }}</small>{% endif %}</td>
+      <td class="num">{{ money(row.unit_price_cents) }}{% if row.unit %} / {{ row.unit }}{% endif %}{% if row.qty is not none %}<br><small class="muted">Qty {{ row.qty }}</small>{% endif %}</td>
+      <td>{{ row.label }}{% if row.in_use %} <span class="badge local">used on jobs</span>{% endif %}</td>
+      <td>{{ row.age_label }}{% if row.age_days is not none and row.age_days > 30 %} <span class="stale">older than 30 days</span>{% endif %}</td>
+      <td>{% if row.public_price %}{{ row.public_price }} {{ row.public_unit }}{% else %}No public price{% endif %}</td>
+      <td>{% if row.match_item %}{{ row.match_item }}{% else %}No match{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  </div>
+  {% else %}
+  <p class="empty">No confirmed invoice prices yet.</p>
+  {% endif %}
+</section>
+{% endblock %}
