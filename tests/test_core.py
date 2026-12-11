@@ -141,9 +141,12 @@ def test_mix_is_not_auto_priced():
 def test_http_sample_and_import(tmp_path, monkeypatch):
     monkeypatch.setenv("BIDCHECK_DATA", str(tmp_path))
     import app.main as main
+    from app.auth import DEMO_EMAIL, DEMO_PASSWORD
     main.DATA = tmp_path
     main.DB_PATH = tmp_path / "bidcheck.db"
     client = TestClient(main.app)
+    signin = client.post("/signin", data={"email": DEMO_EMAIL, "password": DEMO_PASSWORD}, follow_redirects=False)
+    assert signin.status_code == 303
     response = client.post("/jobs/sample", data={"trade": "framing"}, follow_redirects=False)
     assert response.status_code == 303
     page = client.get(response.headers["location"])

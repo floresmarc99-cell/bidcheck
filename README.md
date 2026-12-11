@@ -1,8 +1,10 @@
 # Bid-check
 
-A v1 bid-check report for a small general contractor. Marc Flores is the owner. The design partner is Phoenix General Construction, his father's Los Angeles general contracting business. The app is a demo for an NSF SBIR Project Pitch. It is a checked takeoff with a calibration log, not a full estimating system.
+A bid-check app for a small general contractor. Marc Flores is the owner. The design partner is Phoenix General Construction, his father's Los Angeles general contracting business. The app is a demo for an NSF SBIR Project Pitch. It is a checked takeoff with a calibration log, not a full estimating system.
 
-You upload a plan PDF, pick a trade, and get:
+Sign in to a company account. The sidebar opens Dashboard, Jobs, New Bid Check, Price Book, and Win/Loss. Settings sits at the bottom with the account. A job opens into Overview, Takeoff, Pricing, Profit, Checklist, and Client Proposal.
+
+You upload a plan PDF or an estimate, pick a trade, and get:
 
 - quantities with the scale, the dimensions, the sheet, and a crop of the region
 - Accept / Check / Unknown on every line, with a plain reason when it is not Accept
@@ -26,9 +28,14 @@ uvicorn app.main:app --reload
 
 Open http://127.0.0.1:8000
 
-On the home page, **Run the Oakland studio sample** reads the City of Oakland studio ADU set. **Import an estimate** with both fields empty loads the anonymized 880 sq ft addition fixture. That fixture's lines add to $327,000. The stated total is $325,000.
+The sign-in page shows a **DEMO** login, labeled as a seeded demo and not a customer account:
 
-To put dollars on the waterfall, type your overhead, contingency, and profit on the home page. Those boxes start empty on purpose.
+- Email `demo@bidcheck.local`
+- Password `demo-bidcheck`
+
+Create your own account from the same page. A new company starts at 10% overhead, 5% contingency, and 10% profit, valid for 30 days. Change those under Settings → Bid Defaults. Leave a percent blank and the waterfall waits. Those percents are yours. They are not a published rate.
+
+On **New Bid Check**, **Run the Oakland studio sample** reads the City of Oakland studio ADU set. **Load the DEMO 880 sq ft fixture** loads the anonymized 880 sq ft addition. That fixture's lines add to $327,000. The stated total is $325,000. DEMO rows and the DEMO login are labeled. They are not real bids.
 
 ## Environment variables
 
@@ -77,7 +84,7 @@ Accept means the printed overall dimensions and the vector rectangle at the shee
 
 ## Win / loss
 
-Each job can be marked pending, won, or lost. On a won job you can enter actual dollars by trade. The dashboard shows counts and, once three won jobs of one type have a bid and square footage, their min and max bid per square foot. That range overrides the published ballpark and is labeled **your history**. The button that inserts three additions is labeled DEMO. Those rows are fictional. They are not Phoenix jobs and not market prices. Real won jobs are used instead of demo rows when three real ones exist.
+Each job can be marked Draft, Sent, Won, or Lost. On a won job you can enter actual dollars by trade. Win/Loss shows counts and, once three won jobs of one type have a bid and square footage, their min and max bid per square foot. That range overrides the published ballpark and is labeled **your history**. The button that inserts three additions is labeled DEMO. Those rows are fictional. They are not Phoenix jobs and not market prices. Real won jobs are used instead of demo rows when three real ones exist.
 
 ## Known limits
 
@@ -89,7 +96,7 @@ Each job can be marked pending, won, or lost. On a won job you can enter actual 
 - Ready-mix delivery is not in the slab price.
 - A single-trade report is marked **Not comparable** against a whole-building $/sq ft range. The range is not used to create the bid.
 - The client PDF has scope and price only. It does not include sources, wages, overhead, profit, margin, or the checklist's open items. Excluded checklist items are listed as not included. Totals are the contractor bid, with internal lines such as a named contingency spread across the scope lines so the client total matches.
-- No login. The company profile is one local row, defaulted to Marc Flores and Phoenix General Construction, with the license number empty.
+- Accounts are local. Passwords are hashed in the SQLite file. There is no mail server, so a team invitation is recorded and not sent. The license number stays empty until you type it. Nothing here looks up a license.
 - This is not a claim that the research bar in the validation memo has been met. The metrics page measures this demo. It does not say the Accept bucket is calibrated.
 
 ## Tests

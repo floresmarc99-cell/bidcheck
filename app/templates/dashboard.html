@@ -1,39 +1,33 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <title>Win / loss</title>
-  <link rel="stylesheet" href="/static/style.css">
-</head>
-<body>
-<header>
-  <nav><a href="/">Home</a></nav>
-  <h1>Win / loss and your history</h1>
-  <p>Won, lost, or pending is something you mark. Actual cost is something you type after a win. Three or more won jobs of one type replace the published $/sq ft range with the min and max of your bids. Demo rows are labeled and are not real jobs.</p>
-</header>
-<main>
-  <form method="post" action="/dashboard/demo"><button type="submit">Insert 3 labeled demo won additions</button></form>
-  {% for row in summary %}
-    <article class="card">
-      <h2>{{ row.type }}</h2>
-      <p>Won {{ row.won }} · Lost {{ row.lost }} · Pending {{ row.pending }}</p>
-      {% if row.history %}
-        <p>Your history: ${{ "%.0f"|format(row.history.low) }}–${{ "%.0f"|format(row.history.high) }} / sq ft from {{ row.history.n }} won jobs.
-          {% if row.history.demo %}<span class="stale">DEMO rows. Not real bids. Not Phoenix data. Not market prices.</span>{% endif %}
-        </p>
-      {% else %}
-        <p>Fewer than 3 won jobs with a bid and square footage. Published ranges still apply.</p>
-      {% endif %}
-    </article>
+{% extends "base.html" %}
+{% block content %}
+<section class="cardgrid">
+  <article class="stat">Draft<strong>{{ summary.draft }}</strong></article>
+  <article class="stat">Sent<strong>{{ summary.sent }}</strong></article>
+  <article class="stat">Won<strong>{{ summary.won }}</strong></article>
+  <article class="stat">Lost<strong>{{ summary.lost }}</strong></article>
+</section>
+<p class="noprint" style="margin-top:16px"><a class="btn" href="/jobs/new">New bid check</a></p>
+<h2>Recent jobs</h2>
+{% if jobs %}
+<div class="table-wrap">
+<table>
+  <tr><th>Job</th><th>Status</th><th>Total</th><th>$/sf</th><th>Date</th></tr>
+  {% for job in jobs[:6] %}
+  <tr>
+    <td><a href="/jobs/{{ job.id }}">{{ job.name }}</a>{% if job.demo %} <span class="pill">DEMO</span>{% endif %}</td>
+    <td><span class="pill {{ job.status }}">{{ status_label(job.status) }}</span></td>
+    <td class="num">{% if job.bid_cents is not none %}{{ money(job.bid_cents) }}{% else %}Not calculated{% endif %}</td>
+    <td class="num">{% if job.psf is not none %}${{ "%.0f"|format(job.psf) }}{% else %}—{% endif %}</td>
+    <td>{{ job.created }}</td>
+  </tr>
   {% endfor %}
-  <h2>Jobs</h2>
-  <ul>
-  {% for job in jobs %}
-    <li><a href="/jobs/{{ job.id }}">{{ job.name }}</a> — {{ job.status }}{% if job.demo %} — DEMO{% endif %}
-      {% if job.sqft and job.bid_cents %} · ${{ "%.0f"|format(job.bid_cents / 100 / job.sqft) }} / sq ft{% endif %}
-    </li>
-  {% endfor %}
-  </ul>
-</main>
-</body>
-</html>
+</table>
+</div>
+{% else %}
+<section class="empty">
+  <h2>No jobs yet</h2>
+  <p>Start a bid check from a plan PDF or an estimate.</p>
+  <p><a class="btn" href="/jobs/new">New bid check</a></p>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="steps">
+  <span class="{% if step == 1 %}on{% endif %}">1. Choose</span>
+  <span class="{% if step == 2 %}on{% endif %}">2. Upload</span>
+  <span class="{% if step == 3 %}on{% endif %}">3. Review and save</span>
+</div>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+{% if step == 1 %}
+<section class="card">
+  <h2>What are you checking?</h2>
+  <p>A plan set is measured from the PDF. An estimate is re-added from its lines. Neither path invents a price.</p>
+  <form method="post" action="/jobs/new/start">
+    <label><input type="radio" name="kind" value="plan" checked> Plan PDF</label>
+    <label><input type="radio" name="kind" value="estimate"> Estimate PDF or CSV</label>
+    <button type="submit">Continue</button>
+  </form>
+</section>
+<section class="card" style="margin-top:12px">
+  <h2>Samples</h2>
+  <p>The Oakland set is a public plan. The 880 sq ft file is a DEMO fixture, not a real bid.</p>
+  <form method="post" action="/jobs/sample" class="noprint">
+    <label>Trade
+      <select name="trade">
+        <option>framing</option><option>drywall</option><option>concrete</option><option>flooring</option>
+      </select>
+    </label>
+    <button type="submit">Run the Oakland studio sample</button>
+  </form>
+  <form method="post" action="/import">
+    <button type="submit" class="quiet">Load the DEMO 880 sq ft fixture</button>
+  </form>
+  <p class="muted">Not in this version: roofing, plumbing, HVAC, electrical, whole job.</p>
+</section>
+{% elif step == 2 %}
+<section class="card">
+  <h2>{% if draft.kind == 'plan' %}Upload a plan PDF{% else %}Upload an estimate{% endif %}</h2>
+  <form method="post" action="/jobs/new/{{ draft.id }}/file" enctype="multipart/form-data" class="wizard-form" onsubmit="this.classList.add('is-busy')">
+    <label>Job name <input name="name" required placeholder="Kitchen addition"></label>
+    {% if draft.kind == 'plan' %}
+    <label>Trade
+      <select name="trade">
+        <option>framing</option><option>drywall</option><option>concrete</option><option>flooring</option>
+      </select>
+    </label>
+    {% endif %}
+    <label>Project type
+      <select name="project_type">
+        <option value="">Unset</option>
+        <option value="addition">Addition</option>
+        <option value="adu">ADU</option>
+        <option value="remodel">Remodel</option>
+        <option value="new_build">New build</option>
+      </select>
+    </label>
+    <label>{% if draft.kind == 'plan' %}Plan PDF{% else %}Estimate PDF or CSV{% endif %}
+      <input type="file" name="file" required accept="{% if draft.kind == 'plan' %}application/pdf{% else %}.pdf,.csv,application/pdf,text/csv{% endif %}">
+    </label>
+    {% if draft.kind == 'plan' %}
+    <label>Spec PDF, optional <input type="file" name="spec" accept="application/pdf"></label>
+    {% endif %}
+    <button type="submit">Read the file</button>
+    <p class="busy">Reading the file. This page stays here until the check finishes.</p>
+  </form>
+</section>
+{% else %}
+<section class="card">
+  <h2>{{ draft.name or "Untitled bid check" }}</h2>
+  <p>{{ summary.lines }} lines · {{ summary.accept }} accept · {{ summary.check }} check · {{ summary.unknown }} unknown · {{ summary.conflicts }} conflicts.</p>
+  {% for note in summary.notes %}
+    {% if note %}<p>{{ note }}</p>{% endif %}
+  {% endfor %}
+  {% if summary.line_items %}
+  <ul>
+    {% for item in summary.line_items %}<li>{{ item }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+  <p>Saving uses this company's bid defaults: {{ user.overhead or "blank" }}% overhead, {{ user.contingency or "blank" }}% contingency, {{ user.profit or "blank" }}% profit, valid {{ user.validity_days }} days. A line with no cited price stays <strong>needs price</strong>.</p>
+  <form method="post" action="/jobs/new/{{ draft.id }}/save">
+    <button type="submit">Save as job</button>
+    <a class="btn quiet" href="/jobs/new">Start over</a>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

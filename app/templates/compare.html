@@ -1,18 +1,10 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <title>Both views</title>
-  <link rel="stylesheet" href="/static/style.css">
-</head>
-<body>
-<header>
-  <nav><a href="/jobs/{{ job.id }}">Back to the contractor view</a></nav>
-  <h1>Same estimate, two views</h1>
-</header>
-<main class="split">
+{% extends "base.html" %}
+{% block content %}
+<p><a href="/jobs/{{ job.id }}">Back to the job</a></p>
+<div class="split">
   <section>
     <h2>Contractor</h2>
+    <p>Sources and markup stay on this side.</p>
     <p>Priced direct {{ card.priced }}. Bid {{ card.bid }}. {{ card.profit }}.</p>
     <ul>
     {% for line in lines %}
@@ -25,11 +17,10 @@
   <section>
     <h2>Client</h2>
     {% if proposal_html %}
-      <iframe title="Client proposal" style="width:100%; height:1500px; border:1px solid #d9d2c5; background:#fff" srcdoc="{{ proposal_html|e }}"></iframe>
+      <iframe title="Client proposal" style="width:100%; min-height:720px; border:1px solid #e2dacd; background:#fff; border-radius:10px" srcdoc="{{ proposal_html|e }}"></iframe>
     {% else %}
-      <p>{{ proposal_block }}</p>
+      <p class="error">{{ proposal_block }}</p>
     {% endif %}
   </section>
-</main>
-</body>
-</html>
+</div>
+{% endblock %}

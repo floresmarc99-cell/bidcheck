@@ -89,9 +89,22 @@ def _wrap(pdf, text, x, y, width, size=9, leading=12):
 
 
 def write_client_pdf(model: dict, dest):
+    from pathlib import Path
+
     pdf = pdfcanvas.Canvas(str(dest), pagesize=letter)
     y = 10.2 * inch
+    logo = model.get("logo_path") or ""
+    if logo and Path(logo).is_file():
+        try:
+            pdf.drawImage(logo, inch, y - 0.55 * inch, width=0.7 * inch, height=0.55 * inch, preserveAspectRatio=True, mask="auto", anchor="sw")
+            y -= 0.7 * inch
+        except Exception:
+            pass
     y = _wrap(pdf, model["company"], inch, y, 6.5 * inch, 14, 18)
+    if model.get("address"):
+        y = _wrap(pdf, model["address"], inch, y, 6.5 * inch)
+    if model.get("phone"):
+        y = _wrap(pdf, model["phone"], inch, y, 6.5 * inch)
     y = _wrap(pdf, f"License no. {model['license'] or '______________'}", inch, y, 6.5 * inch)
     y = _wrap(pdf, "Proposal", inch, y, 6.5 * inch, 16, 20)
     y = _wrap(pdf, f"Price valid through {model['valid_through']}.", inch, y, 6.5 * inch)

@@ -227,6 +227,10 @@ def build_client(lines, bid_cents, company, valid_through, exclusions) -> dict:
     return {
         "company": company.get("company") or "Contractor",
         "license": company.get("license_no") or "",
+        "phone": company.get("phone") or "",
+        "address": company.get("address") or "",
+        "logo_url": company.get("logo_url") or "",
+        "logo_path": company.get("logo_path") or "",
         "valid_through": valid_through,
         "rows": rows,
         "total_cents": sum(row["cents"] for row in rows),
@@ -235,12 +239,27 @@ def build_client(lines, bid_cents, company, valid_through, exclusions) -> dict:
     }
 
 
+def _client_identity(model: dict) -> str:
+    bits = []
+    logo = model.get("logo_url") or ""
+    if logo.startswith("/") and "http" not in logo.lower():
+        bits.append(f"<img src=\"{_esc(logo)}\" alt=\"Logo\">")
+    address = model.get("address") or ""
+    phone = model.get("phone") or ""
+    if address:
+        bits.append(f"<p>{_esc(address)}</p>")
+    if phone:
+        bits.append(f"<p>{_esc(phone)}</p>")
+    return "\n".join(bits)
+
+
 def client_html(model: dict) -> str:
     rows = "\n".join(
         f"<tr><td>{_esc(row['item'])}</td><td class='num'>{money(row['cents'])}</td></tr>" for row in model["rows"]
     )
     exclusions = "\n".join(f"<li>{_esc(item)}</li>" for item in model["exclusions"]) or "<li>Work not listed above is not included.</li>"
     license_line = _esc(model["license"]) if model["license"] else "______________"
+    identity = _client_identity(model)
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Proposal</title>
 <style>
@@ -250,8 +269,10 @@ td {{ border-bottom: 1px solid #d9d2c5; padding: 0.4rem 0; vertical-align: top; 
 .num {{ text-align: right; white-space: nowrap; }}
 h1 {{ font-size: 1.4rem; }}
 .sig {{ padding-top: 2rem; }}
+img {{ max-height: 64px; }}
 </style></head><body>
 <p>{_esc(model['company'])}</p>
+{identity}
 <p>License no. {license_line}</p>
 <h1>Proposal</h1>
 <p>Price valid through {_esc(model['valid_through'])}.</p>
