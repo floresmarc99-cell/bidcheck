@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} · Bidcheck</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true">
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="mark">B</span>
+      <div><strong>Bidcheck</strong><small>{{ user.company }}</small></div>
+    </div>
+    <nav class="side-nav">
+      <a href="/" class="{% if page == 'dashboard' %}active{% endif %}">Dashboard</a>
+      <a href="/jobs" class="{% if page == 'jobs' %}active{% endif %}">Jobs</a>
+      <a href="/jobs/new" class="{% if page == 'new' %}active{% endif %}">New Bid Check</a>
+      <a href="/prices" class="{% if page == 'prices' %}active{% endif %}">Price Book</a>
+      <a href="/winloss" class="{% if page == 'winloss' %}active{% endif %}">Win/Loss</a>
+    </nav>
+    <div class="side-foot">
+      <a class="account" href="/settings/profile">
+        <span class="avatar">{{ user.initials }}</span>
+        <span>Settings</span>
+      </a>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <label for="nav-toggle" class="hamburger">Menu</label>
+      <h1>{{ title }}</h1>
+      <details class="usermenu">
+        <summary><span class="avatar">{{ user.initials }}</span> {{ user.name }}</summary>
+        <div class="menu">
+          <a href="/settings/profile">Settings</a>
+          <form method="post" action="/signout"><button type="submit">Sign out</button></form>
+        </div>
+      </details>
+    </header>
+    {% if user.demo %}
+      <p class="demo-banner">DEMO account. This login is seeded for the demo. It is not a customer account.</p>
+    {% endif %}
+    {% if toast %}<p class="toast" role="status">{{ toast }}</p>{% endif %}
+    <div class="content">
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+</div>
+</body>
+</html>

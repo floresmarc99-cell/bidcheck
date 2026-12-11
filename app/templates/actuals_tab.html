@@ -1,0 +1,123 @@
+<section id="actuals" class="tab-panel">
+  <h2>Actuals</h2>
+  <p>Enter the final costs after the job is done. Variance is actual cost minus the Bidcheck estimate. A blank trade is skipped. Blank categories on a trade you fill in are saved as zero. Type 0 when a whole trade cost was zero. Labor hours are not added into the dollars.</p>
+  {% if actuals_view.quote_trades %}
+    <p class="warn">A sub quote is on the bid for {{ actuals_view.quote_trades|join(', ') }}. This table still compares actual cost with the Bidcheck estimate, before that quote.</p>
+  {% endif %}
+  {% if not job.sqft %}
+    <p class="muted">Square feet are not set, so there is no $/sf.</p>
+  {% endif %}
+  <form method="post" action="/jobs/{{ job.id }}/actuals" class="noprint">
+    <label>Final contract price
+      <input name="contract" inputmode="decimal" value="{{ dollars_input(actuals_view.contract_cents) }}" placeholder="dollars">
+    </label>
+    <label><input type="checkbox" name="complete" value="1" {% if actuals_view.complete %}checked{% endif %}> These actuals are final. Completed jobs are included in Accuracy.</label>
+    {% set mode = actuals_view.mode or ('by_trade' if actuals_view.estimates|length > 1 else 'total') %}
+    <fieldset>
+      <legend>How to enter costs</legend>
+      <label><input type="radio" name="mode" value="total" {% if mode == 'total' %}checked{% endif %}> Job total only</label>
+      <label><input type="radio" name="mode" value="by_trade" {% if mode == 'by_trade' %}checked{% endif %}> By trade</label>
+    </fieldset>
+    <h3>Job total</h3>
+    <p class="muted">Used when job total is selected. Materials, labor cost, subs, fees, and other.</p>
+    <div class="table-wrap">
+    <table>
+      <tr><th>Materials</th><th>Labor hours</th><th>Labor cost</th><th>Subs</th><th>Fees</th><th>Other</th></tr>
+      <tr>
+        {% set total = actuals_view.saved.total or {} %}
+        <td><input class="short" name="materials" inputmode="decimal" value="{{ dollars_input(total.get('materials_cents')) }}"></td>
+        <td><input class="short" name="labor_hours" inputmode="decimal" value="{{ hours_input(total.get('labor_hours')) }}"></td>
+        <td><input class="short" name="labor" inputmode="decimal" value="{{ dollars_input(total.get('labor_cents')) }}"></td>
+        <td><input class="short" name="subs" inputmode="decimal" value="{{ dollars_input(total.get('subs_cents')) }}"></td>
+        <td><input class="short" name="fees" inputmode="decimal" value="{{ dollars_input(total.get('fees_cents')) }}"></td>
+        <td><input class="short" name="other" inputmode="decimal" value="{{ dollars_input(total.get('other_cents')) }}"></td>
+      </tr>
+    </table>
+    </div>
+    <h3>By trade</h3>
+    <div class="table-wrap">
+    <table>
+      <tr><th>Trade</th><th>Bidcheck estimate</th><th>Materials</th><th>Labor hours</th><th>Labor cost</th><th>Subs</th><th>Fees</th><th>Other</th></tr>
+      {% for trade in actuals_view.form_trades %}
+      {% set entry = actuals_view.saved.trades.get(trade) or {} %}
+      <tr>
+        <td>{{ trade_label(trade) }}<input type="hidden" name="trades" value="{{ trade }}"></td>
+        <td class="num">{% if actuals_view.estimates.get(trade) is not none %}{{ money(actuals_view.estimates.get(trade)) }}{% else %}No estimate{% endif %}</td>
+        <td><input class="short" name="materials:{{ trade }}" inputmode="decimal" value="{{ dollars_input(entry.get('materials_cents')) }}"></td>
+        <td><input class="short" name="labor_hours:{{ trade }}" inputmode="decimal" value="{{ hours_input(entry.get('labor_hours')) }}"></td>
+        <td><input class="short" name="labor:{{ trade }}" inputmode="decimal" value="{{ dollars_input(entry.get('labor_cents')) }}"></td>
+        <td><input class="short" name="subs:{{ trade }}" inputmode="decimal" value="{{ dollars_input(entry.get('subs_cents')) }}"></td>
+        <td><input class="short" name="fees:{{ trade }}" inputmode="decimal" value="{{ dollars_input(entry.get('fees_cents')) }}"></td>
+        <td><input class="short" name="other:{{ trade }}" inputmode="decimal" value="{{ dollars_input(entry.get('other_cents')) }}"></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8">This job has no trade lines yet. Add one below.</td></tr>
+      {% endfor %}
+    </table>
+    </div>
+    <h3>Add a trade</h3>
+    <label>Trade <input name="add_trade" list="actual-trades" placeholder="electrical"></label>
+    <datalist id="actual-trades">
+      {% for trade in known_trades() %}<option value="{{ trade }}">{% endfor %}
+    </datalist>
+    <div class="table-wrap">
+    <table>
+      <tr><th>Materials</th><th>Labor hours</th><th>Labor cost</th><th>Subs</th><th>Fees</th><th>Other</th></tr>
+      <tr>
+        <td><input class="short" name="materials:__add" inputmode="decimal"></td>
+        <td><input class="short" name="labor_hours:__add" inputmode="decimal"></td>
+        <td><input class="short" name="labor:__add" inputmode="decimal"></td>
+        <td><input class="short" name="subs:__add" inputmode="decimal"></td>
+        <td><input class="short" name="fees:__add" inputmode="decimal"></td>
+        <td><input class="short" name="other:__add" inputmode="decimal"></td>
+      </tr>
+    </table>
+    </div>
+    <h3>Calibration</h3>
+    {% if not actuals_view.offer_calibration %}
+      <p>Calibration is turned off in Bid Defaults. It is not applied on its own.</p>
+    {% elif actuals_view.calibration_ready %}
+      <ul>
+      {% for factor in actuals_view.factors %}
+        <li>{{ factor.label_name }} × {{ "%.2f"|format(factor.factor) }} {{ factor.label }}.</li>
+      {% endfor %}
+      </ul>
+      <p>The factor is the median of actual cost divided by the Bidcheck estimate. Checking the box shows a calibrated estimate on this job. It does not change the client proposal.</p>
+      <label><input type="checkbox" name="use_calibration" value="1" {% if actuals_view.calibration_checked %}checked{% endif %}> Apply calibration on this job</label>
+    {% else %}
+      <p>No calibration factor yet. It is offered after 3 completed jobs have per-trade actuals. Completed jobs with per-trade actuals: {{ actuals_view.per_trade_jobs }}.</p>
+    {% endif %}
+    <button type="submit">Save actuals</button>
+  </form>
+  {% if actuals_view.rows %}
+  <h3>Estimate vs actual</h3>
+  {% if actuals_view.contract_text %}<p>Final contract {{ actuals_view.contract_text }}.</p>{% endif %}
+  {% if actuals_view.cost_text %}
+    <p>Costs entered {{ actuals_view.cost_text }}{% if actuals_view.difference_text %}. Contract minus costs {{ actuals_view.difference_text }}{% endif %}.</p>
+  {% endif %}
+  <div class="table-wrap">
+  <table>
+    <tr>
+      <th>Trade</th><th>Bidcheck estimate</th><th>Actual</th><th>Variance</th><th>%</th><th>Estimate $/sf</th><th>Actual $/sf</th>
+      {% if actuals_view.use_calibration %}<th>Calibrated</th>{% endif %}
+      <th>Labor hours</th>
+    </tr>
+    {% for row in actuals_view.rows %}
+    <tr>
+      <td>{{ row.label }}</td>
+      <td class="num">{{ row.estimate_text }}</td>
+      <td class="num">{{ row.actual_text }}</td>
+      <td class="num">{{ row.variance_text }}</td>
+      <td class="num">{{ row.variance_pct_text }}</td>
+      <td class="num">{{ row.estimate_psf_text }}</td>
+      <td class="num">{{ row.actual_psf_text }}</td>
+      {% if actuals_view.use_calibration %}
+        <td class="num">{% if row.calibrated_text %}{{ row.calibrated_text }}<br><small>{{ row.calibration_label }}</small>{% else %}—{% endif %}</td>
+      {% endif %}
+      <td class="num">{% if row.labor_hours is not none %}{{ row.labor_hours }}{% else %}—{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  </div>
+  {% endif %}
+</section>

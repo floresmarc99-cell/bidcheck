@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+data/jobs/
+data/companies/
+data/*.db
+data/*.sqlite
+.DS_Store
