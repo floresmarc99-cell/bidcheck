@@ -58,6 +58,7 @@ from app.estimate import (
     unpriced,
 )
 from app.exports import job_csv, write_client_pdf, write_contractor_pdf
+from app.materials import load_materials, match_line
 from app.money import money, protected_bid, sanity, score_lines, waterfall
 from app.permits import compute_permits, load_fees, permit_direct_line
 from app.pricing import find_benchmark, history_range, is_stale, load_catalog, validity_warnings
@@ -189,6 +190,11 @@ def compose(conn, row, user):
     else:
         shown = lines
     enriched = enrich(shown, catalog, choices, production, waste, user["wage_basis"] or "", labor_ex, excluded)
+    material_book = load_materials()
+    for line in enriched:
+        ref = match_line(line, material_book)
+        if ref:
+            line["material_ref"] = ref
     today = TODAY()
     valid = datetime.strptime(row["valid_through"], "%Y-%m-%d").date() if row["valid_through"] else today
     created = datetime.fromisoformat(row["created"]).date() if row["created"] else today
@@ -1053,7 +1059,7 @@ def prices(request: Request):
     if not log_path.exists():
         log_path = ROOT / "data" / "fetch_log.json"
     log = json.loads(log_path.read_text())
-    return render(request, "prices.html", "Price Book", actor, page="prices", catalog=catalog, log=log, today=TODAY(), is_stale=is_stale, permit_fees=load_fees())
+    return render(request, "prices.html", "Price Book", actor, page="prices", catalog=catalog, log=log, today=TODAY(), is_stale=is_stale, permit_fees=load_fees(), materials=load_materials())
 
 
 @app.get("/metrics", response_class=HTMLResponse)

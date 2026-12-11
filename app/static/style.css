@@ -159,6 +159,16 @@ footer.fine { color: var(--muted); font-size: 0.9rem; margin-top: 24px; }
   .split { grid-template-columns: 1fr; }
   .content { padding: 16px; }
 }
+.badge { display: inline-block; border-radius: 999px; padding: 0.05rem 0.45rem; font-size: 0.75rem; font-weight: 700; background: #eeeae3; }
+.badge.local { background: #e5f4ec; color: var(--accept); }
+.badge.national { background: #e5eef6; color: var(--sent); }
+.badge.warn { background: #fff6e8; color: var(--check); }
+details.material { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); margin: 8px 0; padding: 8px 12px; }
+details.material summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: baseline; }
+.material-name { font-weight: 650; }
+.material-avg { font-variant-numeric: tabular-nums; }
+tr.excluded { color: var(--muted); background: #f3f0ea; }
+details.history { margin: 12px 0 20px; }
 @media print {
   .sidebar, .topbar, .noprint, form, .tabs { display: none !important; }
   .main { margin: 0; }

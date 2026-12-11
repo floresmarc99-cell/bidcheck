@@ -48,6 +48,62 @@
 {% endfor %}
 </ul>
 <p>Refresh with <code>python scripts/refresh_prices.py</code>.</p>
+<h2 id="materials">Materials</h2>
+<p>{{ materials.checked_label }}. {{ materials.price_count }} listed prices, {{ materials.item_count }} items. Averages use only listings that could be converted to the item's unit. A listing whose pack size or square feet isn't shown is greyed out and left out of the average. Nothing here is estimated.</p>
+<p class="muted">No earlier week is on file, so there is no change since last week yet. A later check appends a row to the history (item, date, average, count).</p>
+<details class="history">
+  <summary>Price history</summary>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Item</th><th>Date</th><th>Average</th><th>Count</th><th>Since previous check</th></tr>
+    {% for row in materials.history %}
+    <tr>
+      <td>{{ row.item }}</td>
+      <td>{{ row.date }}</td>
+      <td class="num">{% if row.average %}{{ row.average }}{% else %}—{% endif %}</td>
+      <td class="num">{{ row.count }}</td>
+      <td class="muted">No earlier week</td>
+    </tr>
+    {% endfor %}
+  </table>
+  </div>
+</details>
+{% for group in materials.categories %}
+<h3>{{ group.name }}</h3>
+{% for item in group.entries %}
+<details class="material" id="material-{{ loop.index }}-{{ group.name|replace(' ', '-') }}">
+  <summary>
+    <span class="material-name">{{ item.item }}</span>
+    <span class="muted">{{ item.spec }}</span>
+    {% if item.no_price %}
+      <span class="badge warn">no price found</span>
+    {% else %}
+      <span class="material-avg">{{ item.avg }} {{ item.unit }}</span>
+      <span class="muted">{{ item.low }}–{{ item.high }}</span>
+      <span class="muted">{{ item.sources_count }} source{% if item.sources_count != 1 %}s{% endif %}</span>
+      {% if item.single_source %}<span class="badge warn">single source</span>{% endif %}
+    {% endif %}
+  </summary>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Seller</th><th>Product</th><th>Price</th><th>Unit conversion</th><th>Where</th><th>Source</th></tr>
+    {% for row in item.listings %}
+    <tr class="{% if row.excluded %}excluded{% endif %}">
+      <td>{{ row.seller }}</td>
+      <td>{{ row.product }}{% if row.sku %}<br><small class="muted">{{ row.sku }}</small>{% endif %}</td>
+      <td class="num">{% if row.normalized_price %}{{ row.normalized_price }} {{ row.normalized_unit }}{% else %}{{ row.price }} {{ row.unit }}{% endif %}</td>
+      <td>{% if row.excluded %}{{ row.reason }}{% else %}{% if row.conversion %}{{ row.conversion }} from {{ row.price }} {{ row.unit }}{% else %}Listed {{ row.price }} {{ row.unit }}{% endif %}{% endif %}</td>
+      <td><span class="badge {% if row.badge == 'LA-local' %}local{% else %}national{% endif %}">{{ row.badge }}</span></td>
+      <td>{% if row.url %}<a href="{{ row.url }}">listing</a>{% endif %}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6">no price found</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+</details>
+{% endfor %}
+{% endfor %}
 <h2 id="permit-fees">Permit fees, LA County unincorporated</h2>
 <p>{{ permit_fees.rule }} {{ permit_fees.scope }}. Read {{ permit_fees.generated }}.</p>
 <div class="table-wrap">

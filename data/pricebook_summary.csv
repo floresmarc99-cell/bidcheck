@@ -1,0 +1,131 @@
+category,item,spec,n,avg,low,high,unit,sources_count,unnormalized_listings_excluded
+1 Sitework/foundation,Bagged concrete 80 lb,80 lb standard concrete mix (Quikrete/Sakrete),3,9.45,6.47,11.89,$/bag,3,0
+1 Sitework/foundation,Rebar #4 x 20 ft,#4 (1/2 in) x 20 ft deformed rebar,5,0.594,0.364,0.778,$/lf,4,0
+1 Sitework/foundation,Rebar #5 x 20 ft,#5 (5/8 in) x 20 ft deformed rebar,3,0.813,0.6,0.977,$/lf,3,0
+1 Sitework/foundation,Anchor bolt 1/2 x 10,"1/2 in x 10 in galvanized J/anchor bolt, each",2,3.82,2.15,5.49,$/each,2,0
+1 Sitework/foundation,Vapor barrier 10 mil,"10 mil poly sheeting 10 ft x 100 ft (1,000 sf)",1,0.26,0.26,0.26,$/sf,1,0
+1 Sitework/foundation,Vapor barrier 6 mil,"6 mil poly sheeting 10 ft x 100 ft (1,000 sf)",5,0.089,0.07,0.101,$/sf,3,0
+1 Sitework/foundation,Form stakes / form lumber,2x4x8 pressure-treated or 2x12x16 form board,3,3.786,3.437,4,$/lf,2,0
+1 Sitework/foundation,Ready-mix concrete 2500 PSI,"2,500 PSI ready-mix, per cy (delivered LA County)",2,128.7,123.75,133.65,$/cy,1,0
+1 Sitework/foundation,Crushed misc. base (CMB),CMB per cy,1,25,25,25,$/cy,1,0
+2 Framing lumber,2x4x8 lumber,2x4x8 ft Doug fir/SPF #2 & better (untreated),3,0.483,0.463,0.524,$/lf,3,0
+2 Framing lumber,2x4x10 lumber,2x4x10 ft Doug fir/SPF #2 & better (untreated),2,0.731,0.71,0.752,$/lf,2,0
+2 Framing lumber,2x6x8 lumber,2x6x8 ft Doug fir/SPF #2 & better (untreated),0,,,,$/lf,0,0
+2 Framing lumber,2x6x12 lumber,2x6x12 ft Doug fir/SPF #2 & better (untreated),2,1.145,1.089,1.2,$/lf,2,0
+2 Framing lumber,2x8x12 lumber,2x8x12 ft Doug fir/SPF #2 & better (untreated),1,1.054,1.054,1.054,$/lf,1,0
+2 Framing lumber,2x10x12 lumber,2x10x12 ft Doug fir/SPF #2 & better (untreated),1,1.452,1.452,1.452,$/lf,1,0
+2 Framing lumber,2x12x16 lumber,2x12x16 ft Doug fir/SPF #2 & better (untreated),1,1.56,1.56,1.56,$/lf,1,0
+2 Framing lumber,PT 2x4x8 sill plate,2x4x8 pressure-treated (ground contact/sill),7,1.122,0.406,2.124,$/lf,7,0
+2 Framing lumber,PT 2x6x8 sill plate,2x6x8 pressure-treated,4,1.283,0.904,1.619,$/lf,4,0
+2 Framing lumber,4x4x8 PT post,4x4x8 pressure-treated post,4,1.787,1.311,2.891,$/lf,4,0
+2 Framing lumber,4x6x8 post/header,4x6x8 Doug fir or PT,8,3.99,2.974,4.486,$/lf,8,0
+2 Framing lumber,6x6x8 post,6x6x8 Doug fir or PT,2,5.1,4.609,5.59,$/lf,2,0
+2 Framing lumber,LVL beam 1-3/4 x 11-7/8,"1-3/4 x 11-7/8 LVL, per lf",13,9.25,7.81,10.96,$/lf,7,0
+2 Framing lumber,I-joist 11-7/8,"11-7/8 in engineered I-joist (TJI 210/BCI), per lf",6,3.987,3.45,5,$/lf,3,0
+2 Framing lumber,OSB 7/16 4x8,7/16 in OSB sheathing 4x8,7,0.459,0.39,0.592,$/sf,6,0
+2 Framing lumber,OSB 23/32 T&G 4x8,23/32 in OSB T&G subfloor 4x8,5,1.045,0.684,1.5,$/sf,4,0
+2 Framing lumber,CDX plywood 1/2 4x8,1/2 in (15/32) CDX plywood 4x8,5,1.057,0.844,1.26,$/sf,3,0
+2 Framing lumber,CDX plywood 3/4 4x8,3/4 in (23/32) CDX plywood 4x8,3,1.432,1.288,1.655,$/sf,2,0
+2 Framing lumber,Simpson H2.5A hurricane tie,"Simpson Strong-Tie H2.5A, each",5,0.928,0.58,1.79,$/each,5,0
+2 Framing lumber,Simpson LUS28 joist hanger,"Simpson LUS28 2x8 face-mount hanger, each",1,2.58,2.58,2.58,$/each,1,0
+2 Framing lumber,Simpson LUS210 joist hanger,"Simpson LUS210 2x10 face-mount hanger, each",1,2.18,2.18,2.18,$/each,1,0
+2 Framing lumber,Simpson HDU2 holdown,"Simpson HDU2-SDS2.5 holdown, each",0,,,,$/each,0,0
+2 Framing lumber,Framing nails 3-1/4 x .131,"3-1/4 in x 0.131 collated framing nails, per 1,000",6,52.45,37.49,67,"$/1,000 nails",2,2
+3 Roofing,Architectural shingles - GAF Timberline HDZ,"GAF Timberline HDZ, bundle (3 bundles = 1 sq), Class A",3,138.95,120,155.94,$/square,3,0
+3 Roofing,Architectural shingles - Owens Corning Duration,"OC Duration, bundle (3 = 1 sq), Class A",4,137.03,133.44,141.09,$/square,1,0
+3 Roofing,Architectural shingles - CertainTeed Landmark,"CertainTeed Landmark, bundle (3 = 1 sq), Class A",2,202.69,186.69,218.7,$/square,2,0
+3 Roofing,Synthetic underlayment 10 sq,"Synthetic roof underlayment, 10 sq (1,000 sf) roll",5,0.112,0.064,0.196,$/sf,5,0
+3 Roofing,#30 felt,"#30 asphalt felt, 2 sq roll (~216 sf)",4,47.91,32.09,72.77,$/roll,4,0
+3 Roofing,Drip edge 10 ft,"Galvanized or aluminum drip edge, 10 ft",5,1.102,0.818,1.534,$/lf,4,0
+3 Roofing,Hip & ridge cap shingles,Hip/ridge cap bundle (~25-33 lf),12,69.43,58.98,83.48,$/bundle,6,0
+3 Roofing,Concrete roof tile,"Concrete roof tile (Eagle/Boral), per piece or square",0,,,,$/piece,0,0
+3 Roofing,Metal roofing panel,29 ga steel roof panel (per panel/ft),4,4.7,3.8,5.7,$/lf,1,0
+4 Windows & doors,Vinyl window 36x48,"36 x 48 vinyl single-hung or slider, dual pane low-E",7,420.85,184.99,918.29,$/each,4,0
+4 Windows & doors,Vinyl window 24x36,"24 x 36 vinyl single-hung, dual pane",4,416.7,181.8,553.16,$/each,2,0
+4 Windows & doors,Vinyl slider window 72x48,72 x 48 vinyl sliding window,1,453.7,453.7,453.7,$/each,1,0
+4 Windows & doors,Exterior prehung door 36x80,36x80 steel or fiberglass prehung exterior door,10,914.02,224,1519.97,$/each,3,0
+4 Windows & doors,Interior prehung door 30x80,30x80 hollow-core prehung interior door,6,324.61,149.99,467.25,$/each,4,0
+4 Windows & doors,Interior prehung door 32x80,32x80 hollow-core prehung interior door,6,258.23,139,407.81,$/each,4,0
+4 Windows & doors,Sliding patio door 72x80,72 x 80 vinyl sliding patio door,4,1560.13,1023,2757.97,$/each,2,0
+4 Windows & doors,Garage door 16x7,16 ft x 7 ft insulated steel sectional garage door,4,2250.33,1046.61,3509.56,$/each,2,0
+5 Exterior,Stucco base coat,"Base/scratch-brown coat, 80-90 lb bag",6,13.89,9.68,22.33,$/bag,6,0
+5 Exterior,Stucco color/finish coat,"Color/finish coat stucco, ~80-90 lb bag",6,25.63,18.16,29.44,$/bag,5,0
+5 Exterior,Metal lath 2.5 lb,2.5 lb diamond metal lath 27 x 97 in (18 sf) sheet,2,1.305,1.277,1.333,$/sf,2,0
+5 Exterior,Stucco wire netting,"17 ga woven stucco netting, 36 in x 150 ft roll",4,0.262,0.211,0.316,$/sf,4,0
+5 Exterior,HardiePlank lap 8.25 x 12 ft,"HardiePlank 5/16 x 8.25 in x 12 ft, primed",4,1.383,1.066,1.666,$/lf,4,0
+5 Exterior,Tyvek HomeWrap 9x150,"DuPont Tyvek HomeWrap 9 ft x 150 ft (1,350 sf)",5,0.163,0.09,0.2,$/sf,5,0
+5 Exterior,Grade D building paper 60 min,"60-minute Grade D building paper (stucco WRB), roll",5,26.48,22.62,30.99,$/roll,4,0
+5 Exterior,HardieTrim 4/4 x 3.5 x 12,HardieTrim 4/4 x 3.5 in x 12 ft,5,1.679,1.192,1.891,$/lf,5,0
+5 Exterior,PVC trim board 1x4,"1x4 cellular PVC trim (AZEK/Veranda), per piece",3,2.902,2.874,2.916,$/lf,3,0
+6 Insulation,R-13 batts,"R-13 fiberglass batt (kraft or unfaced), per sf",4,0.897,0.624,1.05,$/sf,3,5
+6 Insulation,R-15 batts,"R-15 fiberglass batt (kraft or unfaced), per sf",0,,,,$/sf,0,0
+6 Insulation,R-19 batts,"R-19 fiberglass batt (kraft or unfaced), per sf",1,1.499,1.499,1.499,$/sf,1,9
+6 Insulation,R-30 batts,"R-30 fiberglass batt (kraft or unfaced), per sf",4,1.823,1.363,2.344,$/sf,3,3
+6 Insulation,R-38 batts,"R-38 fiberglass batt (kraft or unfaced), per sf",2,2.09,2.056,2.125,$/sf,1,3
+6 Insulation,Blown-in insulation,"Loose-fill fiberglass (AttiCat) or cellulose, per bag",3,34.51,16.97,67.58,$/bag,3,0
+6 Insulation,Rigid foam 1 in 4x8,1 in XPS/EPS/polyiso 4x8 board,3,0.967,0.942,1.015,$/sf,3,0
+6 Insulation,Rigid foam 2 in 4x8,2 in XPS/polyiso 4x8 board,2,1.32,0.756,1.884,$/sf,2,0
+7 Drywall,Drywall 1/2 4x8,1/2 in regular/lightweight gypsum 4x8,4,0.498,0.468,0.546,$/sf,2,0
+7 Drywall,Drywall 1/2 4x12,1/2 in regular/lightweight gypsum 4x12,4,0.463,0.333,0.6,$/sf,3,0
+7 Drywall,Drywall 5/8 Type X 4x8,5/8 in Type X fire-rated 4x8,6,0.605,0.521,0.81,$/sf,4,0
+7 Drywall,Drywall 5/8 Type X 4x12,5/8 in Type X fire-rated 4x12,4,0.536,0.52,0.55,$/sf,3,0
+7 Drywall,Moisture-resistant drywall 1/2 4x8,1/2 in mold/moisture-resistant 4x8,3,0.682,0.556,0.781,$/sf,3,0
+7 Drywall,Joint compound all-purpose 4.5 gal,"All-purpose joint compound, 4.5 gal (61.7 lb) pail",1,22.99,22.99,22.99,$/pail,1,0
+7 Drywall,Paper drywall tape 500 ft,"2-1/16 in paper joint tape, 500 ft roll",6,8.89,5.99,10.22,$/roll,6,0
+7 Drywall,Drywall screws 1-5/8 coarse 5 lb,"#6 x 1-5/8 coarse-thread drywall screws, 5 lb box",4,24.73,15.98,31.99,$/box,4,0
+7 Drywall,Metal corner bead 8 ft,"Galvanized metal corner bead, 8 ft",6,0.585,0.494,0.65,$/lf,6,0
+8 Plumbing,PEX 1/2 in x 100 ft,"1/2 in PEX-A or PEX-B tubing, 100 ft coil",3,0.654,0.335,1,$/ft,3,0
+8 Plumbing,PEX 3/4 in x 100 ft,"3/4 in PEX tubing, 100 ft coil",10,0.767,0.504,1.245,$/ft,7,0
+8 Plumbing,Copper Type L 1/2 x 10 ft,1/2 in Type L copper pipe 10 ft,5,5.11,3.595,8.85,$/ft,4,0
+8 Plumbing,Copper Type M 3/4 x 10 ft,3/4 in Type M copper pipe 10 ft,4,4.988,4.395,5.46,$/ft,4,0
+8 Plumbing,ABS DWV 3 in x 10 ft,3 in ABS DWV foam-core pipe 10 ft,4,3.587,3.4,3.759,$/ft,3,0
+8 Plumbing,ABS DWV 2 in x 10 ft,2 in ABS DWV pipe 10 ft,3,1.845,1.647,2.149,$/ft,3,0
+8 Plumbing,PVC DWV Sch 40 3 in x 10 ft,3 in PVC Sch 40 DWV pipe 10 ft,5,2.328,1.797,3.299,$/ft,5,0
+8 Plumbing,Water heater 50 gal gas,50 gal natural gas tank water heater,7,1075.16,709,2535,$/each,4,0
+8 Plumbing,Water heater 40 gal gas,40 gal natural gas tank water heater,8,696.31,539,1020.32,$/each,5,0
+8 Plumbing,Water heater 50 gal electric,50 gal electric tank water heater (non-heat-pump),7,1043.12,499.99,2027.37,$/each,7,0
+8 Plumbing,Tankless water heater (gas),"Indoor natural gas tankless, ~180-199k BTU",15,1542.77,589.99,3054.51,$/each,6,0
+8 Plumbing,Toilet two-piece elongated,Two-piece elongated 1.28 gpf toilet,23,312.34,169,524.99,$/each,8,0
+8 Plumbing,Bathroom vanity faucet,Single-handle or 4 in centerset lavatory faucet,23,172.5,56.87,381.26,$/each,12,0
+8 Plumbing,Shower valve rough-in,Pressure-balance shower valve rough-in (Moen/Delta),15,84.58,31.39,168.71,$/each,9,0
+8 Plumbing,Alcove bathtub 60 in,60 x 30 in steel or acrylic alcove tub,9,900.18,214.97,1161.6,$/each,5,0
+9 Electrical,Romex 14/2 250 ft,"14/2 NM-B w/ground, 250 ft",3,0.553,0.5,0.66,$/ft,3,0
+9 Electrical,Romex 12/2 250 ft,"12/2 NM-B w/ground, 250 ft",5,0.726,0.72,0.728,$/ft,5,0
+9 Electrical,Romex 10/2 250 ft,"10/2 NM-B w/ground, 250 ft",2,1.244,1.232,1.256,$/ft,2,0
+9 Electrical,200A main breaker panel,200 A main breaker load center (indoor/outdoor),21,290.74,164.86,428.92,$/each,12,0
+9 Electrical,20A single-pole breaker,20 A single-pole standard breaker (Homeline/BR),1,8.78,8.78,8.78,$/each,1,0
+9 Electrical,20A AFCI/combination breaker,20 A combination AFCI single-pole,5,57.44,29.99,89.38,$/each,4,0
+9 Electrical,1-gang new-work box,"1-gang PVC new-work box, each",10,4.004,2.19,6.72,$/each,9,0
+9 Electrical,15A tamper-resistant duplex outlet,"15 A TR duplex receptacle, each",8,3.432,1.68,5.38,$/each,5,0
+9 Electrical,Single-pole switch,"15 A single-pole toggle/decora switch, each",5,3.634,0.83,7.99,$/each,5,0
+9 Electrical,GFCI outlet 15/20A,"Self-test TR/WR GFCI receptacle, each",21,27.41,19.48,39.22,$/each,10,0
+9 Electrical,6 in LED canless recessed light,"6 in LED wafer/canless recessed light, each",2,6.87,6.3,7.43,$/each,2,0
+9 Electrical,Hardwired smoke/CO combo,Hardwired smoke + CO combo with battery backup,9,70.21,59.99,79.99,$/each,5,0
+10 HVAC,Flex duct 6 in x 25 ft R-8,"6 in insulated flex duct R-6/R-8, 25 ft",5,2.953,2.251,4.045,$/ft,4,0
+10 HVAC,Flex duct 8 in x 25 ft R-8,"8 in insulated flex duct R-6/R-8, 25 ft",2,3.445,2.92,3.97,$/ft,2,0
+10 HVAC,Round duct pipe 6 in x 5 ft,"6 in x 60 in galvanized round duct, 26/30 ga",2,2.697,1.998,3.396,$/ft,2,0
+10 HVAC,Ceiling/floor register 4x10,"4 x 10 in register, each",12,21.92,9.86,33,$/each,7,0
+10 HVAC,Return air grille 20x20,"20 x 20 return air grille, each",8,57.3,37.99,76.88,$/each,7,0
+10 HVAC,Mini-split 12k BTU,"12,000 BTU ductless mini-split heat pump (system)",18,1437.81,548.49,2532,$/each,11,0
+10 HVAC,Mini-split 24k BTU,"24,000 BTU ductless mini-split heat pump (system)",16,1771.42,999.99,3334.12,$/each,10,0
+10 HVAC,Gas furnace 80k BTU,"80,000 BTU 80-96% AFUE upflow gas furnace",18,2339.87,1175,3920,$/each,12,0
+10 HVAC,AC condenser 3 ton,3-ton 14.3+ SEER2 split AC condenser,15,2418.01,1728,3189,$/each,9,0
+11 Flooring,Luxury vinyl plank (LVP),"Rigid-core/SPC LVP, 12-22 mil wear layer, per sf",8,3.889,2.516,6.29,$/sf,3,8
+11 Flooring,Laminate flooring 12 mm,"12 mm laminate, per sf",3,2.783,2.271,3.69,$/sf,2,4
+11 Flooring,Porcelain tile 12x24,"12 x 24 in porcelain floor tile, per sf",1,7.39,7.39,7.39,$/sf,1,8
+11 Flooring,Ceramic tile 12x12,"12 x 12 in ceramic floor tile, per sf",0,,,,$/sf,0,4
+11 Flooring,Modified thinset 50 lb,"Polymer-modified thinset mortar, 50 lb bag",9,32.4,16.35,63.33,$/bag,8,0
+11 Flooring,Sanded grout 25 lb,"Sanded grout, 25 lb bag",7,26.78,15.98,46.98,$/bag,6,0
+11 Flooring,Carpet (wall-to-wall),"Residential broadloom carpet, per sf (pad separate)",1,3.04,3.04,3.04,$/sf,1,0
+11 Flooring,Carpet pad,"7/16 or 1/2 in rebond carpet pad, per sf",0,,,,$/sf,0,5
+11 Flooring,Engineered hardwood,"Engineered hardwood (oak), per sf",3,7.19,4.899,9.49,$/sf,2,19
+12 Finishes,"Interior paint, contractor grade, gal","Contractor-grade interior flat/eggshell, 1 gal or 5 gal",15,32.95,14,79.35,$/gal,10,0
+12 Finishes,"Primer, gal","Interior drywall/multi-surface primer (PVA/Kilz 2/Zinsser 123), 1 or 5 gal",25,31.65,13.8,77.99,$/gal,14,5
+12 Finishes,"Exterior paint, gal","Exterior acrylic latex flat/satin, 1 or 5 gal",10,82.39,43,227.01,$/gal,4,0
+12 Finishes,MDF baseboard 3-1/4 in,"Primed MDF baseboard ~3-1/4 in, per lf",3,1.019,0.671,1.606,$/lf,3,0
+12 Finishes,MDF casing 2-1/4 in,Primed MDF/FJ casing 2-1/4 to 2-1/2 in x 7 ft,3,1.773,0.699,2.57,$/lf,3,0
+12 Finishes,Stock base cabinet 36 in,"36 in stock base cabinet (unfinished/white shaker), each",11,154.52,64.48,236.13,$/lf,7,0
+12 Finishes,Stock wall cabinet 30x30,"30 x 30 in stock wall cabinet, each",4,260.22,170.71,335.22,$/each,4,0
+12 Finishes,Laminate countertop 8 ft,"Post-formed laminate countertop, 8 ft",0,,,,$/lf,0,0
+12 Finishes,Passage door knob/lever,"Passage (hall/closet) knob or lever, each",35,30.92,11.47,59.99,$/each,12,0
+12 Finishes,Privacy door knob/lever,"Privacy (bed/bath) knob or lever, each",26,35.66,16.17,61.98,$/each,11,0

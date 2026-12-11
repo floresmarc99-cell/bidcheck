@@ -202,6 +202,31 @@
     {% if review and review.sanity.psf %}
       <p>Recomputed total is ${{ "%.2f"|format(review.sanity.psf) }} / sq ft. {{ review.sanity.flag }}. {{ review.sanity.reason }}</p>
     {% endif %}
+    <h2>Material price book</h2>
+    <p>Reference only. A listed average is not written onto the line. If nothing was found, the line stays unpriced.</p>
+    {% set matched = [] %}
+    {% for line in lines %}
+      {% if line.material_ref %}{% set _ = matched.append(line) %}{% endif %}
+    {% endfor %}
+    {% if matched %}
+    <div class="table-wrap">
+    <table>
+      <tr><th>Takeoff line</th><th>Price book item</th><th>Cited average</th><th>Low–high</th><th>Sources</th></tr>
+      {% for line in matched %}
+      {% set ref = line.material_ref %}
+      <tr>
+        <td>{{ line.item }}</td>
+        <td>{{ ref.item }}<br><small class="muted">{{ ref.spec }}</small></td>
+        <td class="num">{% if ref.no_price %}no price found{% else %}{{ ref.avg }} {{ ref.unit }}{% endif %}</td>
+        <td class="num">{% if ref.no_price %}—{% else %}{{ ref.low }}–{{ ref.high }}{% endif %}</td>
+        <td>{{ ref.sources_count }}{% if ref.single_source %} <span class="badge warn">single source</span>{% endif %}{% if ref.no_price %} <span class="badge warn">no price found</span>{% endif %}<br><small class="muted">{{ ref.checked_label }}. Not used as this line's price.</small></td>
+      </tr>
+      {% endfor %}
+    </table>
+    </div>
+    {% else %}
+    <p class="empty">No takeoff line matches a material price book item.</p>
+    {% endif %}
   </section>
 
   <section id="profit" class="tab-panel">
