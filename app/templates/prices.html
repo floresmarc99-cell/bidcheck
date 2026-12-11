@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Cited prices</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <nav><a href="/">Home</a></nav>
+  <h1>Cited prices</h1>
+  <p>{{ catalog.retail_note }}</p>
+  <p>{{ catalog.production_note }}</p>
+</header>
+<main>
+  <h2>Records read on {{ catalog.retrieved }}</h2>
+  <table>
+    <tr><th>Item</th><th>Price</th><th>Type</th><th>Place</th><th>Date</th><th>Source</th></tr>
+    {% for row in catalog.records %}
+    <tr>
+      <td>{{ row.item }}</td>
+      <td class="num">${{ "%.2f"|format(row.price) }} / {{ row.unit }}</td>
+      <td>{{ row.price_type }}</td>
+      <td>{{ row.location }}</td>
+      <td>{{ row.price_date or "no date on the page" }}<br>retrieved {{ row.date_retrieved }}
+        {% if is_stale(row, today) %}<br><span class="stale">Older than 30 days</span>{% endif %}
+      </td>
+      <td><a href="{{ row.source_url }}">{{ row.source_name }}</a><br><small>{{ row.notes }}</small></td>
+    </tr>
+    {% endfor %}
+  </table>
+  <h2>Whole-building ranges</h2>
+  <p>Contractor-published ballparks. Not an official index. Not used to build a line price.</p>
+  <table>
+    <tr><th>Range</th><th>$/sq ft</th><th>Published</th><th>Source</th></tr>
+    {% for row in catalog.benchmarks %}
+    <tr>
+      <td>{{ row.publisher }} — {{ row.label }}</td>
+      <td>{{ row.low|int }}–{{ row.high|int }}{% if row.high_open %}+{% endif %}</td>
+      <td>{{ row.published_date }}{% if row.modified_date %}<br>modified {{ row.modified_date }}{% endif %}
+        {% if is_stale(row, today) %}<br><span class="stale">Older than 30 days</span>{% endif %}
+      </td>
+      <td><a href="{{ row.source_url }}">page</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+  <h2>Sources that failed</h2>
+  <ul>
+  {% for row in log.attempts %}
+    <li><strong>{{ row.source }}</strong> — {{ row.result }} <a href="{{ row.url }}">link</a></li>
+  {% endfor %}
+  </ul>
+  <p>Refresh with <code>python scripts/refresh_prices.py</code>.</p>
+</main>
+</body>
+</html>
