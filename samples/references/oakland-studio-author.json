@@ -1,0 +1,15 @@
+{
+  "label": "Author hand calculation from printed dimensions on the Oakland studio ADU set. Not a contractor takeoff. Not Phoenix General Construction data. Not field-counted.",
+  "author": "Computed while building this demo on 2026-12-10 from sheet A1 overall dimensions 22 ft 4 in by 19 ft 6 in, plate height 8 ft 1 in on A7, and the 4 in slab note.",
+  "plan": "samples/plans/oakland-adu-studio.pdf",
+  "lines": [
+    {"code": "floor_area_sf", "quantity": 435.5, "unit": "SF", "note": "(22 + 4/12) x (19 + 6/12) = 435.5"},
+    {"code": "exterior_wall_lf", "quantity": 83.6666667, "unit": "LF", "note": "2 x (22 ft 4 in + 19 ft 6 in)"},
+    {"code": "exterior_studs_ea", "quantity": 62.75, "unit": "EA", "note": "Exterior length x 12 / 16. Corners and openings are not in this count. The app uses the same arithmetic, so a match is not field accuracy."},
+    {"code": "exterior_plates_lf", "quantity": 251.0, "unit": "LF", "note": "Exterior length x 3, from a double top plate and one bottom plate on the wall section."},
+    {"code": "exterior_sheathing_sf", "quantity": 676.3055556, "unit": "SF", "note": "Exterior length x 8 ft 1 in plate height."},
+    {"code": "drywall_walls_sf", "quantity": 676.3055556, "unit": "SF", "note": "One interior layer on the exterior-wall length. Interior partitions are not included."},
+    {"code": "drywall_ceiling_sf", "quantity": 435.5, "unit": "SF", "note": "Ceiling area taken as the footprint. Soffits were not measured."},
+    {"code": "slab_cy", "quantity": 5.37654321, "unit": "CY", "note": "435.5 x (4/12) / 27. Waste is not included."}
+  ]
+}

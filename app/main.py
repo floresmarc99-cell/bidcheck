@@ -1,0 +1,1267 @@
+"""Bid-check report. Run from the repo root: uvicorn app.main:app"""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import uuid
+from datetime import date, datetime
+from decimal import Decimal
+from pathlib import Path
+
+import httpx
+from fastapi import FastAPI, File, Form, Request, UploadFile
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+
+from app.auth import COOKIE, DEMO_EMAIL, DEMO_PASSWORD, actor_from, hash_password, verify_password
+from app.checklist import applicable, exclusion_lines
+from app.db import (
+    add_invite,
+    connect,
+    create_session,
+    delete_draft,
+    delete_job,
+    delete_session,
+    get_company,
+    get_draft,
+    get_job,
+    get_user_by_email,
+    insert_company,
+    insert_user,
+    list_company_users,
+    list_invites,
+    list_jobs,
+    loads,
+    save_draft,
+    save_job,
+    seed_demo,
+    session_user,
+    update_company,
+    update_draft,
+    update_job,
+    update_user,
+)
+from app.engine import analyze_pdf
+from app.estimate import (
+    build_client,
+    cited_for_warnings,
+    client_html,
+    default_valid_through,
+    direct_of,
+    enrich,
+    parse_import,
+    review_import,
+    top_verify,
+    unpriced,
+)
+from app.exports import job_csv, write_client_pdf, write_contractor_pdf
+from app.money import money, protected_bid, sanity, score_lines, waterfall
+from app.permits import compute_permits, load_fees, permit_direct_line
+from app.pricing import find_benchmark, history_range, is_stale, load_catalog, validity_warnings
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = Path(os.environ.get("BIDCHECK_DATA", ROOT / "data"))
+DB_PATH = DATA / "bidcheck.db"
+app = FastAPI(title="Bid-check")
+app.mount("/static", StaticFiles(directory=ROOT / "app" / "static"), name="static")
+templates = Jinja2Templates(directory=ROOT / "app" / "templates")
+TODAY = date.today
+
+
+def db():
+    conn = connect(DB_PATH)
+    seed_demo(conn)
+    return conn
+
+
+def status_label(value: str) -> str:
+    return {"draft": "Draft", "pending": "Draft", "sent": "Sent", "won": "Won", "lost": "Lost"}.get(value or "draft", (value or "Draft").title())
+
+
+templates.env.globals["status_label"] = status_label
+templates.env.globals["demo_email"] = DEMO_EMAIL
+templates.env.globals["demo_password"] = DEMO_PASSWORD
+
+
+def pct(value):
+    if value is None or str(value).strip() == "":
+        return None
+    return Decimal(str(value)) / Decimal(100)
+
+
+def job_dir(job_id: str) -> Path:
+    path = DATA / "jobs" / job_id
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def new_id() -> str:
+    return uuid.uuid4().hex[:8]
+
+
+def blank_job(user_id: int, company_id: int, **extra):
+    today = TODAY()
+    days = extra.pop("validity_days", 30)
+    base = {
+        "id": new_id(),
+        "user_id": user_id,
+        "company_id": company_id,
+        "name": "",
+        "kind": "takeoff",
+        "trade": "framing",
+        "project_type": "",
+        "area_tier": "",
+        "sqft": None,
+        "fire_zone": 0,
+        "status": "draft",
+        "demo": 0,
+        "bid_cents": None,
+        "valid_through": default_valid_through(today, days),
+        "created": datetime.utcnow().isoformat(timespec="seconds"),
+        "result_json": "{}",
+        "choices_json": "{}",
+        "checklist_json": "{}",
+        "actuals_json": "{}",
+        "reference_json": None,
+        "baseline_json": None,
+        "acknowledge": 0,
+        "use_waterfall": 0,
+        "labor_excluded_json": "[]",
+        "excluded_json": "[]",
+        "production_json": "{}",
+        "waste_json": "{}",
+        "permits_json": "{}",
+    }
+    base.update(extra)
+    return base
+
+
+def all_jobs(conn, company_id=None):
+    rows = []
+    for row in list_jobs(conn, company_id):
+        rows.append(
+            {
+                "id": row["id"],
+                "name": row["name"],
+                "project_type": row["project_type"],
+                "status": row["status"],
+                "demo": row["demo"],
+                "sqft": row["sqft"],
+                "bid_cents": row["bid_cents"],
+                "kind": row["kind"],
+            }
+        )
+    return rows
+
+
+def _permit_sheet(row, bid_cents):
+    saved = loads(row, "permits_json", {}) or {}
+    toggles = saved.get("toggles") or {}
+    override = saved.get("valuation")
+    valuation = override if override not in (None, "") else (None if bid_cents is None else Decimal(bid_cents) / Decimal(100))
+    return compute_permits(
+        valuation=valuation,
+        column=saved.get("column") or "energy_da",
+        sqft=row["sqft"],
+        circuits=saved.get("circuits"),
+        fixtures=saved.get("fixtures"),
+        registers=saved.get("registers"),
+        conditioned_sf=saved.get("conditioned_sf"),
+        existing_sf=saved.get("existing_sf"),
+        toggles=toggles,
+    )
+
+
+def compose(conn, row, user):
+    catalog = load_catalog()
+    result = loads(row, "result_json", {})
+    choices = loads(row, "choices_json", {})
+    production = loads(row, "production_json", {})
+    waste = loads(row, "waste_json", {})
+    labor_ex = set(loads(row, "labor_excluded_json", []))
+    excluded = set(loads(row, "excluded_json", []))
+    lines = result.get("lines") or []
+    if row["kind"] == "takeoff" and row["trade"]:
+        shown = [line for line in lines if line.get("trade") == row["trade"]]
+    else:
+        shown = lines
+    enriched = enrich(shown, catalog, choices, production, waste, user["wage_basis"] or "", labor_ex, excluded)
+    today = TODAY()
+    valid = datetime.strptime(row["valid_through"], "%Y-%m-%d").date() if row["valid_through"] else today
+    created = datetime.fromisoformat(row["created"]).date() if row["created"] else today
+    window = max((valid - created).days, 1)
+    history = history_range(all_jobs(conn, user.get("company_id") if isinstance(user, dict) else None), row["project_type"])
+    published = find_benchmark(catalog, row["project_type"], row["area_tier"]) if row["project_type"] and row["area_tier"] else None
+    benchmark = history or published
+    oh, cont, profit = pct(user["overhead"]), pct(user["contingency"]), pct(user["profit"])
+    percents_set = None not in (oh, cont, profit)
+    waterfall_active = False
+    if row["kind"] == "import":
+        scope_direct = sum(line["amount_cents"] for line in lines if line.get("code") != "contingency")
+        full_direct = sum(line["amount_cents"] for line in lines)
+        blockers = []
+        if row["use_waterfall"] and percents_set:
+            direct = scope_direct
+            high_direct = direct
+            wf = waterfall(direct, oh, cont, profit)
+            bid = wf["bid_cents"]
+            waterfall_active = True
+        else:
+            direct = full_direct
+            high_direct = direct
+            wf = waterfall(scope_direct, oh, cont, profit) if percents_set else None
+            bid = full_direct
+    else:
+        direct = direct_of(enriched)
+        high_direct = direct_of(enriched, high=True)
+        blockers = unpriced(enriched)
+        wf = waterfall(direct, oh, cont, profit) if percents_set else None
+        bid = wf["bid_cents"] if wf and not blockers else None
+        waterfall_active = bid is not None
+    permit_sheet = _permit_sheet(row, bid)
+    permit_cents = permit_sheet.get("total_cents") or 0
+    if permit_cents:
+        direct += permit_cents
+        high_direct += permit_cents
+        if row["kind"] == "import" and row["use_waterfall"] and percents_set:
+            wf = waterfall(direct, oh, cont, profit)
+            bid = wf["bid_cents"]
+            waterfall_active = True
+        elif row["kind"] == "import":
+            bid = direct
+            wf = waterfall(scope_direct + permit_cents, oh, cont, profit) if percents_set else None
+        else:
+            wf = waterfall(direct, oh, cont, profit) if percents_set else None
+            bid = wf["bid_cents"] if wf and not blockers else None
+            waterfall_active = bid is not None
+        permit_line = permit_direct_line(permit_sheet)
+        if permit_line:
+            enriched.append(permit_line)
+    if bid is not None:
+        update_job(conn, row["id"], {"bid_cents": bid})
+    comparable = row["kind"] == "import"
+    san = sanity(bid, row["sqft"], benchmark, comparable)
+    if benchmark and benchmark.get("source") == "your_history":
+        san["history"] = benchmark
+    warnings = validity_warnings(cited_for_warnings(enriched, published), valid_through=valid, window_days=window, today=today)
+    if published and is_stale(published, today):
+        if not any(published.get("label", "") in item for item in warnings):
+            warnings.append(
+                f"{published['publisher']} {published['label']} was published {published['published_date']}, more than 30 days ago."
+            )
+    checks = applicable(row["project_type"] or "addition", row["trade"] or "framing", row["kind"], bool(row["fire_zone"]))
+    states = loads(row, "checklist_json", {})
+    for item in checks:
+        item["state"] = states.get(item["id"], "open")
+    exclusions = exclusion_lines(checks, states)
+    for line in enriched:
+        if line["code"] in labor_ex:
+            exclusions.append(f"Excluded: labor for {line['item']}.")
+    card = {
+        "priced": money(direct) if direct else "No priced lines yet",
+        "bid": money(bid) if bid is not None else "Bid not calculated",
+        "profit": money(wf["gross_profit_cents"]) if waterfall_active and wf else ("Unpriced lines are still outside the bid" if blockers else ("Enter your overhead, contingency, and profit" if row["kind"] != "import" else "Imported lump sums do not state profit")),
+        "margin": f"{float(wf['margin']) * 100:.1f}%" if waterfall_active and wf and wf.get("margin") is not None else "",
+        "risk": _risk_text(enriched, blockers),
+        "top": top_verify(enriched),
+    }
+    guard = None
+    if wf and high_direct != direct and not blockers and bid is not None:
+        guard = protected_bid(direct, high_direct, oh, cont, profit)
+    review = None
+    if row["kind"] == "import":
+        stated = int((result.get("meta") or {}).get("stated_total") or 0)
+        review = review_import(lines, stated, row["sqft"], benchmark, True)
+        review["sanity"] = sanity(review["line_total_cents"], row["sqft"], benchmark, True)
+    actuals = loads(row, "actuals_json", {})
+    actual_total = sum(int(value) for value in actuals.values()) if actuals else None
+    realized = None
+    if row["status"] == "won" and bid and actual_total is not None:
+        realized = {"actual_cents": actual_total, "margin": (bid - actual_total) / bid}
+    return {
+        "job": row,
+        "user": user,
+        "lines": enriched,
+        "conflicts": result.get("conflicts") or [],
+        "notes": result.get("notes") or [],
+        "pages": result.get("pages") or [],
+        "waterfall": wf,
+        "bid_cents": bid,
+        "sanity": san,
+        "warnings": warnings,
+        "checklist": checks,
+        "card": card,
+        "guard": guard,
+        "review": review,
+        "blockers": blockers,
+        "benchmark": benchmark,
+        "published": published,
+        "catalog": catalog,
+        "exclusions": exclusions,
+        "money": money,
+        "actuals": actuals,
+        "realized": realized,
+        "title": row["name"],
+        "percents_set": percents_set,
+        "is_stale": is_stale,
+        "today": today,
+        "permits": permit_sheet,
+        "permit_inputs": loads(row, "permits_json", {}) or {},
+    }
+
+
+def _risk_text(lines, blockers) -> str:
+    if not blockers:
+        swings = []
+        for line in lines:
+            if line.get("qty_low") is not None and line.get("qty_high") is not None and line.get("material_cents") and line.get("quantity"):
+                low = line["material_cents"] * float(line["qty_low"]) / float(line["quantity"])
+                high = line["material_cents"] * float(line["qty_high"]) / float(line["quantity"])
+                swings.append(abs(high - low))
+        if swings:
+            return f"Priced quantity swing about {money(int(sum(swings)))}. Unpriced lines: 0."
+        return "No unpriced lines on this view."
+    return f"{len(blockers)} lines have no price in the total. Dollar impact is unknown until a cited price or your price is chosen."
+
+
+import sqlite3
+
+
+def open_actor(request: Request):
+    conn = db()
+    row = session_user(conn, request.cookies.get(COOKIE))
+    if not row:
+        return None, conn
+    company = get_company(conn, row["company_id"])
+    if not company:
+        return None, conn
+    return actor_from(row, company), conn
+
+
+def gate(request: Request):
+    actor, conn = open_actor(request)
+    if not actor:
+        return None, conn, RedirectResponse("/signin", status_code=303)
+    return actor, conn, None
+
+
+def render(request: Request, template: str, title: str, actor: dict, status_code: int = 200, **extra):
+    page_name = extra.pop("page", "")
+    extra.update({
+        "request": request,
+        "user": actor,
+        "title": title,
+        "toast": request.query_params.get("toast", ""),
+        "page": page_name,
+    })
+    return templates.TemplateResponse(request, template, extra, status_code=status_code)
+
+
+def with_session(response, token: str):
+    response.set_cookie(COOKIE, token, httponly=True, samesite="lax", max_age=14 * 24 * 3600, path="/")
+    return response
+
+
+def clean_email(value: str) -> str:
+    email = (value or "").strip().lower()
+    if "@" not in email or "." not in email.split("@")[-1] or " " in email:
+        return ""
+    return email
+
+
+def owned_job(conn, actor, job_id: str):
+    row = get_job(conn, job_id)
+    if not row or row["company_id"] != actor["company_id"]:
+        return None
+    return row
+
+
+def job_cards(conn, actor):
+    cards = []
+    for row in list_jobs(conn, actor["company_id"]):
+        view = compose(conn, row, actor)
+        fresh = get_job(conn, row["id"])
+        sqft = fresh["sqft"]
+        bid = view["bid_cents"]
+        cards.append({
+            "id": fresh["id"],
+            "name": fresh["name"],
+            "status": fresh["status"],
+            "demo": fresh["demo"],
+            "kind": fresh["kind"],
+            "trade": fresh["trade"],
+            "sqft": sqft,
+            "bid_cents": bid,
+            "psf": (bid / 100 / sqft) if bid and sqft else None,
+            "created": (fresh["created"] or "")[:10],
+            "project_type": fresh["project_type"],
+        })
+    return cards
+
+
+def status_counts(rows):
+    def n(status):
+        if status == "draft":
+            return sum(1 for row in rows if row["status"] in ("draft", "pending"))
+        return sum(1 for row in rows if row["status"] == status)
+    return {"draft": n("draft"), "sent": n("sent"), "won": n("won"), "lost": n("lost")}
+
+
+def missing(request, actor, message="That job is not on this account."):
+    return render(request, "error.html", "Not found", actor, status_code=404, page="jobs", message=message)
+
+
+def _relativize(result, job_id: str):
+    for line in result.get("lines") or []:
+        if line.get("crop"):
+            line["crop"] = f"/jobs/{job_id}/file/{Path(line['crop']).name}"
+    for conflict in result.get("conflicts") or []:
+        for src in conflict.get("sources") or []:
+            if src.get("crop"):
+                src["crop"] = f"/jobs/{job_id}/file/{Path(src['crop']).name}"
+
+
+def ingest_estimate(path: Path, filename: str) -> dict:
+    name = (filename or "").lower()
+    if name.endswith(".csv"):
+        meta, lines = parse_import(path.read_text(errors="replace"))
+        return {"lines": lines, "meta": meta, "conflicts": [], "notes": [meta.get("anonymized") or "Imported estimate."]}
+    import pymupdf
+    doc = pymupdf.open(path)
+    text = "\n".join(page.get_text("text") for page in doc)
+    doc.close()
+    if "kind" in text and "stated_total" in text:
+        meta, lines = parse_import(text)
+        return {"lines": lines, "meta": meta, "conflicts": [], "notes": [meta.get("anonymized") or "Imported estimate."]}
+    return {
+        "lines": [],
+        "meta": {},
+        "conflicts": [],
+        "notes": ["This estimate PDF had no line table Bidcheck can read. No prices were added."],
+    }
+
+
+def draft_summary(result: dict) -> dict:
+    lines = result.get("lines") or []
+    return {
+        "lines": len(lines),
+        "accept": sum(1 for line in lines if line.get("bucket") == "accept"),
+        "check": sum(1 for line in lines if line.get("bucket") == "check"),
+        "unknown": sum(1 for line in lines if line.get("bucket") == "unknown"),
+        "conflicts": len(result.get("conflicts") or []),
+        "notes": [note for note in (result.get("notes") or []) if note],
+        "line_items": [line.get("item") for line in lines[:8] if line.get("item")],
+    }
+
+
+def company_for_client(user: dict) -> dict:
+    return {
+        "company": user["company"],
+        "license_no": user["license_no"],
+        "phone": user.get("phone", ""),
+        "address": user.get("address", ""),
+        "logo_url": user.get("logo_url", ""),
+        "logo_path": user.get("logo_path", ""),
+    }
+
+
+@app.get("/signin", response_class=HTMLResponse)
+def signin_form(request: Request):
+    actor, _conn = open_actor(request)
+    if actor:
+        return RedirectResponse("/", status_code=303)
+    return templates.TemplateResponse(request, "signin.html", {"request": request, "error": "", "email": ""})
+
+
+@app.post("/signin")
+def signin(request: Request, email: str = Form(""), password: str = Form("")):
+    conn = db()
+    user = get_user_by_email(conn, email)
+    if not user or not verify_password(password, user["password_hash"] or ""):
+        return templates.TemplateResponse(
+            request, "signin.html",
+            {"request": request, "error": "Email or password does not match.", "email": email},
+            status_code=400,
+        )
+    token = create_session(conn, user["id"])
+    return with_session(RedirectResponse("/", status_code=303), token)
+
+
+@app.get("/signup", response_class=HTMLResponse)
+def signup_form(request: Request):
+    return templates.TemplateResponse(request, "signup.html", {"request": request, "error": "", "name": "", "email": "", "company": ""})
+
+
+@app.post("/signup")
+def signup(request: Request, name: str = Form(""), email: str = Form(""), password: str = Form(""), company: str = Form("")):
+    cleaned = clean_email(email)
+    context = {"request": request, "name": name, "email": email, "company": company}
+    if not cleaned or not name.strip() or not company.strip():
+        context["error"] = "Name, email, and company are required."
+        return templates.TemplateResponse(request, "signup.html", context, status_code=400)
+    if len(password) < 8:
+        context["error"] = "Use at least 8 characters for the password."
+        return templates.TemplateResponse(request, "signup.html", context, status_code=400)
+    conn = db()
+    if get_user_by_email(conn, cleaned):
+        context["error"] = "That email already has an account."
+        return templates.TemplateResponse(request, "signup.html", context, status_code=400)
+    try:
+        company_id = insert_company(conn, company.strip())
+        user_id = insert_user(conn, company_id, name.strip(), cleaned, hash_password(password))
+    except sqlite3.IntegrityError:
+        context["error"] = "That email already has an account."
+        return templates.TemplateResponse(request, "signup.html", context, status_code=400)
+    return with_session(RedirectResponse("/?toast=Account+created", status_code=303), create_session(conn, user_id))
+
+
+@app.post("/signout")
+def signout(request: Request):
+    conn = db()
+    delete_session(conn, request.cookies.get(COOKIE))
+    response = RedirectResponse("/signin", status_code=303)
+    response.delete_cookie(COOKIE, path="/")
+    return response
+
+
+@app.get("/", response_class=HTMLResponse)
+def home(request: Request):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    cards = job_cards(conn, actor)
+    return render(request, "dashboard.html", "Dashboard", actor, page="dashboard", jobs=cards, summary=status_counts(cards), money=money)
+
+
+@app.get("/jobs", response_class=HTMLResponse)
+def jobs_page(request: Request):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    return render(request, "jobs.html", "Jobs", actor, page="jobs", jobs=job_cards(conn, actor), money=money)
+
+
+@app.get("/jobs/new", response_class=HTMLResponse)
+def wizard_start(request: Request):
+    actor, _conn, denied = gate(request)
+    if denied:
+        return denied
+    return render(request, "wizard.html", "New Bid Check", actor, page="new", step=1, error="")
+
+
+@app.post("/jobs/new/start")
+def wizard_choose(request: Request, kind: str = Form("plan")):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    if kind not in ("plan", "estimate"):
+        kind = "plan"
+    draft_id = new_id()
+    save_draft(conn, {
+        "id": draft_id,
+        "user_id": actor["id"],
+        "company_id": actor["company_id"],
+        "kind": kind,
+        "name": "",
+        "trade": "framing" if kind == "plan" else "",
+        "project_type": "",
+        "result_json": "",
+        "created": datetime.utcnow().isoformat(timespec="seconds"),
+    })
+    return RedirectResponse(f"/jobs/new/{draft_id}", status_code=303)
+
+
+@app.get("/jobs/new/{draft_id}", response_class=HTMLResponse)
+def wizard_draft(request: Request, draft_id: str):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    draft = get_draft(conn, draft_id, actor["id"])
+    if not draft:
+        return missing(request, actor, "That bid check draft is gone.")
+    if draft["result_json"]:
+        result = json.loads(draft["result_json"])
+        return render(request, "wizard.html", "Review bid check", actor, page="new", step=3, draft=draft, summary=draft_summary(result), error="")
+    return render(request, "wizard.html", "Upload", actor, page="new", step=2, draft=draft, error=request.query_params.get("error", ""))
+
+
+@app.post("/jobs/new/{draft_id}/file")
+async def wizard_file(request: Request, draft_id: str, name: str = Form(""), trade: str = Form(""), project_type: str = Form(""), file: UploadFile = File(...), spec: UploadFile | None = File(None)):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    draft = get_draft(conn, draft_id, actor["id"])
+    if not draft:
+        return missing(request, actor, "That bid check draft is gone.")
+    folder = DATA / "drafts" / draft_id
+    folder.mkdir(parents=True, exist_ok=True)
+    raw = await file.read()
+    if not raw:
+        return render(request, "wizard.html", "Upload", actor, page="new", step=2, draft=draft, error="Choose a file first.", status_code=400)
+    try:
+        if draft["kind"] == "plan":
+            dest = folder / "plan.pdf"
+            dest.write_bytes(raw)
+            spec_path = None
+            if spec and spec.filename:
+                spec_path = folder / "spec.pdf"
+                spec_path.write_bytes(await spec.read())
+            result = analyze_pdf(dest, folder / "crops", spec_path)
+            result["plan_name"] = file.filename
+        else:
+            dest = folder / (Path(file.filename or "estimate").name or "estimate")
+            dest.write_bytes(raw)
+            result = ingest_estimate(dest, file.filename or dest.name)
+    except Exception as exc:
+        return render(request, "wizard.html", "Upload", actor, page="new", step=2, draft=draft, error=f"Could not read that file. {exc}", status_code=400)
+    update_draft(conn, draft_id, {
+        "name": name.strip() or file.filename or "Bid check",
+        "trade": trade if draft["kind"] == "plan" else "",
+        "project_type": project_type,
+        "result_json": json.dumps(result),
+    })
+    return RedirectResponse(f"/jobs/new/{draft_id}", status_code=303)
+
+
+@app.post("/jobs/new/{draft_id}/save")
+def wizard_save(request: Request, draft_id: str):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    draft = get_draft(conn, draft_id, actor["id"])
+    if not draft or not draft["result_json"]:
+        return missing(request, actor, "Nothing to save yet.")
+    result = json.loads(draft["result_json"])
+    meta = result.get("meta") or {}
+    kind = "import" if draft["kind"] == "estimate" else "takeoff"
+    job = blank_job(
+        actor["id"],
+        actor["company_id"],
+        name=draft["name"] or meta.get("project") or "Bid check",
+        kind=kind,
+        trade=draft["trade"] or ("" if kind == "import" else "framing"),
+        project_type=draft["project_type"] or meta.get("project_type") or "",
+        area_tier=meta.get("area_tier") or "",
+        validity_days=actor["validity_days"] or 30,
+    )
+    if meta.get("sqft"):
+        job["sqft"] = float(meta["sqft"])
+    elif result.get("footprint_sf"):
+        job["sqft"] = result.get("footprint_sf")
+    if "wui" in (meta.get("project") or job["name"] or "").lower():
+        job["fire_zone"] = 1
+    src = DATA / "drafts" / draft_id
+    dest = job_dir(job["id"])
+    if src.exists():
+        for item in list(src.iterdir()):
+            shutil.move(str(item), str(dest / item.name))
+        src.rmdir()
+    _relativize(result, job["id"])
+    job["result_json"] = json.dumps(result)
+    save_job(conn, job)
+    delete_draft(conn, draft_id)
+    return RedirectResponse(f"/jobs/{job['id']}?toast=Job+saved", status_code=303)
+
+
+@app.post("/jobs/sample")
+def sample(request: Request, trade: str = Form("framing")):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    src = ROOT / "samples" / "plans" / "oakland-adu-studio.pdf"
+    job = blank_job(actor["id"], actor["company_id"], name="Oakland studio ADU", kind="takeoff", trade=trade, validity_days=actor["validity_days"] or 30)
+    folder = job_dir(job["id"])
+    dest = folder / "plan.pdf"
+    shutil.copy(src, dest)
+    result = analyze_pdf(dest, folder / "crops")
+    result["plan_name"] = "City of Oakland pre-approved studio ADU"
+    job["sqft"] = result.get("footprint_sf")
+    job["project_type"] = "adu"
+    job["area_tier"] = "yd_adu"
+    _relativize(result, job["id"])
+    job["result_json"] = json.dumps(result)
+    save_job(conn, job)
+    return RedirectResponse(f"/jobs/{job['id']}", status_code=303)
+
+
+@app.post("/jobs/upload")
+async def upload(request: Request, trade: str = Form("framing"), plan: UploadFile = File(...), spec: UploadFile | None = File(None)):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    job = blank_job(actor["id"], actor["company_id"], name=plan.filename or "Plan set", kind="takeoff", trade=trade, validity_days=actor["validity_days"] or 30)
+    folder = job_dir(job["id"])
+    dest = folder / "plan.pdf"
+    dest.write_bytes(await plan.read())
+    spec_path = None
+    if spec and spec.filename:
+        spec_path = folder / "spec.pdf"
+        spec_path.write_bytes(await spec.read())
+    result = analyze_pdf(dest, folder / "crops", spec_path)
+    result["plan_name"] = plan.filename
+    job["sqft"] = result.get("footprint_sf")
+    _relativize(result, job["id"])
+    job["result_json"] = json.dumps(result)
+    save_job(conn, job)
+    return RedirectResponse(f"/jobs/{job['id']}", status_code=303)
+
+
+@app.get("/jobs/{job_id}/file/{name}")
+def crop(request: Request, job_id: str, name: str):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    if not owned_job(conn, actor, job_id):
+        return Response(status_code=404)
+    path = job_dir(job_id) / "crops" / name
+    if not path.exists() or not path.is_file():
+        return Response(status_code=404)
+    return Response(path.read_bytes(), media_type="image/png")
+
+
+@app.get("/jobs/{job_id}", response_class=HTMLResponse)
+def report(request: Request, job_id: str):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    row = owned_job(conn, actor, job_id)
+    if not row:
+        return missing(request, actor)
+    view = compose(conn, row, actor)
+    model, reason = _proposal_model(conn, row, actor)
+    view["proposal"] = model
+    view["proposal_block"] = reason
+    view.pop("title", None)
+    return render(request, "report.html", row["name"] or "Job", actor, page="jobs", **view)
+
+
+@app.post("/jobs/{job_id}/settings")
+def job_settings(request: Request, job_id: str, name: str = Form(""), trade: str = Form(""), project_type: str = Form(""), area_tier: str = Form(""), sqft: str = Form(""), fire_zone: str = Form(""), valid_through: str = Form(""), status: str = Form("draft"), acknowledge: str = Form(""), use_waterfall: str = Form("")):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    if not owned_job(conn, actor, job_id):
+        return missing(request, actor)
+    fields = {
+        "status": status if status in ("draft", "sent", "won", "lost", "pending") else "draft",
+        "acknowledge": 1 if acknowledge else 0,
+        "use_waterfall": 1 if use_waterfall else 0,
+        "fire_zone": 1 if fire_zone else 0,
+        "trade": trade,
+        "project_type": project_type,
+        "area_tier": area_tier,
+    }
+    if name.strip():
+        fields["name"] = name.strip()
+    if sqft.strip():
+        fields["sqft"] = float(sqft)
+    if valid_through:
+        fields["valid_through"] = valid_through
+    update_job(conn, job_id, fields)
+    return RedirectResponse(f"/jobs/{job_id}?toast=Job+updated#overview", status_code=303)
+
+
+@app.post("/jobs/{job_id}/permits")
+def save_permits(
+    request: Request,
+    job_id: str,
+    valuation: str = Form(""),
+    column: str = Form("energy_da"),
+    circuits: str = Form(""),
+    fixtures: str = Form(""),
+    registers: str = Form(""),
+    conditioned_sf: str = Form(""),
+    existing_sf: str = Form(""),
+    school: str = Form(""),
+    fire: str = Form(""),
+    fire_developer: str = Form(""),
+    fuel_mod: str = Form(""),
+    planning_zcr: str = Form(""),
+    planning_spr: str = Form(""),
+):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    if not owned_job(conn, actor, job_id):
+        return missing(request, actor)
+    def optional_number(raw: str):
+        raw = (raw or "").strip().replace(",", "")
+        return raw if raw else None
+    payload = {
+        "valuation": optional_number(valuation),
+        "column": column if column in {"energy_da", "energy"} else "energy_da",
+        "circuits": optional_number(circuits),
+        "fixtures": optional_number(fixtures),
+        "registers": optional_number(registers),
+        "conditioned_sf": optional_number(conditioned_sf),
+        "existing_sf": optional_number(existing_sf),
+        "toggles": {
+            "school": bool(school),
+            "fire": bool(fire),
+            "fire_developer": bool(fire_developer),
+            "fuel_mod": bool(fuel_mod),
+            "planning_zcr": bool(planning_zcr),
+            "planning_spr": bool(planning_spr),
+        },
+    }
+    update_job(conn, job_id, {"permits_json": json.dumps(payload)})
+    return RedirectResponse(f"/jobs/{job_id}?toast=Permit+fees+saved#permits", status_code=303)
+
+
+@app.post("/jobs/{job_id}/delete")
+def remove_job(request: Request, job_id: str):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    if not owned_job(conn, actor, job_id):
+        return missing(request, actor)
+    delete_job(conn, job_id)
+    folder = DATA / "jobs" / job_id
+    if folder.exists():
+        shutil.rmtree(folder, ignore_errors=True)
+    return RedirectResponse("/jobs?toast=Job+deleted", status_code=303)
+
+
+@app.post("/jobs/{job_id}/price")
+def choose_price(request: Request, job_id: str, code: str = Form(...), record_id: str = Form(""), your_price: str = Form(""), production: str = Form(""), wage: str = Form(""), waste: str = Form(""), exclude: str = Form(""), labor_out: str = Form("")):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    row = owned_job(conn, actor, job_id)
+    if not row:
+        return missing(request, actor)
+    choices = loads(row, "choices_json", {})
+    production_map = loads(row, "production_json", {})
+    waste_map = loads(row, "waste_json", {})
+    excluded = set(loads(row, "excluded_json", []))
+    labor_ex = set(loads(row, "labor_excluded_json", []))
+    if record_id:
+        choices[code] = record_id
+    if your_price.strip():
+        choices[code + ":your_price"] = your_price.strip()
+    if production.strip():
+        production_map[code] = production.strip()
+    if wage.strip():
+        production_map[code + ":wage"] = wage.strip()
+    if waste.strip():
+        waste_map[code] = waste.strip()
+    if exclude == "1":
+        excluded.add(code)
+    else:
+        excluded.discard(code)
+    if labor_out == "1":
+        labor_ex.add(code)
+    else:
+        labor_ex.discard(code)
+    update_job(conn, job_id, {
+        "choices_json": json.dumps(choices),
+        "production_json": json.dumps(production_map),
+        "waste_json": json.dumps(waste_map),
+        "excluded_json": json.dumps(sorted(excluded)),
+        "labor_excluded_json": json.dumps(sorted(labor_ex)),
+    })
+    return RedirectResponse(f"/jobs/{job_id}#takeoff", status_code=303)
+
+
+@app.post("/jobs/{job_id}/checklist")
+def checklist(request: Request, job_id: str, item_id: str = Form(...), state: str = Form("open")):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    row = owned_job(conn, actor, job_id)
+    if not row:
+        return missing(request, actor)
+    states = loads(row, "checklist_json", {})
+    states[item_id] = state
+    update_job(conn, job_id, {"checklist_json": json.dumps(states)})
+    return RedirectResponse(f"/jobs/{job_id}#checklist", status_code=303)
+
+
+@app.post("/jobs/{job_id}/actuals")
+def actuals(request: Request, job_id: str, trade: str = Form(...), amount: str = Form(...)):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    row = owned_job(conn, actor, job_id)
+    if not row:
+        return missing(request, actor)
+    data = loads(row, "actuals_json", {})
+    data[trade] = int(round(float(amount) * 100))
+    update_job(conn, job_id, {"actuals_json": json.dumps(data)})
+    return RedirectResponse(f"/jobs/{job_id}#overview", status_code=303)
+
+
+@app.post("/jobs/{job_id}/reference")
+def load_reference(request: Request, job_id: str):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    if not owned_job(conn, actor, job_id):
+        return missing(request, actor)
+    payload = json.loads((ROOT / "samples" / "references" / "oakland-studio-author.json").read_text())
+    update_job(conn, job_id, {"reference_json": json.dumps(payload)})
+    return RedirectResponse(f"/jobs/{job_id}#overview", status_code=303)
+
+
+@app.post("/jobs/{job_id}/baseline")
+def baseline(request: Request, job_id: str):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    row = owned_job(conn, actor, job_id)
+    if not row:
+        return missing(request, actor)
+    key = os.environ.get("BIDCHECK_LLM_API_KEY", "")
+    model = os.environ.get("BIDCHECK_LLM_MODEL", "")
+    if not key or not model:
+        update_job(conn, job_id, {"baseline_json": json.dumps({"ok": False, "error": "No model API key is set. Nothing was estimated."})})
+        return RedirectResponse(f"/jobs/{job_id}#overview", status_code=303)
+    plan = job_dir(job_id) / "plan.pdf"
+    import pymupdf
+    doc = pymupdf.open(plan)
+    text = "\n".join(page.get_text("text") for page in doc)[:50000]
+    doc.close()
+    prompt = (
+        "You are reading a construction plan set. Return JSON only, an array of objects with item, quantity, unit "
+        f"for the {row['trade']} trade. Do not explain.\n\n{text}"
+    )
+    base = os.environ.get("BIDCHECK_LLM_BASE_URL", "https://api.openai.com/v1").rstrip("/")
+    response = httpx.post(
+        f"{base}/chat/completions",
+        headers={"Authorization": f"Bearer {key}"},
+        json={"model": model, "messages": [{"role": "user", "content": prompt}], "temperature": 0},
+        timeout=120,
+    )
+    update_job(conn, job_id, {"baseline_json": json.dumps({"ok": response.status_code == 200, "body": response.text[:20000]})})
+    return RedirectResponse(f"/jobs/{job_id}#overview", status_code=303)
+
+
+@app.get("/jobs/{job_id}.csv")
+def csv_out(request: Request, job_id: str):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    row = owned_job(conn, actor, job_id)
+    if not row:
+        return Response(status_code=404)
+    view = compose(conn, row, actor)
+    return Response(job_csv(view), media_type="text/csv", headers={"Content-Disposition": f'attachment; filename="{job_id}.csv"'})
+
+
+@app.get("/jobs/{job_id}/contractor.pdf")
+def contractor_pdf(request: Request, job_id: str):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    row = owned_job(conn, actor, job_id)
+    if not row:
+        return Response(status_code=404)
+    view = compose(conn, row, actor)
+    dest = job_dir(job_id) / "contractor.pdf"
+    write_contractor_pdf(view, dest)
+    return Response(dest.read_bytes(), media_type="application/pdf")
+
+
+def _proposal_model(conn, row, user):
+    view = compose(conn, row, user)
+    if view["bid_cents"] is None:
+        return None, "Bid is not calculated. Unpriced lines are still in the total, or overhead, contingency, and profit are blank."
+    if row["kind"] == "import" and not row["acknowledge"]:
+        return None, "The stated total does not match the lines. Acknowledge the recomputed total before a client proposal."
+    model = build_client(
+        view["lines"],
+        view["bid_cents"],
+        company_for_client(user) if isinstance(user, dict) else {"company": user["company"], "license_no": user["license_no"]},
+        row["valid_through"],
+        view["exclusions"] or ["Work not listed above is not included."],
+    )
+    return model, ""
+
+
+@app.get("/jobs/{job_id}/proposal", response_class=HTMLResponse)
+def proposal(request: Request, job_id: str):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    row = owned_job(conn, actor, job_id)
+    if not row:
+        return HTMLResponse("Missing job", status_code=404)
+    model, reason = _proposal_model(conn, row, actor)
+    if model is None:
+        return HTMLResponse(f"<p>{reason}</p><p><a href='/jobs/{job_id}'>Back</a></p>")
+    return HTMLResponse(client_html(model))
+
+
+@app.get("/jobs/{job_id}/proposal.pdf")
+def proposal_pdf(request: Request, job_id: str):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    row = owned_job(conn, actor, job_id)
+    if not row:
+        return HTMLResponse("Missing job", status_code=404)
+    model, reason = _proposal_model(conn, row, actor)
+    if model is None:
+        return HTMLResponse(reason, status_code=400)
+    dest = job_dir(job_id) / "proposal.pdf"
+    write_client_pdf(model, dest)
+    return Response(dest.read_bytes(), media_type="application/pdf")
+
+
+@app.get("/jobs/{job_id}/compare", response_class=HTMLResponse)
+def compare(request: Request, job_id: str):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    row = owned_job(conn, actor, job_id)
+    if not row:
+        return missing(request, actor)
+    view = compose(conn, row, actor)
+    model, reason = _proposal_model(conn, row, actor)
+    view["proposal_html"] = client_html(model) if model else ""
+    view["proposal_block"] = reason
+    view.pop("title", None)
+    return render(request, "compare.html", "Both views", actor, page="jobs", **view)
+
+
+@app.get("/account/logo")
+def account_logo(request: Request):
+    actor, _conn, denied = gate(request)
+    if denied:
+        return denied
+    path = Path(actor["logo_path"] or "")
+    if not path.is_file():
+        return Response(status_code=404)
+    media = "image/png"
+    if path.suffix.lower() in {".jpg", ".jpeg"}:
+        media = "image/jpeg"
+    elif path.suffix.lower() == ".webp":
+        media = "image/webp"
+    return Response(path.read_bytes(), media_type=media)
+
+
+@app.get("/prices", response_class=HTMLResponse)
+def prices(request: Request):
+    actor, _conn, denied = gate(request)
+    if denied:
+        return denied
+    catalog = load_catalog()
+    log_path = DATA / "fetch_log.json"
+    if not log_path.exists():
+        log_path = ROOT / "data" / "fetch_log.json"
+    log = json.loads(log_path.read_text())
+    return render(request, "prices.html", "Price Book", actor, page="prices", catalog=catalog, log=log, today=TODAY(), is_stale=is_stale, permit_fees=load_fees())
+
+
+@app.get("/metrics", response_class=HTMLResponse)
+def metrics(request: Request):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    cards = []
+    for row in list_jobs(conn, actor["company_id"]):
+        ref = loads(row, "reference_json", None)
+        if not ref:
+            continue
+        view = compose(conn, row, actor)
+        cards.append({"job": row, "score": score_lines(view["lines"], ref.get("lines") or []), "label": ref.get("label"), "baseline": loads(row, "baseline_json", None)})
+    return render(request, "metrics.html", "Metrics", actor, page="winloss", cards=cards)
+
+
+@app.get("/winloss", response_class=HTMLResponse)
+def winloss(request: Request):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    job_cards(conn, actor)
+    jobs = all_jobs(conn, actor["company_id"])
+    groups = {}
+    for job in jobs:
+        key = job["project_type"] or "unset"
+        groups.setdefault(key, []).append(job)
+    summary = []
+    for key, rows in groups.items():
+        won = [job for job in rows if job["status"] == "won"]
+        real = [job for job in won if not job["demo"] and job["sqft"] and job["bid_cents"]]
+        demo = [job for job in won if job["demo"] and job["sqft"] and job["bid_cents"]]
+        use = real if len(real) >= 3 else demo if len(demo) >= 3 else []
+        psf = [job["bid_cents"] / 100 / job["sqft"] for job in use]
+        counts = status_counts(rows)
+        summary.append({
+            "type": key,
+            "won": counts["won"],
+            "lost": counts["lost"],
+            "sent": counts["sent"],
+            "draft": counts["draft"],
+            "history": {"low": min(psf), "high": max(psf), "demo": bool(use and use[0]["demo"]), "n": len(use)} if len(use) >= 3 else None,
+        })
+    return render(request, "winloss.html", "Win / Loss", actor, page="winloss", summary=summary)
+
+
+@app.get("/dashboard", response_class=HTMLResponse)
+def dashboard_alias():
+    return RedirectResponse("/", status_code=303)
+
+
+@app.post("/dashboard/demo")
+def demo_rows(request: Request):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    samples = [
+        ("DEMO — fictional addition, not a real job", 880, 30000000, {"framing": 8000000, "concrete": 4000000, "drywall": 3000000, "other": 12000000}),
+        ("DEMO — fictional addition 2, not a real job", 1000, 40000000, {"framing": 10000000, "concrete": 6000000, "drywall": 4000000, "other": 16000000}),
+        ("DEMO — fictional addition 3, not a real job", 600, 21000000, {"framing": 6000000, "concrete": 3000000, "drywall": 2000000, "other": 9000000}),
+    ]
+    for name, sqft, bid, actuals_map in samples:
+        job = blank_job(
+            actor["id"], actor["company_id"], name=name, kind="import", trade="", project_type="addition",
+            area_tier="green_addition", sqft=sqft, status="won", demo=1, bid_cents=bid,
+            result_json=json.dumps({"lines": [], "meta": {"demo": True}}), actuals_json=json.dumps(actuals_map),
+        )
+        save_job(conn, job)
+    return RedirectResponse("/winloss?toast=DEMO+rows+added", status_code=303)
+
+
+@app.get("/import")
+def import_form():
+    return RedirectResponse("/jobs/new", status_code=303)
+
+
+@app.post("/import")
+async def import_post(request: Request, file: UploadFile | None = File(None), pasted: str = Form("")):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    text = pasted
+    if file and file.filename:
+        text = (await file.read()).decode("utf-8", "replace")
+    if not text.strip():
+        text = (ROOT / "samples" / "fixtures" / "880sf-addition-la-wui.csv").read_text()
+    meta, lines = parse_import(text)
+    job = blank_job(
+        actor["id"],
+        actor["company_id"],
+        name=meta.get("project") or "Imported estimate",
+        kind="import",
+        trade="",
+        project_type=meta.get("project_type") or "addition",
+        area_tier=meta.get("area_tier") or "green_addition",
+        sqft=float(meta["sqft"]) if meta.get("sqft") else None,
+        fire_zone=1 if "wui" in (meta.get("project") or "").lower() else 0,
+        validity_days=actor["validity_days"] or 30,
+    )
+    job["result_json"] = json.dumps({"lines": lines, "meta": meta, "conflicts": [], "notes": [meta.get("anonymized") or ""]})
+    save_job(conn, job)
+    return RedirectResponse(f"/jobs/{job['id']}", status_code=303)
+
+
+def _settings_page(request, actor, conn, tab, error="", status_code=200):
+    return render(
+        request, "settings.html", "Settings", actor, status_code=status_code, page="settings", tab=tab, error=error,
+        people=list_company_users(conn, actor["company_id"]),
+        invites=list_invites(conn, actor["company_id"]),
+    )
+
+
+@app.get("/settings")
+def settings_root():
+    return RedirectResponse("/settings/profile", status_code=303)
+
+
+@app.get("/settings/{tab}", response_class=HTMLResponse)
+def settings_tab(request: Request, tab: str):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    if tab not in {"profile", "company", "defaults", "team", "security"}:
+        return RedirectResponse("/settings/profile", status_code=303)
+    return _settings_page(request, actor, conn, tab)
+
+
+@app.post("/settings/profile")
+def save_profile(request: Request, name: str = Form(""), email: str = Form("")):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    cleaned = clean_email(email)
+    if not name.strip() or not cleaned:
+        return _settings_page(request, actor, conn, "profile", "Name and a valid email are required.", 400)
+    other = get_user_by_email(conn, cleaned)
+    if other and other["id"] != actor["id"]:
+        return _settings_page(request, actor, conn, "profile", "That email already has an account.", 400)
+    update_user(conn, actor["id"], {"name": name.strip(), "email": cleaned})
+    return RedirectResponse("/settings/profile?toast=Profile+saved", status_code=303)
+
+
+@app.post("/settings/company")
+async def save_company(request: Request, company: str = Form(""), license_no: str = Form(""), phone: str = Form(""), address: str = Form(""), logo: UploadFile | None = File(None)):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    if not company.strip():
+        return _settings_page(request, actor, conn, "company", "Company name is required.", 400)
+    fields = {"name": company.strip(), "license_no": license_no.strip(), "phone": phone.strip(), "address": address.strip()}
+    if logo and logo.filename:
+        raw = await logo.read()
+        suffix = Path(logo.filename).suffix.lower()
+        if suffix not in {".png", ".jpg", ".jpeg", ".webp"}:
+            return _settings_page(request, actor, conn, "company", "Use a PNG, JPEG, or WebP logo.", 400)
+        if len(raw) > 2_000_000:
+            return _settings_page(request, actor, conn, "company", "Logo must be under 2 MB.", 400)
+        folder = DATA / "companies" / str(actor["company_id"])
+        folder.mkdir(parents=True, exist_ok=True)
+        dest = folder / f"logo{'.jpg' if suffix == '.jpeg' else suffix}"
+        dest.write_bytes(raw)
+        fields["logo_path"] = str(dest)
+    update_company(conn, actor["company_id"], fields)
+    return RedirectResponse("/settings/company?toast=Company+saved", status_code=303)
+
+
+@app.post("/settings/defaults")
+def save_defaults(request: Request, overhead: str = Form(""), contingency: str = Form(""), profit: str = Form(""), validity_days: int = Form(30), wage_basis: str = Form("")):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    if wage_basis not in {"", "public", "private"}:
+        wage_basis = ""
+    days = validity_days if validity_days > 0 else 30
+    update_company(conn, actor["company_id"], {
+        "overhead": overhead.strip(),
+        "contingency": contingency.strip(),
+        "profit": profit.strip(),
+        "validity_days": days,
+        "wage_basis": wage_basis,
+    })
+    return RedirectResponse("/settings/defaults?toast=Bid+defaults+saved", status_code=303)
+
+
+@app.post("/settings/team")
+def save_invite(request: Request, email: str = Form(""), role: str = Form("member")):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    cleaned = clean_email(email)
+    if not cleaned:
+        return _settings_page(request, actor, conn, "team", "Enter an email address.", 400)
+    if role not in {"member", "owner"}:
+        role = "member"
+    add_invite(conn, actor["company_id"], cleaned, role)
+    return RedirectResponse("/settings/team?toast=Invitation+recorded.+No+email+was+sent.", status_code=303)
+
+
+@app.post("/settings/security")
+def save_password(request: Request, current: str = Form(""), password: str = Form(""), confirm: str = Form("")):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    row = get_user_by_email(conn, actor["email"])
+    if not row or not verify_password(current, row["password_hash"] or ""):
+        return _settings_page(request, actor, conn, "security", "Current password does not match.", 400)
+    if len(password) < 8 or password != confirm:
+        return _settings_page(request, actor, conn, "security", "New password must be at least 8 characters and match the confirmation.", 400)
+    update_user(conn, actor["id"], {"password_hash": hash_password(password)})
+    return RedirectResponse("/settings/security?toast=Password+changed", status_code=303)

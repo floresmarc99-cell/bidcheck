@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block content %}
+<p>{{ catalog.retail_note }}</p>
+<p>{{ catalog.production_note }}</p>
+<h2>Records read on {{ catalog.retrieved }}</h2>
+<div class="table-wrap">
+<table>
+  <tr><th>Item</th><th>Price</th><th>Type</th><th>Place</th><th>Date</th><th>Source</th></tr>
+  {% for row in catalog.records %}
+  <tr>
+    <td>{{ row.item }}</td>
+    <td class="num">${{ "%.2f"|format(row.price) }} / {{ row.unit }}</td>
+    <td>{{ row.price_type }}</td>
+    <td>{{ row.location }}</td>
+    <td>{{ row.price_date or "no date on the page" }}<br>retrieved {{ row.date_retrieved }}
+      {% if is_stale(row, today) %}<br><span class="stale">Older than 30 days</span>{% endif %}
+    </td>
+    <td><a href="{{ row.source_url }}">{{ row.source_name }}</a><br><small>{{ row.notes }}</small></td>
+  </tr>
+  {% else %}
+  <tr><td colspan="6">No cited prices are loaded.</td></tr>
+  {% endfor %}
+</table>
+</div>
+<h2>Whole-building ranges</h2>
+<p>Contractor-published ballparks. Not an official index. Not used to build a line price.</p>
+<div class="table-wrap">
+<table>
+  <tr><th>Range</th><th>$/sq ft</th><th>Published</th><th>Source</th></tr>
+  {% for row in catalog.benchmarks %}
+  <tr>
+    <td>{{ row.publisher }} — {{ row.label }}</td>
+    <td>{{ row.low|int }}–{{ row.high|int }}{% if row.high_open %}+{% endif %}</td>
+    <td>{{ row.published_date }}{% if row.modified_date %}<br>modified {{ row.modified_date }}{% endif %}
+      {% if is_stale(row, today) %}<br><span class="stale">Older than 30 days</span>{% endif %}
+    </td>
+    <td><a href="{{ row.source_url }}">page</a></td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+<h2>Sources that failed</h2>
+<ul>
+{% for row in log.attempts %}
+  <li><strong>{{ row.source }}</strong> — {{ row.result }} <a href="{{ row.url }}">link</a></li>
+{% else %}
+  <li>No failed reads are logged.</li>
+{% endfor %}
+</ul>
+<p>Refresh with <code>python scripts/refresh_prices.py</code>.</p>
+<h2 id="permit-fees">Permit fees, LA County unincorporated</h2>
+<p>{{ permit_fees.rule }} {{ permit_fees.scope }}. Read {{ permit_fees.generated }}.</p>
+<div class="table-wrap">
+<table>
+  <tr><th>Fee</th><th>Jurisdiction</th><th>Effective</th><th>Amount</th><th>Source</th></tr>
+  {% for row in permit_fees.fees %}
+  <tr>
+    <td>{{ row.fee_name }}<br><small class="muted">{{ row.formula_rate }}</small></td>
+    <td>{{ row.jurisdiction }}</td>
+    <td>{{ row.effective_date }}</td>
+    <td class="num">{% if row.amount is not none %}{{ row.amount }} {{ row.unit }}{% else %}see formula{% endif %}</td>
+    <td><a href="{{ row.source_url }}">{{ row.source_title }}</a><br><small>{{ row.quote }}</small></td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+<h3>Not found</h3>
+<ul>
+{% for row in permit_fees.not_found %}
+  <li><strong>{{ row.item }}</strong> — not found. {{ row.tried }}</li>
+{% endfor %}
+</ul>
+{% endblock %}
