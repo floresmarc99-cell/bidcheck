@@ -58,6 +58,7 @@ from app.estimate import (
     unpriced,
 )
 from app.exports import job_csv, write_client_pdf, write_contractor_pdf
+from app.contract import contract_text, evaluate, write_contract_pdf
 from app.gapfill import (
     default_allowances,
     default_exclusions,
@@ -311,18 +312,54 @@ def _permit_sheet(row, bid_cents):
 
 def _job_extras(row) -> dict:
     saved = loads(row, "extras_json", {}) or {}
-    return {
-        "benefits": bool(saved.get("benefits")),
-        "gl": bool(saved.get("gl")),
-        "crew_size": saved.get("crew_size") or 3,
-        "gc": saved.get("gc") or {},
-        "exclusions": saved.get("exclusions") or default_exclusions(),
-        "allowances": saved.get("allowances") or default_allowances(),
-        "reprice_history": saved.get("reprice_history") or [],
+    saved["benefits"] = bool(saved.get("benefits"))
+    saved["gl"] = bool(saved.get("gl"))
+    saved["crew_size"] = saved.get("crew_size") or 3
+    saved["gc"] = saved.get("gc") or {}
+    saved["exclusions"] = saved.get("exclusions") or default_exclusions()
+    saved["allowances"] = saved.get("allowances") or default_allowances()
+    saved["reprice_history"] = saved.get("reprice_history") or []
+    saved["contract"] = saved.get("contract") or {}
+    return saved
+
+
+def _contract_context(row, user, bid, extras) -> dict:
+    saved = extras.get("contract") or {}
+    price_cents = bid if bid is not None else None
+    if saved.get("price"):
+        from app.contract import dollars_to_cents
+        typed = dollars_to_cents(saved.get("price") or "")
+        if typed is not None:
+            price_cents = typed
+    down = None
+    from app.contract import dollars_to_cents as cents_of
+    if saved.get("down_payment"):
+        down = cents_of(saved.get("down_payment") or "")
+    price_display = f"{price_cents / 100:.2f}" if price_cents is not None else ""
+    context = {
+        "price_cents": price_cents,
+        "price_display": price_display,
+        "down_cents": down,
+        "down_display": saved.get("down_payment") or "",
+        "payments": saved.get("payments") or [],
+        "license_no": (user.get("license_no") if isinstance(user, dict) else "") or "",
+        "company": (user.get("company") if isinstance(user, dict) else "") or "",
+        "address": (user.get("address") if isinstance(user, dict) else "") or "",
+        "start_date": saved.get("start_date") or "",
+        "completion_date": saved.get("completion_date") or "",
+        "senior": bool(saved.get("senior")),
+        "service_repair": bool(saved.get("service_repair")),
+        "buyer_initiated": bool(saved.get("buyer_initiated")),
+        "payment_before_done": bool(saved.get("payment_before_done")),
+        "salesperson_applicable": bool(saved.get("salesperson_applicable")),
+        "salesperson_name": saved.get("salesperson_name") or "",
+        "salesperson_registration": saved.get("salesperson_registration") or "",
     }
+    context["contract_text"] = contract_text(context)
+    return context
 
 
-def _job_extras_view(row, lines) -> dict:
+def _job_extras_view(row, lines, user=None, bid=None) -> dict:
     extras = _job_extras(row)
     today = TODAY()
     for line in lines:
@@ -339,6 +376,11 @@ def _job_extras_view(row, lines) -> dict:
         "labor_extras": labor_extras(),
         "reprice": extras["reprice_history"][-1] if extras["reprice_history"] else None,
         "schools": school_fees(),
+        "contract": _contract_context(row, user or {}, bid, extras),
+        "contract_results": evaluate(
+            _contract_context(row, user or {}, bid, extras),
+            (extras.get("contract") or {}).get("manual") or {},
+        ),
     }
 
 
@@ -519,7 +561,7 @@ def compose(conn, row, user):
         "ppi_note": PPI_NOTE,
         "scope": result.get("scope") or {},
         "plan_pages": result.get("pages") or [],
-        **_job_extras_view(row, enriched),
+        **_job_extras_view(row, enriched, user, bid),
     }
 
 
@@ -1165,6 +1207,72 @@ def reprice(request: Request, job_id: str):
     extras["reprice_history"] = history
     update_job(conn, job_id, {"extras_json": json.dumps(extras)})
     return RedirectResponse(f"/jobs/{job_id}?toast=Reprice+saved#reprice", status_code=303)
+
+
+@app.post("/jobs/{job_id}/contract")
+def save_contract(
+    request: Request,
+    job_id: str,
+    price: str = Form(""),
+    down_payment: str = Form(""),
+    schedule: str = Form(""),
+    start_date: str = Form(""),
+    completion_date: str = Form(""),
+    senior: str = Form(""),
+    service_repair: str = Form(""),
+    buyer_initiated: str = Form(""),
+    payment_before_done: str = Form(""),
+    salesperson_applicable: str = Form(""),
+    salesperson_name: str = Form(""),
+    salesperson_registration: str = Form(""),
+    manual: list[str] = Form(default=[]),
+):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    row = owned_job(conn, actor, job_id)
+    if not row:
+        return missing(request, actor)
+    payments = []
+    for line in schedule.splitlines():
+        if not line.strip():
+            continue
+        parts = [part.strip() for part in line.split("|")]
+        while len(parts) < 3:
+            parts.append("")
+        payments.append({"phase": parts[0], "amount": parts[1], "work_value": parts[2]})
+    extras = _job_extras(row)
+    extras["contract"] = {
+        "price": price.strip(),
+        "down_payment": down_payment.strip(),
+        "payments": payments,
+        "start_date": start_date.strip(),
+        "completion_date": completion_date.strip(),
+        "senior": bool(senior),
+        "service_repair": bool(service_repair),
+        "buyer_initiated": bool(buyer_initiated),
+        "payment_before_done": bool(payment_before_done),
+        "salesperson_applicable": bool(salesperson_applicable),
+        "salesperson_name": salesperson_name.strip(),
+        "salesperson_registration": salesperson_registration.strip(),
+        "manual": {item: True for item in manual},
+    }
+    update_job(conn, job_id, {"extras_json": json.dumps(extras)})
+    return RedirectResponse(f"/jobs/{job_id}?toast=Contract+check+saved#contract", status_code=303)
+
+
+@app.get("/jobs/{job_id}/contract.pdf")
+def contract_pdf(request: Request, job_id: str):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    row = owned_job(conn, actor, job_id)
+    if not row:
+        return Response(status_code=404)
+    view = compose(conn, row, actor)
+    dest = job_dir(job_id) / "ca-contract.pdf"
+    write_contract_pdf(dest, view["contract"])
+    return Response(dest.read_bytes(), media_type="application/pdf")
 
 
 @app.post("/jobs/{job_id}/code")

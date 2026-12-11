@@ -10,6 +10,7 @@
     <a href="#checklist">Checklist</a>
     <a href="#permits">Permits</a>
     <a href="#code">Code</a>
+    <a href="#contract">Contract check</a>
     <a href="#proposal">Client Proposal</a>
   </nav>
 
@@ -530,6 +531,87 @@
     {% else %}
     <p class="empty">Set size, climate zone, bedrooms, sprinklers, fuel or garage, and HVAC to filter the 42 rules.</p>
     {% endif %}
+  </section>
+
+  <section id="contract" class="tab-panel">
+    <h2>Contract check</h2>
+    <p class="warn">Template for review with a lawyer, not legal advice. Rules are the cited rows in the contract file, retrieved 2026-12-11.</p>
+    {% set saved = extras.contract or {} %}
+    <form method="post" action="/jobs/{{ job.id }}/contract" id="payment-schedule" data-price-cents="{{ contract.price_cents or '' }}">
+      <div id="schedule-builder">
+      <h3>Payment schedule</h3>
+      <p>Down payment cannot exceed the lesser of $1,000 or 10% of the contract price. Progress payments are dollars and cents, tied to a phase, and not above the value of that phase.</p>
+      <label>Contract price, dollars and cents, if the bid is not the price
+        <input name="price" value="{{ saved.price or '' }}" inputmode="decimal" placeholder="{{ contract.price_display or '20000.00' }}">
+      </label>
+      <p>Price used for the check: {% if contract.price_display %}${{ contract.price_display }}{% else %}not set{% endif %}. Cap: <strong id="down-cap">—</strong></p>
+      <label>Down payment
+        <input name="down_payment" id="down-payment" value="{{ saved.down_payment or '' }}" inputmode="decimal" placeholder="1000.00">
+      </label>
+      <p id="down-warning" class="warn" hidden></p>
+      <label>Progress payments, one per line: phase | amount | value of work
+        <textarea name="schedule" rows="6">{% for pay in saved.payments or [] %}{{ pay.phase }} | {{ pay.amount }} | {{ pay.work_value }}
+{% endfor %}</textarea>
+      </label>
+      <label>Approximate start date <input name="start_date" value="{{ saved.start_date or '' }}" placeholder="2026-06-01"></label>
+      <label>Approximate completion date <input name="completion_date" value="{{ saved.completion_date or '' }}" placeholder="2026-08-01"></label>
+      <label><input type="checkbox" name="senior" value="1" {% if saved.senior %}checked{% endif %}> Homeowner is 65 or older (five-day cancellation notice)</label>
+      <label><input type="checkbox" name="service_repair" value="1" {% if saved.service_repair %}checked{% endif %}> This is offered as a service and repair contract ($750 or less)</label>
+      <label><input type="checkbox" name="buyer_initiated" value="1" {% if saved.buyer_initiated %}checked{% endif %}> The buyer started the contact</label>
+      <label><input type="checkbox" name="payment_before_done" value="1" {% if saved.payment_before_done %}checked{% endif %}> Payment is due before the work is done</label>
+      <label><input type="checkbox" name="salesperson_applicable" value="1" {% if saved.salesperson_applicable %}checked{% endif %}> A home improvement salesperson applies</label>
+      <label>Salesperson name <input name="salesperson_name" value="{{ saved.salesperson_name or '' }}"></label>
+      <label>Salesperson registration number <input name="salesperson_registration" value="{{ saved.salesperson_registration or '' }}"></label>
+      </div>
+      <h3>Manual checklist</h3>
+      {% for item in contract_results if item.check_type == 'manual' and not item.rule_id.startswith('NF') %}
+      <label><input type="checkbox" name="manual" value="{{ item.rule_id }}" {% if saved.manual and saved.manual.get(item.rule_id) %}checked{% endif %}> {{ item.rule_id }} {{ item.requirement }}</label>
+      {% endfor %}
+      <button type="submit">Run contract check</button>
+    </form>
+    <p><a class="btn" href="/jobs/{{ job.id }}/contract.pdf">Generate CA home improvement contract</a></p>
+    <p class="warn">Template for review with a lawyer, not legal advice.</p>
+    <div class="table-wrap">
+    <table>
+      <tr><th>Rule</th><th>Result</th><th>Section</th><th>What to do</th></tr>
+      {% for item in contract_results if item.check_type != 'manual' or item.rule_id.startswith('NF') %}
+      <tr>
+        <td>{{ item.rule_id }}<br><small>{{ item.requirement }}</small></td>
+        <td>{{ item.status }}</td>
+        <td>{% if item.url %}<a href="{{ item.url }}">{{ item.section }}</a>{% else %}{{ item.section }}{% endif %}</td>
+        <td>{{ item.fix }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    </div>
+    <script>
+    (function () {
+      var form = document.getElementById("payment-schedule");
+      var price = parseFloat(form.getAttribute("data-price-cents"));
+      var cap = document.getElementById("down-cap");
+      var input = document.getElementById("down-payment");
+      var warning = document.getElementById("down-warning");
+      function limit() {
+        if (!isFinite(price)) { cap.textContent = "Set a price first."; return null; }
+        var dollars = price / 100;
+        var max = Math.min(1000, Math.round(dollars * 10) / 100);
+        cap.textContent = "$" + max.toFixed(2);
+        return max;
+      }
+      function check() {
+        var max = limit();
+        var value = parseFloat(input.value);
+        if (max !== null && isFinite(value) && value - max > 0.001) {
+          warning.hidden = false;
+          warning.textContent = "Over the down payment cap of $" + max.toFixed(2) + ".";
+        } else {
+          warning.hidden = true;
+        }
+      }
+      input.addEventListener("input", check);
+      check();
+    })();
+    </script>
   </section>
 
   <section id="proposal" class="tab-panel">
