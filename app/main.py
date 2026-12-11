@@ -440,6 +440,8 @@ def compose(conn, row, user):
         "price_flags": ppi_warnings(enriched),
         "code": _code_view(row),
         "ppi_note": PPI_NOTE,
+        "scope": result.get("scope") or {},
+        "plan_pages": result.get("pages") or [],
     }
 
 
@@ -899,6 +901,49 @@ def job_settings(request: Request, job_id: str, name: str = Form(""), trade: str
         fields["valid_through"] = valid_through
     update_job(conn, job_id, fields)
     return RedirectResponse(f"/jobs/{job_id}?toast=Job+updated#overview", status_code=303)
+
+
+@app.post("/jobs/{job_id}/scope")
+def save_scope(
+    request: Request,
+    job_id: str,
+    occupancy: str = Form(""),
+    construction_type: str = Form(""),
+    climate_zone: str = Form(""),
+    items: str = Form(""),
+):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    row = owned_job(conn, actor, job_id)
+    if not row:
+        return missing(request, actor)
+    result = loads(row, "result_json", {}) or {}
+    scope = result.get("scope") or {}
+    parsed = []
+    for line in items.splitlines():
+        text = line.strip()
+        if not text:
+            continue
+        kind, area, description = (text.split("|", 2) + ["", ""])[:3] if "|" in text else ("stated", "", text)
+        area_text = area.strip()
+        try:
+            area_value = float(area_text) if area_text else None
+        except ValueError:
+            area_value = None
+        parsed.append({
+            "kind": kind.strip() or "stated",
+            "area": area_value,
+            "description": description.strip() or text,
+        })
+    scope["occupancy"] = occupancy.strip()
+    scope["construction_type"] = construction_type.strip()
+    scope["climate_zone"] = climate_zone.strip()
+    scope["items"] = parsed
+    scope["as_built"] = any(item["kind"] == "legalize" for item in parsed)
+    result["scope"] = scope
+    update_job(conn, job_id, {"result_json": json.dumps(result)})
+    return RedirectResponse(f"/jobs/{job_id}?toast=Scope+saved#overview", status_code=303)
 
 
 @app.post("/jobs/{job_id}/permits")

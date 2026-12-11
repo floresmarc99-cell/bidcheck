@@ -12,6 +12,8 @@ from pathlib import Path
 
 import pymupdf
 
+from app.reader import area_conflicts, parse_scope, read_pages, schedule_rows, sheet_index, title_block
+
 def norm(text: str) -> str:
     return (
         text.replace("\u2019", "'")
@@ -271,33 +273,65 @@ def analyze_pdf(pdf_path: str | Path, crops_dir: str | Path | None = None, spec_
     doc = pymupdf.open(pdf_path)
     pages = []
     try:
-        for index, page in enumerate(doc):
-            spans = line_spans(page)
-            sheet, title = sheet_meta(spans)
-            ppf, scale_how = find_scale(raw_spans(page))
+        for item, page in zip(read_pages(doc), doc):
+            meta = title_block(item["words"], item["width"], item["height"], allow_bare=item["ocr"])
+            if item["ocr"]:
+                spans = [
+                    {"text": word["text"], "bbox": [word["x0"], word["y0"], word["x1"], word["y1"]], "size": 10}
+                    for word in item["words"]
+                ]
+            else:
+                spans = line_spans(page)
+            ppf, scale_how = find_scale(raw_spans(page) if not item["ocr"] else spans)
             pages.append(
                 {
-                    "index": index,
-                    "number": index + 1,
-                    "sheet": sheet or f"page {index + 1}",
-                    "title": title,
+                    "index": item["index"],
+                    "number": item["number"],
+                    "sheet": meta["sheet"] or f"page {item['number']}",
+                    "title": meta["title"],
                     "spans": spans,
-                    "text": "\n".join(span["text"] for span in spans),
+                    "text": item["text"],
                     "ppf": ppf,
-                    "scale_how": scale_how,
-                    "segs": segments(page),
+                    "scale_how": scale_how or meta["scale"],
+                    "segs": [] if item["ocr"] else segments(page),
+                    "ocr": item["ocr"],
+                    "confidence": meta["confidence"] if meta["sheet"] else item["confidence"],
+                    "width": item["width"],
+                    "height": item["height"],
+                    "words": item["words"],
+                    "scale_text": meta["scale"],
                 }
             )
     finally:
         doc.close()
+    index = sheet_index(pages)
+    for page in pages:
+        listed = index.get(page["sheet"], "")
+        page["on_index"] = page["sheet"] in index
+        page["index_title"] = listed
+        if listed and not page["title"]:
+            page["title"] = listed
 
     full_text = "\n".join(page["text"] for page in pages)
+    scope = parse_scope(pages)
     floor_pages = [page for page in pages if "FLOOR PLAN" in page["title"].upper() and "ELECTRICAL" not in page["text"][:80].upper()]
     if not floor_pages:
         floor_pages = [page for page in pages if "FLOOR PLAN" in page["title"].upper()]
     notes = []
     conflicts = []
     lines = []
+    for page in pages:
+        for row in schedule_rows(page["words"]):
+            lines.append(_schedule_line(page, row, row["confidence"] < 70 or page["ocr"]))
+    for found in area_conflicts(pages, scope):
+        conflicts.append(
+            _conflict(
+                found["kind"],
+                found["summary"],
+                [_src(source["page"], _quote_box(source["page"], source["quote"]), source["quote"]) for source in found["sources"]],
+                found["rfi"],
+            )
+        )
 
     stated = re.search(r"SQUARE FOOTAGE:\s*([0-9]+(?:\.[0-9]+)?)", full_text, re.I)
     stated_sf = float(stated.group(1)) if stated else None
@@ -519,7 +553,10 @@ def analyze_pdf(pdf_path: str | Path, crops_dir: str | Path | None = None, spec_
             "unknown_scope", None, None,
         ))
     else:
-        notes.append("No footprint was established, so trade quantities were not produced.")
+        notes.append("No footprint was established, so area quantities were not produced. Schedule lines are kept when a count was read.")
+    if scope.get("as_built"):
+        for line in lines:
+            line["scope_tag"] = "as-built"
 
     if re.search(r"DUROCK|WONDERBOARD", full_text, re.I):
         lines.append(_line(
@@ -548,9 +585,19 @@ def analyze_pdf(pdf_path: str | Path, crops_dir: str | Path | None = None, spec_
 
     return {
         "pages": [
-            {"number": page["number"], "sheet": page["sheet"], "title": page["title"], "scale": page["scale_how"]}
+            {
+                "number": page["number"],
+                "sheet": page["sheet"],
+                "title": page["title"],
+                "scale": page.get("scale_text") or page["scale_how"] or "",
+                "ocr": page.get("ocr", False),
+                "confidence": page.get("confidence"),
+                "on_index": page.get("on_index", False),
+            }
             for page in pages
         ],
+        "scope": scope,
+        "sheet_index": index,
         "lines": lines,
         "conflicts": conflicts,
         "notes": notes,
@@ -561,6 +608,47 @@ def analyze_pdf(pdf_path: str | Path, crops_dir: str | Path | None = None, spec_
             "scale": footprint["scale_how"] if footprint else None,
             "geometry_error": None if not footprint or not footprint["geom"] else round(footprint["geom"]["err"], 4),
         },
+    }
+
+
+def _quote_box(page, quote: str):
+    needle = quote.lower()
+    for span in page.get("spans") or []:
+        if needle in span["text"].lower() or span["text"].lower() in needle:
+            return span["bbox"]
+    spans = page.get("spans") or []
+    if spans:
+        return spans[0]["bbox"]
+    return [0, 0, 10, 10]
+
+
+def _schedule_line(page, row, low_confidence: bool):
+    kind_name = "Window" if row["kind"] == "window" else "Door"
+    size = f", {row['size']}" if row["size"] else ""
+    reason = "Read from the schedule on this sheet. Openings were not counted a second time on the drawing."
+    if low_confidence:
+        reason = f"Low confidence ({row['confidence']:.0f}). " + reason
+    return {
+        "code": f"{row['kind']}_{row['mark'].lower()}",
+        "trade": "openings",
+        "item": f"{kind_name} {row['mark']}{size}",
+        "quantity": row["quantity"],
+        "unit": "EA",
+        "derivation": f"{kind_name} schedule on {page['sheet']}. Mark {row['mark']}, quantity {row['quantity']}. Not estimated.",
+        "sheet": page["sheet"],
+        "page": page["number"],
+        "page_index": page["index"],
+        "bbox": row["bbox"],
+        "bucket": "check" if low_confidence else "accept",
+        "reason": reason,
+        "kind": "assembly",
+        "price_hint": None,
+        "labor_hint": None,
+        "qty_low": row["quantity"],
+        "qty_high": row["quantity"],
+        "crop": None,
+        "scope_tag": "",
+        "confidence": row["confidence"],
     }
 
 

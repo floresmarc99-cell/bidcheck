@@ -20,6 +20,52 @@
       <div class="card">Gross profit<strong>{{ card.profit }}</strong><span>{{ card.margin }}</span></div>
       <div class="card">Dollars at risk<strong>{{ card.risk }}</strong></div>
     </div>
+    <section id="scope">
+      <h2>Scope of work</h2>
+      {% set identified = plan_pages | selectattr('sheet') | list %}
+      {% set named = [] %}
+      {% for page in plan_pages %}
+        {% if page.sheet and 'page ' not in page.sheet %}{% set _ = named.append(page) %}{% endif %}
+      {% endfor %}
+      {% if plan_pages %}
+        <p>{{ named|length }} of {{ plan_pages|length }} sheets identified from the title block{% if scope.ocr %}. The cover was read with OCR{% endif %}.</p>
+      {% endif %}
+      {% if scope and (scope.occupancy or scope.construction_type or scope.climate_zone or scope.get('items')) %}
+        <p>
+          {% if scope.occupancy %}Occupancy {{ scope.occupancy }}.{% endif %}
+          {% if scope.construction_type %}Construction {{ scope.construction_type }}.{% endif %}
+          {% if scope.climate_zone %}Climate zone {{ scope.climate_zone }}.{% endif %}
+          {% if scope.sprinklers %}Sprinklers {{ scope.sprinklers }}.{% endif %}
+          {% if scope.as_built %}This scope includes legalize or as-built work. Those lines are tagged as-built so pricing can keep them separate.{% endif %}
+        </p>
+        {% if scope.get('items') %}
+        <div class="table-wrap">
+        <table>
+          <tr><th>Work</th><th>Area</th><th>Kind</th></tr>
+          {% for item in scope.get('items') %}
+          <tr>
+            <td>{{ item.description }}</td>
+            <td class="num">{% if item.area is not none %}{{ item.area }} sf{% else %}—{% endif %}</td>
+            <td>{{ item.kind }}</td>
+          </tr>
+          {% endfor %}
+        </table>
+        </div>
+        {% endif %}
+      {% else %}
+        <p class="empty">No scope block was read from this plan. You can type one below.</p>
+      {% endif %}
+      <form method="post" action="/jobs/{{ job.id }}/scope" class="noprint">
+        <label>Occupancy <input name="occupancy" value="{{ scope.occupancy or '' }}"></label>
+        <label>Construction type <input name="construction_type" value="{{ scope.construction_type or '' }}"></label>
+        <label>Climate zone <input name="climate_zone" value="{{ scope.climate_zone or '' }}"></label>
+        <label>Scope lines, one per line: kind | area | description
+          <textarea name="items" rows="5">{% for item in scope.get('items') or [] %}{{ item.kind }} | {{ item.area if item.area is not none else '' }} | {{ item.description }}
+{% endfor %}</textarea>
+        </label>
+        <button type="submit">Save scope</button>
+      </form>
+    </section>
     <h3>Top lines to verify</h3>
     <ol>
     {% for line in card.top %}
@@ -108,7 +154,7 @@
       <tr><th>Item</th><th>Qty</th><th>Bucket</th><th>Material</th><th>Labor</th><th>Direct</th><th>Where</th></tr>
       {% for line in lines %}
       <tr>
-        <td>{{ line.item }}<br><small>{{ line.derivation }}</small>
+        <td>{{ line.item }}{% if line.scope_tag %} <span class="badge">{{ line.scope_tag }}</span>{% endif %}<br><small>{{ line.derivation }}</small>
           {% if line.reason %}<br><strong>{{ line.reason }}</strong>{% endif %}
           {% if line.waste_note %}<br><small>{{ line.waste_note }}</small>{% endif %}
         </td>
