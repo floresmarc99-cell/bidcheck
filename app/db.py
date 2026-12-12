@@ -22,7 +22,8 @@ CREATE TABLE IF NOT EXISTS companies (
   validity_days INTEGER DEFAULT 30,
   burden_pct TEXT,
   crew_json TEXT DEFAULT '{}',
-  demo INTEGER DEFAULT 0
+  demo INTEGER DEFAULT 0,
+  offer_calibration INTEGER DEFAULT 1
 );
 CREATE TABLE IF NOT EXISTS users (
   id INTEGER PRIMARY KEY,
@@ -88,7 +89,50 @@ CREATE TABLE IF NOT EXISTS jobs (
   permits_json TEXT DEFAULT '{}',
   city TEXT DEFAULT '',
   code_json TEXT DEFAULT '{}',
-  extras_json TEXT DEFAULT '{}'
+  extras_json TEXT DEFAULT '{}',
+  cost_actuals_json TEXT DEFAULT '{}',
+  use_calibration INTEGER DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS sub_quotes (
+  id TEXT PRIMARY KEY,
+  company_id INTEGER NOT NULL,
+  job_id TEXT NOT NULL,
+  status TEXT NOT NULL,
+  selected INTEGER DEFAULT 0,
+  sub_name TEXT,
+  trade TEXT,
+  quote_date TEXT,
+  total_cents INTEGER,
+  line_items_json TEXT,
+  inclusions_json TEXT,
+  exclusions_json TEXT,
+  source_file TEXT,
+  read_method TEXT,
+  created TEXT
+);
+CREATE TABLE IF NOT EXISTS supplier_invoices (
+  id TEXT PRIMARY KEY,
+  company_id INTEGER NOT NULL,
+  status TEXT NOT NULL,
+  supplier TEXT,
+  invoice_date TEXT,
+  source_file TEXT,
+  read_method TEXT,
+  created TEXT
+);
+CREATE TABLE IF NOT EXISTS supplier_invoice_lines (
+  id TEXT PRIMARY KEY,
+  invoice_id TEXT NOT NULL,
+  company_id INTEGER NOT NULL,
+  description TEXT,
+  sku TEXT,
+  qty REAL,
+  unit TEXT,
+  unit_price_cents INTEGER,
+  match_item TEXT,
+  match_confirmed INTEGER DEFAULT 0,
+  suggested_item TEXT,
+  suggested_score REAL
 );
 """
 
@@ -97,7 +141,7 @@ JOB_FIELDS = (
     "fire_zone", "status", "demo", "bid_cents", "valid_through", "created", "result_json",
     "choices_json", "checklist_json", "actuals_json", "reference_json", "baseline_json",
     "acknowledge", "use_waterfall", "labor_excluded_json", "excluded_json", "production_json", "waste_json",
-    "permits_json", "city", "code_json", "extras_json",
+    "permits_json", "city", "code_json", "extras_json", "cost_actuals_json", "use_calibration",
 )
 
 
@@ -126,9 +170,12 @@ def _migrate(db):
         _add(db, "jobs", "city", "TEXT DEFAULT ''")
         _add(db, "jobs", "code_json", "TEXT DEFAULT '{}'")
         _add(db, "jobs", "extras_json", "TEXT DEFAULT '{}'")
+        _add(db, "jobs", "cost_actuals_json", "TEXT DEFAULT '{}'")
+        _add(db, "jobs", "use_calibration", "INTEGER DEFAULT 0")
     if "companies" in {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}:
         _add(db, "companies", "burden_pct", "TEXT")
         _add(db, "companies", "crew_json", "TEXT DEFAULT '{}'")
+        _add(db, "companies", "offer_calibration", "INTEGER DEFAULT 1")
     if "users" in {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}:
         _add(db, "users", "company_id", "INTEGER")
         _add(db, "users", "email", "TEXT")

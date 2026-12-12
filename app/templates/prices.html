@@ -1,5 +1,9 @@
 {% extends "base.html" %}
 {% block content %}
+<nav class="settings-nav">
+  <a href="/prices" class="active">Public prices</a>
+  <a href="/prices/mine">My prices</a>
+</nav>
 {% include "trends_card.html" %}
 <p>{{ catalog.retail_note }}</p>
 <p>{{ catalog.production_note }}</p>

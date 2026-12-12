@@ -38,6 +38,10 @@ input, select, textarea {
   border-radius: 8px; background: #fff; color: var(--ink);
 }
 input[type="radio"], input[type="checkbox"], input[type="file"] { width: auto; max-width: none; }
+input.short { max-width: 120px; }
+.quote-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+fieldset { border: 1px solid var(--line); border-radius: var(--radius); margin: 12px 0; }
+#accuracy { margin-top: 16px; }
 textarea { max-width: 640px; }
 table { width: 100%; border-collapse: collapse; background: var(--card); }
 th, td { border-bottom: 1px solid var(--line); text-align: left; padding: 0.55rem 0.5rem; vertical-align: top; }
@@ -133,6 +137,8 @@ th { font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; colo
 .job-tabs:has(#proposal:target) a[href="#proposal"],
 .job-tabs:has(#permits:target) a[href="#permits"],
 .job-tabs:has(#code:target) a[href="#code"],
+.job-tabs:has(#actuals:target) a[href="#actuals"],
+.job-tabs:has(#quotes:target) a[href="#quotes"],
 .job-tabs:has(#contract:target) a[href="#contract"] { color: var(--ink); border-bottom-color: var(--blue); }
 tr.flagged { background: #fff1d6; }
 #labor table.wages { table-layout: fixed; }
