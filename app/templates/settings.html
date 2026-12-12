@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block content %}
+<nav class="settings-nav">
+  <a href="/settings/profile" class="{% if tab == 'profile' %}active{% endif %}">Profile</a>
+  <a href="/settings/company" class="{% if tab == 'company' %}active{% endif %}">Company</a>
+  <a href="/settings/defaults" class="{% if tab == 'defaults' %}active{% endif %}">Bid Defaults</a>
+  <a href="/settings/team" class="{% if tab == 'team' %}active{% endif %}">Team</a>
+  <a href="/settings/security" class="{% if tab == 'security' %}active{% endif %}">Security</a>
+</nav>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+{% if tab == 'profile' %}
+<form method="post" action="/settings/profile">
+  <label>Name <input name="name" value="{{ user.name }}" required></label>
+  <label>Email <input name="email" type="email" value="{{ user.email }}" required></label>
+  <button type="submit">Save profile</button>
+</form>
+{% elif tab == 'company' %}
+<form method="post" action="/settings/company" enctype="multipart/form-data">
+  <p class="muted">License number stays blank until you type it. This is not a license lookup.</p>
+  {% if user.logo_url %}<p><img class="logo-preview" src="{{ user.logo_url }}" alt="Company logo"></p>{% endif %}
+  <label>Company name <input name="company" value="{{ user.company }}" required></label>
+  <label>CSLB license # <input name="license_no" value="{{ user.license_no }}" placeholder="Enter yours"></label>
+  <label>Phone <input name="phone" value="{{ user.phone }}"></label>
+  <label>Address <textarea name="address" rows="3">{{ user.address }}</textarea></label>
+  <label>Logo <input type="file" name="logo" accept="image/png,image/jpeg,image/webp"></label>
+  <button type="submit">Save company</button>
+</form>
+<p class="muted">The logo, name, phone, address, and license print on the client proposal. Sources and markup do not.</p>
+{% elif tab == 'defaults' %}
+<form method="post" action="/settings/defaults">
+  <p>Overhead, contingency, and profit are yours. They are not a published rate. New jobs use these numbers. A blank field means the waterfall waits.</p>
+  <label>Overhead % <input name="overhead" value="{{ user.overhead }}" inputmode="decimal"></label>
+  <label>Contingency % <input name="contingency" value="{{ user.contingency }}" inputmode="decimal"></label>
+  <label>Profit / markup % <input name="profit" value="{{ user.profit }}" inputmode="decimal"></label>
+  <label>Proposal stays valid, days <input name="validity_days" value="{{ user.validity_days }}" inputmode="numeric"></label>
+  <h2>Your crew rates</h2>
+  <p>When a rate is filled in, jobs use it instead of the public wage benchmark and label it your rate. A blank trade keeps the public figure as a reference only. Labor dollars are still not filled in automatically.</p>
+  {% for trade in crew_trades %}
+  <label>{{ trade.label }} ($/hr)
+    <input name="crew:{{ trade.occupation }}" value="{{ trade.rate }}" inputmode="decimal" placeholder="blank = public benchmark">
+  </label>
+  {% endfor %}
+  <label>Your burden %
+    <input name="burden_pct" value="{{ user.burden_pct }}" inputmode="decimal" placeholder="blank = not applied">
+  </label>
+  <p class="muted">Your burden percent overrides the public payroll and workers' comp benchmarks on a job and is labeled your rate. It is not added to a line until you price labor yourself.</p>
+  <h2>Calibration</h2>
+  <p>After 3 completed jobs have per-trade actuals, a job can show a per-trade factor. It stays off on that job until you check Apply calibration there. It is not applied on its own, and it is not on the client proposal.</p>
+  <label><input type="checkbox" name="offer_calibration" value="1" {% if user.offer_calibration %}checked{% endif %}> Offer calibration from completed jobs</label>
+  <label>Wage basis
+    <select name="wage_basis">
+      <option value="" {% if not user.wage_basis %}selected{% endif %}>Not selected</option>
+      <option value="public" {% if user.wage_basis == 'public' %}selected{% endif %}>Public works (DIR)</option>
+      <option value="private" {% if user.wage_basis == 'private' %}selected{% endif %}>Private (your rate; BLS file was blocked)</option>
+    </select>
+  </label>
+  <button type="submit">Save defaults</button>
+</form>
+<p class="muted">A new company starts at 10% overhead, 5% contingency, and 10% profit.</p>
+{% elif tab == 'team' %}
+<h2>People on this company</h2>
+<div class="avatar-group" aria-label="Team">
+  {% for person in people %}
+  <span class="avatar" title="{{ person.name or person.email }}">{{ (person.name or person.email or "?")[:1] }}</span>
+  {% endfor %}
+  {% for invite in invites %}
+  <span class="avatar" title="{{ invite.email }}">{{ (invite.email or "?")[:1] }}</span>
+  {% endfor %}
+</div>
+<div class="table-wrap">
+<table>
+  <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th></tr>
+  {% for person in people %}
+  <tr>
+    <td>{{ person.name }}</td>
+    <td>{{ person.email }}</td>
+    <td>{{ person.role }}</td>
+    <td>Active</td>
+  </tr>
+  {% endfor %}
+  {% for invite in invites %}
+  <tr>
+    <td>—</td>
+    <td>{{ invite.email }}</td>
+    <td>{{ invite.role }}</td>
+    <td>Invited. No email was sent.</td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+{% if not invites %}<p class="empty">No invitations yet.</p>{% endif %}
+<form method="post" action="/settings/team">
+  <h2>Invite by email</h2>
+  <p>This records the invitation only. Bidcheck does not send the email.</p>
+  <label>Email <input name="email" type="email" required></label>
+  <label>Role
+    <select name="role">
+      <option value="member">Member</option>
+      <option value="owner">Owner</option>
+    </select>
+  </label>
+  <button type="submit">Record invitation</button>
+</form>
+{% elif tab == 'security' %}
+<form method="post" action="/settings/security">
+  <label>Current password <input name="current" type="password" required></label>
+  <label>New password <input name="password" type="password" minlength="8" required></label>
+  <label>Confirm new password <input name="confirm" type="password" minlength="8" required></label>
+  <button type="submit">Change password</button>
+</form>
+{% endif %}
+{% endblock %}

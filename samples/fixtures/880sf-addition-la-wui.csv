@@ -1,0 +1,23 @@
+kind,key,value,amount
+meta,project,"880 SF addition, LA County WUI zone",
+meta,sqft,880,
+meta,stated_total,325000,
+meta,project_type,addition,
+meta,area_tier,green_addition
+meta,anonymized,"Fixture built from a design-partner lump-sum estimate. No client name and no address. Not a Phoenix bid file.",
+line,permits,"Permits",12000
+line,demo,"Demolition",8000
+line,grading,"Grading",6000
+line,concrete,"Concrete foundation",38000
+line,framing,"Wood framing (2x6 @16"" OC, trusses, shear walls)",54000
+line,roof,"Roof replacement over existing house and addition",36000
+line,stucco,"Stucco",26000
+line,openings,"Windows and doors",23000
+line,insulation,"Insulation",11000
+line,drywall,"Drywall 5/8 in Type X, tape, texture, paint",22000
+line,flooring,"Flooring",15000
+line,electrical,"Electrical",25000
+line,hvac,"HVAC mini-split",16000
+line,plumbing,"Plumbing and stormwater",10000
+line,pm,"Project management and supervision",13000
+line,contingency,"Contingency",12000

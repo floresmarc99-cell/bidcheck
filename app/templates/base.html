@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} · Bidcheck</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script>
+    try { if (localStorage.getItem("bidcheck-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}
+  </script>
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true">
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="mark">B</span>
+      <div><strong>Bidcheck</strong><small>{{ user.company }}</small></div>
+    </div>
+    <nav class="side-nav">
+      <a href="/" class="{% if page == 'dashboard' %}active{% endif %}">Dashboard</a>
+      <a href="/jobs" class="{% if page == 'jobs' %}active{% endif %}">Jobs</a>
+      <a href="/jobs/new" class="{% if page == 'new' %}active{% endif %}">New Bid Check</a>
+      <a href="/prices" class="{% if page == 'prices' %}active{% endif %}">Price Book</a>
+      <a href="/winloss" class="{% if page == 'winloss' %}active{% endif %}">Win/Loss</a>
+    </nav>
+    <div class="side-foot">
+      <a class="account" href="/settings/profile">
+        <span class="avatar">{{ user.initials }}</span>
+        <span>Settings</span>
+      </a>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <label for="nav-toggle" class="hamburger">Menu</label>
+      <h1 class="reveal"><span>{{ title }}</span><span>{{ user.company }}</span></h1>
+      <button type="button" class="theme-toggle" aria-pressed="false" aria-label="Switch color theme">
+        <svg class="theme-icon" viewBox="0 0 32 32" aria-hidden="true">
+          <g class="sun" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="16" cy="16" r="5"></circle>
+            <path d="M16 4 v3 M16 25 v3 M4 16 h3 M25 16 h3 M7.5 7.5 l2 2 M22.5 22.5 l2 2 M24.5 7.5 l-2 2 M9.5 22.5 l-2 2"></path>
+          </g>
+          <path class="moon" fill="currentColor" d="M18 6 a10 10 0 1 0 8 14 a8 8 0 1 1 -8 -14 z"></path>
+        </svg>
+      </button>
+      <details class="usermenu">
+        <summary><span class="avatar">{{ user.initials }}</span> {{ user.name }}</summary>
+        <div class="menu">
+          <a href="/settings/profile">Settings</a>
+          <form method="post" action="/signout"><button type="submit">Sign out</button></form>
+        </div>
+      </details>
+    </header>
+    {% if user.demo %}
+      <p class="demo-banner">DEMO account. This login is seeded for the demo. It is not a customer account.</p>
+    {% endif %}
+    {% if toast %}<p class="toast" role="status">{{ toast }}</p>{% endif %}
+    <div class="success-mark" hidden aria-hidden="true">
+      <span class="success-blob"></span>
+      <svg viewBox="0 0 16 16"><path d="M3 8.2 L6.5 11.5 L13 4.5"></path></svg>
+    </div>
+    <div class="skeleton-page" aria-hidden="true">
+      <div class="sk-card"><span></span><span></span><span></span></div>
+      <p class="shimmer-text" id="sk-label">Reading plans...</p>
+    </div>
+    <div class="content">
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+</div>
+<div class="quick-actions" id="quick-actions">
+  <svg class="goo-svg" aria-hidden="true">
+    <defs>
+      <filter id="goo">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur"></feGaussianBlur>
+        <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8" result="goo"></feColorMatrix>
+        <feBlend in="SourceGraphic" in2="goo"></feBlend>
+      </filter>
+    </defs>
+  </svg>
+  <div class="qa-goo">
+    <span class="qa-blob"></span>
+    <span class="qa-blob"></span>
+    <span class="qa-blob"></span>
+    <span class="qa-blob"></span>
+    <button type="button" class="qa-main" aria-expanded="false" aria-controls="qa-menu">+</button>
+  </div>
+  <div class="qa-menu" id="qa-menu">
+    <a href="/jobs/new">New job</a>
+    <a href="/jobs/new">Upload plans</a>
+    <a class="qa-quote" href="/jobs">Upload sub quote</a>
+    <a href="/prices/mine">Upload invoice</a>
+  </div>
+</div>
+<script src="/static/ui.js"></script>
+</body>
+</html>

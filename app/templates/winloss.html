@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<p>Won, lost, sent, or draft is something you mark. Actual cost is something you type after a win. Three or more won jobs of one type replace the published $/sq ft range with your min and max. DEMO rows are fictional.</p>
+<form method="post" action="/dashboard/demo"><button type="submit">Insert 3 DEMO won additions</button></form>
+{% for row in summary %}
+  <article class="card">
+    <h2>{{ row.type }}</h2>
+    <p>Won {{ row.won }} · Lost {{ row.lost }} · Sent {{ row.sent }} · Draft {{ row.draft }}</p>
+    {% if row.history %}
+      <p>Your history: ${{ "%.0f"|format(row.history.low) }}–${{ "%.0f"|format(row.history.high) }} / sq ft from {{ row.history.n }} won jobs.
+        {% if row.history.demo %}<span class="stale">DEMO rows. Not real bids. Not Phoenix data. Not market prices.</span>{% endif %}
+      </p>
+    {% else %}
+      <p>Fewer than 3 won jobs with a bid and square footage. Published ranges still apply.</p>
+    {% endif %}
+  </article>
+{% else %}
+  <section class="empty"><h2>No jobs to score</h2><p>Save a bid check first.</p></section>
+{% endfor %}
+<p><a href="/metrics">Calibration metrics</a></p>
+{% endblock %}
