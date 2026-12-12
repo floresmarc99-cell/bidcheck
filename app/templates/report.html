@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="job-tabs">
+<div class="job-tabs" data-estimate>
   <p class="muted">{{ job.kind }} · {% if job.trade %}{{ job.trade }}{% else %}full estimate{% endif %}{% if job.demo %} · DEMO, not a real job{% endif %}</p>
   <nav class="tabs">
     <a href="#overview">Overview</a>
@@ -18,10 +18,10 @@
 
   <section id="overview" class="tab-panel">
     <div class="cardgrid">
-      <div class="card">Priced direct<strong>{{ card.priced }}</strong></div>
-      <div class="card">Suggested bid<strong>{{ card.bid }}</strong></div>
-      <div class="card">Gross profit<strong>{{ card.profit }}</strong><span>{{ card.margin }}</span></div>
-      <div class="card">Dollars at risk<strong>{{ card.risk }}</strong></div>
+      <div class="card">Priced direct<strong class="pop-num">{{ card.priced }}</strong></div>
+      <div class="card">Suggested bid<strong class="pop-num">{{ card.bid }}</strong></div>
+      <div class="card">Gross profit<strong class="pop-num">{{ card.profit }}</strong><span class="pop-num">{{ card.margin }}</span></div>
+      <div class="card">Dollars at risk<strong class="pop-num">{{ card.risk }}</strong></div>
     </div>
     <section id="scope">
       <h2>Scope of work</h2>
@@ -32,6 +32,14 @@
       {% endfor %}
       {% if plan_pages %}
         <p>{{ named|length }} of {{ plan_pages|length }} sheets identified from the title block{% if scope.ocr %}. The cover was read with OCR{% endif %}.</p>
+        <div class="sheet-stack" aria-label="Plan sheets">
+          {% for page in plan_pages[:8] %}
+          <article class="stack-card">
+            <strong>{{ page.sheet or "Sheet" }}</strong>
+            <span class="muted">{{ page.title or "" }}</span>
+          </article>
+          {% endfor %}
+        </div>
       {% endif %}
       {% if scope and (scope.occupancy or scope.construction_type or scope.climate_zone or scope.get('items')) %}
         <p>
@@ -126,11 +134,16 @@
     <p>Lines add to {{ money(review.line_total_cents) }}. Stated total {{ money(review.stated_cents) }}. Difference {{ money(review.difference_cents) }}.</p>
     <ul>{% for flag in review.flags %}<li>{{ flag.detail }}</li>{% endfor %}</ul>
     {% endif %}
-    <p class="noprint">
-      <a href="/jobs/{{ job.id }}.csv">CSV</a>
-      · <a href="/jobs/{{ job.id }}/contractor.pdf">Contractor PDF</a>
-      · <a href="/jobs/{{ job.id }}/compare">Both views</a>
-    </p>
+    <details class="job-actions noprint">
+      <summary>Job actions</summary>
+      <div class="menu">
+        <a href="/jobs/{{ job.id }}/proposal">Client proposal</a>
+        <a href="/jobs/{{ job.id }}/proposal.pdf">Client PDF</a>
+        <a href="/jobs/{{ job.id }}.csv">CSV</a>
+        <a href="/jobs/{{ job.id }}/contractor.pdf">Contractor PDF</a>
+        <a href="/jobs/{{ job.id }}/compare">Both views</a>
+      </div>
+    </details>
     <form method="post" action="/jobs/{{ job.id }}/settings" class="noprint">
       <h3>Job</h3>
       <label>Name <input name="name" value="{{ job.name }}"></label>
@@ -154,8 +167,8 @@
       <label>City <input name="city" value="{{ job.city or '' }}" placeholder="blank = unincorporated LA County"></label>
       <label>Price valid through <input type="date" name="valid_through" value="{{ job.valid_through }}"></label>
       <label>Status
-        <select name="status">
-          {% set current = 'draft' if job.status in ['pending', 'draft', ''] else job.status %}
+        {% set current = 'draft' if job.status in ['pending', 'draft', ''] else job.status %}
+        <select name="status" data-initial="{{ current }}">
           {% for item in ["draft", "sent", "won", "lost"] %}
             <option value="{{ item }}" {% if current == item %}selected{% endif %}>{{ status_label(item) }}</option>
           {% endfor %}
@@ -205,7 +218,7 @@
             {% if line.invoice_price.public_price %}<br><small>Public price {{ line.invoice_price.public_price }} {{ line.invoice_price.public_unit }}</small>{% endif %}
           {% endif %}
           {% if line.price_record and line.price_record.source_url %}
-            <br><a href="{{ line.price_record.source_url }}">{{ line.price_record.source_name }}</a>
+            <br><a class="learn" href="{{ line.price_record.source_url }}">See source <span class="arrow" aria-hidden="true"></span></a> {{ line.price_record.source_name }}
             <br><small>{{ line.price_record.price_date or line.price_record.date_retrieved }}{% if line.price_record.price_date and is_stale(line.price_record, today) %} <span class="stale">stale</span>{% endif %}</small>
           {% endif %}
           {% if line.alternates %}
@@ -272,7 +285,7 @@
     <h2>Per square foot</h2>
     <p>This check does not build the estimate. Square feet: {{ job.sqft or "not set" }}.</p>
     {% if sanity.psf is not none %}
-      <p>This bid works out to ${{ "%.2f"|format(sanity.psf) }} / sq ft. <strong>{{ sanity.flag }}</strong>. {{ sanity.reason }}</p>
+      <p>This bid works out to <strong class="pop-num">${{ "%.2f"|format(sanity.psf) }}</strong> / sq ft. <strong>{{ sanity.flag }}</strong>. {{ sanity.reason }}</p>
     {% else %}
       <p class="empty">No bid per square foot yet. The bid is missing, or square feet are not set.</p>
     {% endif %}
@@ -379,7 +392,7 @@
         <tr><td>Break-even bid (direct + overhead)</td><td class="num">{{ money(waterfall.breakeven_cents) }}</td></tr>
         <tr><td>Contingency (yours)</td><td class="num">{{ money(waterfall.contingency_cents) }}</td></tr>
         <tr><td>Profit / markup (yours)</td><td class="num">{{ money(waterfall.profit_cents) }}</td></tr>
-        <tr><td>Bid at target margin</td><td class="num">{{ money(waterfall.bid_cents) }}</td></tr>
+        <tr><td>Bid at target margin</td><td class="num pop-num">{{ money(waterfall.bid_cents) }}</td></tr>
         <tr><td>Gross profit</td><td class="num">{{ money(waterfall.gross_profit_cents) }}</td></tr>
         <tr><td>Margin</td><td class="num">{% if waterfall.margin is not none %}{{ "%.1f"|format(waterfall.margin * 100) }}%{% endif %}</td></tr>
       </table>
@@ -544,8 +557,8 @@
       <tr>
         <td>{{ rule.rule }}<br><small class="muted">{{ rule.requirement }}</small></td>
         <td>{% if rule.confirm %}<span class="badge warn">confirm</span>{% else %}{{ rule.result }}{% endif %}</td>
-        <td>{{ rule.section }}</td>
-        <td><a href="{{ rule.source_url }}">{{ rule.edition }}</a></td>
+        <td>{{ rule.section }} <label class="draw-check noprint"><input type="checkbox" aria-label="Reviewed {{ rule.rule }}"> Reviewed</label></td>
+        <td><a class="learn" href="{{ rule.source_url }}">See source <span class="arrow" aria-hidden="true"></span></a> {{ rule.edition }}</td>
       </tr>
       {% endfor %}
     </table>
@@ -559,7 +572,7 @@
     <h2>Contract check</h2>
     <p class="warn">Template for review with a lawyer, not legal advice. Rules are the cited rows in the contract file, retrieved 2026-12-11.</p>
     {% set saved = extras.contract or {} %}
-    <form method="post" action="/jobs/{{ job.id }}/contract" id="payment-schedule" data-price-cents="{{ contract.price_cents or '' }}">
+    <form method="post" action="/jobs/{{ job.id }}/contract" id="payment-schedule" data-price-cents="{{ contract.price_cents or '' }}" data-shimmer="Checking contract rules...">
       <div id="schedule-builder">
       <h3>Payment schedule</h3>
       <p>Down payment cannot exceed the lesser of $1,000 or 10% of the contract price. Progress payments are dollars and cents, tied to a phase, and not above the value of that phase.</p>
@@ -570,28 +583,28 @@
       <label>Down payment
         <input name="down_payment" id="down-payment" value="{{ saved.down_payment or '' }}" inputmode="decimal" placeholder="1000.00">
       </label>
-      <p id="down-warning" class="warn" hidden></p>
+      <p id="down-warning" class="warn" role="alert" hidden></p>
       <label>Progress payments, one per line: phase | amount | value of work
         <textarea name="schedule" rows="6">{% for pay in saved.payments or [] %}{{ pay.phase }} | {{ pay.amount }} | {{ pay.work_value }}
 {% endfor %}</textarea>
       </label>
       <label>Approximate start date <input name="start_date" value="{{ saved.start_date or '' }}" placeholder="2026-06-01"></label>
       <label>Approximate completion date <input name="completion_date" value="{{ saved.completion_date or '' }}" placeholder="2026-08-01"></label>
-      <label><input type="checkbox" name="senior" value="1" {% if saved.senior %}checked{% endif %}> Homeowner is 65 or older (five-day cancellation notice)</label>
-      <label><input type="checkbox" name="service_repair" value="1" {% if saved.service_repair %}checked{% endif %}> This is offered as a service and repair contract ($750 or less)</label>
-      <label><input type="checkbox" name="buyer_initiated" value="1" {% if saved.buyer_initiated %}checked{% endif %}> The buyer started the contact</label>
-      <label><input type="checkbox" name="payment_before_done" value="1" {% if saved.payment_before_done %}checked{% endif %}> Payment is due before the work is done</label>
-      <label><input type="checkbox" name="salesperson_applicable" value="1" {% if saved.salesperson_applicable %}checked{% endif %}> A home improvement salesperson applies</label>
+      <label class="draw-check"><input type="checkbox" name="senior" value="1" {% if saved.senior %}checked{% endif %}> Homeowner is 65 or older (five-day cancellation notice)</label>
+      <label class="draw-check"><input type="checkbox" name="service_repair" value="1" {% if saved.service_repair %}checked{% endif %}> This is offered as a service and repair contract ($750 or less)</label>
+      <label class="draw-check"><input type="checkbox" name="buyer_initiated" value="1" {% if saved.buyer_initiated %}checked{% endif %}> The buyer started the contact</label>
+      <label class="draw-check"><input type="checkbox" name="payment_before_done" value="1" {% if saved.payment_before_done %}checked{% endif %}> Payment is due before the work is done</label>
+      <label class="draw-check"><input type="checkbox" name="salesperson_applicable" value="1" {% if saved.salesperson_applicable %}checked{% endif %}> A home improvement salesperson applies</label>
       <label>Salesperson name <input name="salesperson_name" value="{{ saved.salesperson_name or '' }}"></label>
       <label>Salesperson registration number <input name="salesperson_registration" value="{{ saved.salesperson_registration or '' }}"></label>
       </div>
       <h3>Manual checklist</h3>
       {% for item in contract_results if item.check_type == 'manual' and not item.rule_id.startswith('NF') %}
-      <label><input type="checkbox" name="manual" value="{{ item.rule_id }}" {% if saved.manual and saved.manual.get(item.rule_id) %}checked{% endif %}> {{ item.rule_id }} {{ item.requirement }}</label>
+      <label class="draw-check"><input type="checkbox" name="manual" value="{{ item.rule_id }}" {% if saved.manual and saved.manual.get(item.rule_id) %}checked{% endif %}> {{ item.rule_id }} {{ item.requirement }}</label>
       {% endfor %}
-      <button type="submit">Run contract check</button>
+      <button type="submit" data-swap="Updated">Run contract check</button>
     </form>
-    <p><a class="btn" href="/jobs/{{ job.id }}/contract.pdf">Generate CA home improvement contract</a></p>
+    <p><a class="btn" data-swap="Ready" href="/jobs/{{ job.id }}/contract.pdf">Generate CA home improvement contract</a></p>
     <p class="warn">Template for review with a lawyer, not legal advice.</p>
     <div class="table-wrap">
     <table>
@@ -642,12 +655,20 @@
     <h2>Client proposal</h2>
     <form method="post" action="/jobs/{{ job.id }}/exclusions" class="noprint" id="exclusions">
       <h3>Exclusions</h3>
-      <p>One per line. These words go on the client proposal. Sources and markup do not.</p>
-      <textarea name="exclusions" rows="8">{% for item in extras.exclusions %}{% if item.on %}{{ item.text }}
+      <p>These words go on the client proposal. Sources and markup do not.</p>
+      {% for item in extras.exclusions %}
+      <label class="draw-check"><input type="checkbox" data-sync="exclusion" data-line="{{ item.text }}" {% if item.on %}checked{% endif %}> {{ item.text }}</label>
+      {% endfor %}
+      <textarea name="exclusions" hidden>{% for item in extras.exclusions %}{% if item.on %}{{ item.text }}
 {% endif %}{% endfor %}</textarea>
       <h3>Allowances</h3>
-      <p>One per line: name | amount. Leave the amount blank and it stays off the proposal. The overage rule is added in plain language.</p>
-      <textarea name="allowances" rows="7">{% for item in extras.allowances %}{{ item.name }} | {{ item.amount }}
+      <p>Check an allowance to put it on the proposal, and type the amount. The overage rule is added in plain language.</p>
+      {% for item in extras.allowances %}
+      <label class="draw-check"><input type="checkbox" data-sync="allowance" data-name="{{ item.name }}" {% if item.amount %}checked{% endif %}> {{ item.name }}
+        <input class="allow-amt short" value="{{ item.amount }}" placeholder="amount" aria-label="{{ item.name }} amount">
+      </label>
+      {% endfor %}
+      <textarea name="allowances" hidden>{% for item in extras.allowances %}{{ item.name }} | {{ item.amount }}
 {% endfor %}</textarea>
       <button type="submit">Save exclusions and allowances</button>
     </form>

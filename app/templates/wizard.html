@@ -36,7 +36,7 @@
 {% elif step == 2 %}
 <section class="card">
   <h2>{% if draft.kind == 'plan' %}Upload a plan PDF{% else %}Upload an estimate{% endif %}</h2>
-  <form method="post" action="/jobs/new/{{ draft.id }}/file" enctype="multipart/form-data" class="wizard-form" onsubmit="this.classList.add('is-busy')">
+  <form method="post" action="/jobs/new/{{ draft.id }}/file" enctype="multipart/form-data" class="wizard-form" data-shimmer="{% if draft.kind == 'plan' %}Reading plans...{% else %}Reading the estimate...{% endif %}">
     <label>Job name <input name="name" required placeholder="Kitchen addition"></label>
     {% if draft.kind == 'plan' %}
     <label>Trade
@@ -61,12 +61,13 @@
     <label>Spec PDF, optional <input type="file" name="spec" accept="application/pdf"></label>
     {% endif %}
     <button type="submit">Read the file</button>
-    <p class="busy">Reading the file. This page stays here until the check finishes.</p>
+    <p class="busy shimmer-text">{% if draft.kind == 'plan' %}Reading plans...{% else %}Reading the estimate...{% endif %}</p>
+    <p class="busy shimmer-text">Running OCR...</p>
   </form>
 </section>
 {% else %}
-<section class="card">
-  <h2>{{ draft.name or "Untitled bid check" }}</h2>
+<section class="card" data-estimate>
+  <h2 class="reveal"><span>{{ draft.name or "Untitled bid check" }}</span><span>Review the lines</span></h2>
   <p>{{ summary.lines }} lines · {{ summary.accept }} accept · {{ summary.check }} check · {{ summary.unknown }} unknown · {{ summary.conflicts }} conflicts.</p>
   {% for note in summary.notes %}
     {% if note %}<p>{{ note }}</p>{% endif %}

@@ -1,9 +1,10 @@
 <section id="quotes" class="tab-panel">
   <h2>Sub quotes</h2>
   <p>Upload a PDF or a photo of a subcontractor quote. Check the fields before they are saved. A quote you mark for use replaces Bidcheck's lines for that trade on this job. The line is labeled with the sub and the date. The client proposal does not show the sub, the date, or the quote.</p>
-  <form method="post" action="/jobs/{{ job.id }}/quotes" enctype="multipart/form-data" class="noprint">
+  <form method="post" action="/jobs/{{ job.id }}/quotes" enctype="multipart/form-data" class="noprint" data-shimmer="Reading the quote...">
     <label>Quote PDF or image <input type="file" name="file" accept="application/pdf,image/*" required></label>
     <button type="submit">Read quote</button>
+    <p class="busy shimmer-text">Running OCR...</p>
   </form>
   {% if quote_panel.drafts %}
     <h3>Needs confirmation</h3>

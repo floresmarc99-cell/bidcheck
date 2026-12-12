@@ -7,9 +7,10 @@
 <section id="my-prices">
   <h2>My prices</h2>
   <p>Upload a supplier invoice or a receipt. Check each line before it is saved. On a job, your latest invoice price is used ahead of the public price and labeled with the supplier and the date. The public price stays beside it. These prices stay on this company account. They are not printed on the client proposal.</p>
-  <form method="post" action="/prices/mine" enctype="multipart/form-data" class="noprint">
+  <form method="post" action="/prices/mine" enctype="multipart/form-data" class="noprint" data-shimmer="Reading the invoice...">
     <label>Invoice or receipt <input type="file" name="file" accept="application/pdf,image/*" required></label>
     <button type="submit">Read invoice</button>
+    <p class="busy shimmer-text">Running OCR...</p>
   </form>
   {% if drafts %}
     <h3>Needs confirmation</h3>

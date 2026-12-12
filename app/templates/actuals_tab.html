@@ -83,7 +83,7 @@
       {% endfor %}
       </ul>
       <p>The factor is the median of actual cost divided by the Bidcheck estimate. Checking the box shows a calibrated estimate on this job. It does not change the client proposal.</p>
-      <label><input type="checkbox" name="use_calibration" value="1" {% if actuals_view.calibration_checked %}checked{% endif %}> Apply calibration on this job</label>
+      <label class="draw-check"><input type="checkbox" name="use_calibration" value="1" {% if actuals_view.calibration_checked %}checked{% endif %}> Apply calibration on this job</label>
     {% else %}
       <p>No calibration factor yet. It is offered after 3 completed jobs have per-trade actuals. Completed jobs with per-trade actuals: {{ actuals_view.per_trade_jobs }}.</p>
     {% endif %}

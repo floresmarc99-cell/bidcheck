@@ -60,6 +60,14 @@
 <p class="muted">A new company starts at 10% overhead, 5% contingency, and 10% profit.</p>
 {% elif tab == 'team' %}
 <h2>People on this company</h2>
+<div class="avatar-group" aria-label="Team">
+  {% for person in people %}
+  <span class="avatar" title="{{ person.name or person.email }}">{{ (person.name or person.email or "?")[:1] }}</span>
+  {% endfor %}
+  {% for invite in invites %}
+  <span class="avatar" title="{{ invite.email }}">{{ (invite.email or "?")[:1] }}</span>
+  {% endfor %}
+</div>
 <div class="table-wrap">
 <table>
   <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th></tr>

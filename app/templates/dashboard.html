@@ -1,15 +1,15 @@
 {% extends "base.html" %}
 {% block content %}
-<section class="cardgrid">
-  <article class="stat">Draft<strong>{{ summary.draft }}</strong></article>
-  <article class="stat">Sent<strong>{{ summary.sent }}</strong></article>
-  <article class="stat">Won<strong>{{ summary.won }}</strong></article>
-  <article class="stat">Lost<strong>{{ summary.lost }}</strong></article>
+<section class="cardgrid tilt-cards">
+  <article class="stat">Draft<strong class="pop-num">{{ summary.draft }}</strong></article>
+  <article class="stat">Sent<strong class="pop-num">{{ summary.sent }}</strong></article>
+  <article class="stat">Won<strong class="pop-num">{{ summary.won }}</strong></article>
+  <article class="stat">Lost<strong class="pop-num">{{ summary.lost }}</strong></article>
 </section>
 <section class="card" id="accuracy">
   <h2>Accuracy</h2>
   {% if accuracy.jobs %}
-    <p>Median absolute error <strong>{{ accuracy.overall_text }}</strong> across {{ accuracy.jobs }} completed job{% if accuracy.jobs != 1 %}s{% endif %}.</p>
+    <p>Median absolute error <strong class="pop-num">{{ accuracy.overall_text }}</strong> across {{ accuracy.jobs }} completed job{% if accuracy.jobs != 1 %}s{% endif %}.</p>
     {% if accuracy.by_trade %}
     <ul>
       {% for row in accuracy.by_trade %}
@@ -36,8 +36,8 @@
   <tr>
     <td><a href="/jobs/{{ job.id }}">{{ job.name }}</a>{% if job.demo %} <span class="pill">DEMO</span>{% endif %}</td>
     <td><span class="pill {{ job.status }}">{{ status_label(job.status) }}</span></td>
-    <td class="num">{% if job.bid_cents is not none %}{{ money(job.bid_cents) }}{% else %}Not calculated{% endif %}</td>
-    <td class="num">{% if job.psf is not none %}${{ "%.0f"|format(job.psf) }}{% else %}—{% endif %}</td>
+    <td class="num pop-num">{% if job.bid_cents is not none %}{{ money(job.bid_cents) }}{% else %}Not calculated{% endif %}</td>
+    <td class="num pop-num">{% if job.psf is not none %}${{ "%.0f"|format(job.psf) }}{% else %}—{% endif %}</td>
     <td>{{ job.created }}</td>
   </tr>
   {% endfor %}
