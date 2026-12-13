@@ -973,7 +973,10 @@ def huntington_park_permit(valuation, choice: str = "") -> dict:
 
 
 def city_permit_lines(jurisdiction: str, valuation=None, choice: str = "", sqft=None, project_type: str = "addition") -> list[dict]:
-    from app.round4 import city_permit_v3
+    from app.round4 import city_permit_browser, city_permit_v3
+    browser = city_permit_browser(jurisdiction, valuation, sqft, project_type)
+    if browser is not None:
+        return browser
     newer = city_permit_v3(jurisdiction, valuation, sqft, project_type)
     if newer is not None:
         return [newer]

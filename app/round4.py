@@ -218,18 +218,199 @@ def school_v3(district: str) -> dict | None:
     return None
 
 
-def city_permit_v3(city: str, valuation=None, sqft=None, project_type: str = "addition") -> dict | None:
+def _browser_rows(city: str) -> list[dict]:
+    out = []
+    for row in _rows("city_permits/city_permit_fees_browser.csv"):
+        if (row.get("city") or "").strip().lower() != city:
+            continue
+        copied = dict(row)
+        copied["item"] = f"{row['city']} {row['fee_item']}"
+        copied["accessed"] = row.get("access_date") or ""
+        copied["source_name"] = f"{row['city']} master fee schedule"
+        copied["notes"] = row.get("notes") or ""
+        out.append(copied)
+    return out
+
+
+def _browser_fee(row: dict) -> Decimal | None:
+    return D(row.get("base_fee"))
+
+
+_CUDAHY_STALE = (
+    "FY2015-16 master fee schedule, possibly stale. No newer schedule was found online. "
+    "Res. 99-34's 10% County reduction is ambiguous, so the printed table amount is used and the 10% is not applied. "
+    "The table is an LA County lookup in $1,000 steps, not a base-plus-per-thousand formula. "
+    "Only the $75,000 and $200,000 standard-column rows were extracted. Other valuations are not interpolated."
+)
+
+
+def city_permit_browser(city: str, valuation=None, sqft=None, project_type: str = "addition") -> list[dict] | None:
+    """Browser-checked schedules. A blank cell stays blank."""
     name = (city or "").lower()
+    if "bell gardens" in name and "school" not in name and "usd" not in name:
+        return _bell_gardens_permit()
+    if "cudahy" in name:
+        return _cudahy_permit(valuation)
     if "south gate" in name:
-        return make_line(
+        return _south_gate_printed()
+    return None
+
+
+def _bell_gardens_permit() -> list[dict]:
+    rows = _browser_rows("bell gardens")
+    cite = rows[0] if rows else {}
+    return [make_line(
+        category="city_permits",
+        item="Bell Gardens building permit",
+        amount=None,
+        row=cite,
+        status="needs_quote",
+        allowance=True,
+        assumption="No fee schedule is online. Call 562-806-7740. Not entered as zero.",
+    )]
+
+
+def _cudahy_match(rows: list[dict], fragment: str, valuation: Decimal | None) -> dict | None:
+    for row in rows:
+        if fragment not in (row.get("fee_item") or "").lower():
+            continue
+        low, high = D(row.get("valuation_low")), D(row.get("valuation_high"))
+        if valuation is None or low is None:
+            continue
+        if low == valuation and (high is None or high == valuation):
+            return row
+    return None
+
+
+def _cudahy_permit(valuation) -> list[dict]:
+    rows = _browser_rows("cudahy")
+    amount = D(valuation)
+    permit_row = _cudahy_match(rows, "building permit fee", amount)
+    plan_row = _cudahy_match(rows, "plan check fee", amount)
+    smip_row = _cudahy_match(rows, "smip fee", amount)
+    green_row = _cudahy_match(rows, "green fee", amount)
+    issuance = next((row for row in rows if "issuance" in (row.get("fee_item") or "").lower()), {})
+    permit_fee = _browser_fee(permit_row) if permit_row else None
+    lines = [make_line(
+        category="city_permits",
+        item="Cudahy building permit, standard column",
+        amount=permit_fee,
+        row=permit_row or (rows[-1] if rows else {}),
+        quantity=amount,
+        unit="valuation",
+        unit_price_value=permit_fee,
+        how="table lookup" if permit_fee is not None else "",
+        status="priced" if permit_fee is not None else "needs_quote",
+        allowance=True,
+        assumption=_CUDAHY_STALE + " Plan check, issuance, SMIP, and the green fee are separate lines. Disabled-access and energy columns are not used.",
+    )]
+    plan_fee = _browser_fee(plan_row) if plan_row else None
+    lines.append(make_line(
+        category="city_permits",
+        item="Cudahy plan check, standard column",
+        amount=plan_fee,
+        row=plan_row or {},
+        status="priced" if plan_fee is not None else "needs_quote",
+        allowance=True,
+        assumption="Separate column from the permit fee. " + _CUDAHY_STALE,
+    ))
+    issue_fee = _browser_fee(issuance)
+    lines.append(make_line(
+        category="city_permits",
+        item="Cudahy permit issuance",
+        amount=issue_fee,
+        row=issuance,
+        unit_price_value=issue_fee,
+        how="per permit",
+        allowance=True,
+        assumption="Flat issuance fee, not included in the valuation table. " + _CUDAHY_STALE,
+    ))
+    smip_fee = _browser_fee(smip_row) if smip_row else None
+    lines.append(make_line(
+        category="city_permits",
+        item="Cudahy SMIP, residential",
+        amount=smip_fee,
+        row=smip_row or {},
+        status="priced" if smip_fee is not None else "needs_quote",
+        allowance=True,
+        assumption="Residential occupancy column. Other occupancies are a higher printed amount and are not used. " + _CUDAHY_STALE,
+    ))
+    green_fee = _browser_fee(green_row) if green_row else None
+    lines.append(make_line(
+        category="city_permits",
+        item="Cudahy green fee",
+        amount=green_fee,
+        row=green_row or {},
+        status="priced" if green_fee is not None else "needs_quote",
+        allowance=True,
+        assumption="GREEN FEES column at this valuation. " + _CUDAHY_STALE,
+    ))
+    return lines
+
+
+def _south_gate_printed() -> list[dict]:
+    rows = _browser_rows("south gate")
+    building = next((row for row in rows if (row.get("fee_item") or "").startswith("BUILDING")), {})
+    issuance = next((row for row in rows if (row.get("fee_item") or "") == "building permit issuance"), {})
+    plan = next((row for row in rows if (row.get("fee_item") or "") == "plan check - building"), {})
+    mep = next((row for row in rows if "electrical/mechanical/plumbing" in (row.get("fee_item") or "")), {})
+    green = next((row for row in rows if (row.get("fee_item") or "") == "green building verification"), {})
+    issue_fee = _browser_fee(issuance)
+    return [
+        make_line(
             category="city_permits",
             item="South Gate building permit by valuation",
             amount=None,
-            row=_rows("city_permits/city_permit_fees_v3.csv")[0] if False else _south_gate_blank(),
+            row=building or _south_gate_blank(),
             status="needs_quote",
             allowance=True,
-            assumption="Official PDF. The valuation bracket amounts are blank. Not entered as zero. Issuance is a separate flat fee and is not used as the building permit.",
-        )
+            assumption="Valuation brackets are blank. Call the city. The printed BUILDING / S.F. VALUATION figure is not interpreted and is not used as the permit. Not entered as zero.",
+        ),
+        make_line(
+            category="city_permits",
+            item="South Gate building permit issuance",
+            amount=issue_fee,
+            row=issuance,
+            unit_price_value=issue_fee,
+            how="printed issuance fee",
+            allowance=True,
+            assumption="Printed issuance fee. It is not the building permit. The valuation brackets stay blank.",
+        ),
+        make_line(
+            category="city_permits",
+            item="South Gate plan check minimum",
+            amount=Decimal("50"),
+            row=plan,
+            unit_price_value=Decimal("50"),
+            how="printed minimum",
+            allowance=True,
+            assumption="The percentage cell is blank. This is the printed $50 minimum only, not the full plan check. Energy plan check shows the same $50 minimum and is not added again.",
+        ),
+        make_line(
+            category="city_permits",
+            item="South Gate MEP plan check",
+            amount=None,
+            row=mep,
+            unit="$ per hour",
+            unit_price_value=_browser_fee(mep),
+            status="needs_quote",
+            allowance=True,
+            assumption="Printed rate $161 per hour. Hours are not known, so no job total is entered. The mobile-home rate of $290 per hour is not used.",
+        ),
+        make_line(
+            category="city_permits",
+            item="South Gate green building verification",
+            amount=None,
+            row=green,
+            status="needs_quote",
+            allowance=True,
+            assumption="Printed as 10% of plan check and permit. Those bases are blank, so the 10% is not applied to the issuance fee or the $50 minimum. Not entered as zero.",
+        ),
+    ]
+
+
+def city_permit_v3(city: str, valuation=None, sqft=None, project_type: str = "addition") -> dict | None:
+    name = (city or "").lower()
     if "downey" in name:
         return _downey_permit(valuation)
     if "whittier" in name and "union" not in name and "school" not in name:

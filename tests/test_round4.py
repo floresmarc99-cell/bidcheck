@@ -44,9 +44,35 @@ def test_city_permits_and_school_fees():
     assert "third-party" in whittier["assumption"].lower()
     bellflower = city_permit_v3("Bellflower", sqft=400, project_type="addition")
     assert bellflower["amount"] == Decimal("1237")
-    south = city_permit_lines("South Gate", 250000)[0]
-    assert south["amount"] is None
-    assert south["status"] == "needs_quote"
+    south = city_permit_lines("South Gate", 250000)
+    assert south[0]["amount"] is None
+    assert south[0]["status"] == "needs_quote"
+    assert "call the city" in south[0]["assumption"].lower()
+    issued = next(line for line in south if line["item"] == "South Gate building permit issuance")
+    assert issued["amount"] == Decimal("33.17")
+    minimum = next(line for line in south if "plan check minimum" in line["item"])
+    assert minimum["amount"] == Decimal("50")
+    mep = next(line for line in south if "MEP" in line["item"])
+    assert mep["amount"] is None
+    assert mep["unit_price"] == Decimal("161")
+    green = next(line for line in south if "green building" in line["item"])
+    assert green["amount"] is None
+    cudahy = city_permit_lines("Cudahy", 75000)
+    permit = next(line for line in cudahy if line["item"].startswith("Cudahy building permit"))
+    assert permit["amount"] == Decimal("1082.30")
+    assert "stale" in permit["assumption"].lower()
+    assert "99-34" in permit["assumption"]
+    assert next(line for line in cudahy if "plan check" in line["item"])["amount"] == Decimal("919.96")
+    assert next(line for line in cudahy if line["item"] == "Cudahy permit issuance")["amount"] == Decimal("28.70")
+    assert next(line for line in cudahy if line["item"].startswith("Cudahy SMIP"))["amount"] == Decimal("9.75")
+    assert next(line for line in cudahy if line["item"] == "Cudahy green fee")["amount"] == Decimal("3")
+    at_200 = city_permit_lines("Cudahy", 200000)
+    assert next(line for line in at_200 if line["item"].startswith("Cudahy building permit"))["amount"] == Decimal("2026.10")
+    other = city_permit_lines("Cudahy", 100000)
+    assert next(line for line in other if line["item"].startswith("Cudahy building permit"))["amount"] is None
+    gardens = city_permit_lines("Bell Gardens")[0]
+    assert gardens["amount"] is None
+    assert "562-806-7740" in gardens["assumption"]
     assert school_fee("Paramount USD", 600)["amount"] == Decimal("5.38") * 600
     assert school_fee("Lynwood USD", 600)["amount"] == Decimal("5.38") * 600
     downey_school = school_fee("Downey USD", 600)
@@ -81,6 +107,21 @@ def test_online_materials_stay_off_the_shelf_average():
     assert window["basis"] == "online, no store selected"
     door = book["by_name"]["Exterior prehung steel door 36x80 (online)"]
     assert door["priced"] is True
+    romex = book["by_name"]["Romex 12/2 250 ft"]
+    assert romex["basis"] == "LA store"
+    assert romex["avg"] == "182.00"
+    assert romex["store_means"] == {"Lowe's Pico Rivera": "182.00"}
+    online = book["by_name"]["Romex 12/2 250 ft (online)"]
+    assert online["basis"] == "online, no store selected"
+    assert "Lowe's Pico Rivera" not in online["store_means"]
+    assert book["by_name"]["Romex 10/2 250 ft"]["avg"] == "314.00"
+    assert book["by_name"]["1-gang electrical box, new work"]["avg"] == "0.85"
+    assert book["by_name"]["15A duplex receptacle"]["avg"] == "0.97"
+    assert book["by_name"]["15A GFCI outlet"]["avg"] == "18.98"
+    assert book["by_name"]["200A load center"]["avg"] == "219.00"
+    assert book["by_name"]["20A single-pole breaker"]["avg"] == "7.28"
+    assert book["by_name"]["PEX-B 3/4 in x 100 ft"]["avg"] == "55.98"
+    assert book["by_name"]["PEX 1/2 in crimp elbow"]["store_means"]["Lowe's Pico Rivera"] == "25.33"
     assert all(not name.endswith("(online)") for name in (
         "R-13 kraft insulation",
         "OSB 7/16 4x8",

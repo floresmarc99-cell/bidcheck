@@ -380,7 +380,7 @@
 
   <section id="costbook" class="tab-panel">
     <h2>Cost book</h2>
-    <p>These lines are in the bid when they have a cited amount. A missing number is labeled needs a quote and is not entered as zero. Assumed quantities are marked. High finish tiers and the allowance defaults are marked allowance and can be changed. Finish level is {{ job_cost.tier }}. Downey, Whittier, and Bellflower building permits are third-party transcriptions. South Gate's valuation brackets stay blank. An ADU or duplex needs an LACSD district number before the connection fee is priced. Workers' comp uses the trade's charged midpoint when payroll is known. 5645 and 5651 are not California class codes.</p>
+    <p>These lines are in the bid when they have a cited amount. A missing number is labeled needs a quote and is not entered as zero. Assumed quantities are marked. High finish tiers and the allowance defaults are marked allowance and can be changed. Finish level is {{ job_cost.tier }}. Downey, Whittier, and Bellflower building permits are third-party transcriptions. Cudahy uses its FY2015-16 table and is flagged as possibly stale. South Gate's valuation brackets stay blank: call the city. Bell Gardens has no schedule online: call 562-806-7740. An ADU or duplex needs an LACSD district number before the connection fee is priced. Workers' comp uses the trade's charged midpoint when payroll is known. 5645 and 5651 are not California class codes.</p>
     <form method="post" action="/jobs/{{ job.id }}/costbook" class="noprint">
       <label>Finish
         <select name="finish">

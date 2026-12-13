@@ -102,6 +102,51 @@ def _category_head(product: str) -> str:
     return head
 
 
+def _mep_key(text: str) -> str:
+    """One name for a shelf row and the online listing of the same item."""
+    p = (text or "").lower()
+    if "romex" in p or "nm-b" in p:
+        if re.search(r"12\s*/\s*2", p):
+            return "Romex 12/2 250 ft"
+        if re.search(r"10\s*/\s*2", p):
+            return "Romex 10/2 250 ft"
+        if re.search(r"14\s*/\s*2", p):
+            return "Romex 14/2 250 ft"
+    if "elbow" in p and "pex" in p:
+        return "PEX 1/2 in crimp elbow"
+    if "coupling" in p and "pex" in p:
+        return "PEX 1/2 in crimp coupling"
+    if "crimp ring" in p:
+        return "PEX copper crimp rings"
+    if "pex" in p and ("3/4" in p or "3-4" in p):
+        return "PEX-B 3/4 in x 100 ft"
+    if "pex" in p and "1/2" in p:
+        return "PEX-B 1/2 in x 100 ft"
+    if "gfci" in p and re.search(r"\b20\s*-?\s*a", p):
+        return "20A GFCI outlet"
+    if "gfci" in p:
+        return "15A GFCI outlet"
+    if "load center" in p or ("panel" in p and re.search(r"\b200\s*-?\s*a", p)):
+        if re.search(r"\b100\s*-?\s*a", p) and not re.search(r"\b200\s*-?\s*a", p):
+            return "100A load center"
+        if re.search(r"\b200\s*-?\s*a", p):
+            return "200A load center"
+        return "Load center"
+    if "breaker" in p and re.search(r"\b20\s*-?\s*a", p):
+        return "20A single-pole breaker"
+    if "breaker" in p and re.search(r"\b15\s*-?\s*a", p):
+        return "15A single-pole breaker"
+    if ("old work" in p or "old-work" in p) and ("box" in p or "gang" in p):
+        return "1-gang electrical box, old work"
+    if ("box" in p or "gang" in p) and ("new work" in p or "new-work" in p or "outlet box" in p or "electrical box" in p):
+        return "1-gang electrical box, new work"
+    if "receptacle" in p or ("outlet" in p and "duplex" in p) or ("15" in p and "outlet" in p and "gfci" not in p):
+        if re.search(r"\b20\s*-?\s*a", p):
+            return "20A duplex receptacle"
+        return "15A duplex receptacle"
+    return ""
+
+
 def _is_round4_material(head: str) -> bool:
     text = (head or "").lower()
     tokens = (
@@ -199,6 +244,9 @@ def _canonical(item: str, product: str) -> tuple[str, bool]:
     if (product or "").lower().startswith("not retrieved"):
         return "Not retrieved", False
     if name.isdigit() or not name:
+        shared = _mep_key(product)
+        if shared:
+            return shared, True
         head = _category_head(product)
         if _is_round4_material(head):
             return head, True
