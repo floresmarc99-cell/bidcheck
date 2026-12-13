@@ -29,7 +29,8 @@
 <p class="muted">The logo, name, phone, address, and license print on the client proposal. Sources and markup do not.</p>
 {% elif tab == 'defaults' %}
 <form method="post" action="/settings/defaults">
-  <p>Overhead, contingency, and profit are yours. They are not a published rate. New jobs use these numbers. A blank field means the waterfall waits.</p>
+  <p>The job waterfall starts from the cited NAHB remodeler margin (overhead {{ cited.overhead_pct }}% of revenue, profit {{ cited.profit_pct }}% of revenue). Check this off and the percents below replace it. Those percents are yours.</p>
+  <label><input type="checkbox" name="use_cited" value="1" {% if user.markup_mode != 'custom' %}checked{% endif %}> Use the cited NAHB margin</label>
   <label>Overhead % <input name="overhead" value="{{ user.overhead }}" inputmode="decimal"></label>
   <label>Contingency % <input name="contingency" value="{{ user.contingency }}" inputmode="decimal"></label>
   <label>Profit / markup % <input name="profit" value="{{ user.profit }}" inputmode="decimal"></label>
@@ -45,6 +46,18 @@
     <input name="burden_pct" value="{{ user.burden_pct }}" inputmode="decimal" placeholder="blank = not applied">
   </label>
   <p class="muted">Your burden percent overrides the public payroll and workers' comp benchmarks on a job and is labeled your rate. It is not added to a line until you price labor yourself.</p>
+  <h2>Workers' comp and general liability</h2>
+  <p>{{ cited.wc_label }}</p>
+  <label>Workers' comp, $ per $100 of payroll
+    <input name="wc_rate_per_100" value="{{ insurance.wc_rate_per_100 or '' }}" inputmode="decimal" placeholder="{{ cited.wc_per_100 }} placeholder, not your policy">
+  </label>
+  <label>Payroll this job is applied to, $
+    <input name="wc_payroll" value="{{ insurance.payroll or '' }}" inputmode="decimal" placeholder="blank = do not add a workers' comp dollar line">
+  </label>
+  <label>General liability on this job, $
+    <input name="gl_on_job" value="{{ insurance.gl_on_job or '' }}" inputmode="decimal" placeholder="blank = needs a quote">
+  </label>
+  <p class="muted">{{ cited.gl_label }}</p>
   <h2>Calibration</h2>
   <p>After 3 completed jobs have per-trade actuals, a job can show a per-trade factor. It stays off on that job until you check Apply calibration there. It is not applied on its own, and it is not on the client proposal.</p>
   <label><input type="checkbox" name="offer_calibration" value="1" {% if user.offer_calibration %}checked{% endif %}> Offer calibration from completed jobs</label>

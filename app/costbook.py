@@ -681,7 +681,8 @@ def finish_lines(tier: str, quantities: dict | None) -> list[dict]:
     for item, raw in (quantities or {}).items():
         match = None
         for key, row in catalog.items():
-            if item.lower() in key.lower() or key.lower() in item.lower():
+            blob = f"{row.get('category') or ''} {key}".lower()
+            if item.lower() == (row.get("category") or "").lower() or item.lower() in blob or key.lower() in item.lower():
                 match = row
                 break
         qty = D(raw)
@@ -1349,7 +1350,7 @@ def build_sheet(spec: dict) -> dict:
     if spec.get("district"):
         lines.append(school_fee(spec["district"], spec.get("added_sf") if spec.get("added_sf") not in (None, "") else spec.get("sqft")))
     if spec.get("city"):
-        lines.append(city_permit(spec["city"]))
+        lines.extend(city_permit_lines(spec["city"], spec.get("valuation"), spec.get("permit_choice") or ""))
     for name in spec.get("utilities") or []:
         match = next((row for row in utility_catalog() if name.lower() in row["item"].lower() or name.lower() in row["utility"].lower()), None)
         if match is None or match["amount"] is None:
@@ -1365,6 +1366,7 @@ def build_sheet(spec: dict) -> dict:
                 unit_price_value=match["amount"],
             ))
 
+    lines.extend(spec.get("extra_lines") or [])
     lines.extend(site_condition_lines(spec.get("conditions") or [], spec.get("fire_level") or ""))
 
     if spec.get("workdays") not in (None, ""):

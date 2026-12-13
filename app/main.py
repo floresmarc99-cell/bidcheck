@@ -86,6 +86,7 @@ from app.gapfill import (
     school_fees,
 )
 from app.costbook import nahb_markup, reprice_samples
+from app.jobcost import cited_defaults, estimate_job, markup_mode, present_job, sample_job_waterfall
 from app.factors import (
     NEXT_PPI_RELEASE,
     PPI_NOTE,
@@ -434,6 +435,41 @@ def _job_extras_view(row, lines, user=None, bid=None) -> dict:
     }
 
 
+def _cost_spec(row, direct_dollars, saved: dict) -> dict:
+    saved = saved or {}
+    trade = (row["trade"] or "") if "trade" in row.keys() else ""
+    flags = list(saved.get("conditions") or [])
+    if row["fire_zone"] and "fire" not in flags:
+        flags.append("fire")
+    return {
+        "project_type": row["project_type"] or saved.get("project_type") or "addition",
+        "sqft": row["sqft"],
+        "base_direct": direct_dollars,
+        "finish": saved.get("finish") or "mid",
+        "estimate_missing": str(saved.get("estimate_missing", "1")) not in {"0", "false", "False"},
+        "include_subs": str(saved.get("include_subs", "1")) not in {"0", "false", "False"},
+        "include_roof": trade == "roofing" or str(saved.get("include_roof") or "") in {"1", "true", "True"},
+        "include_finish": str(saved.get("include_finish", "1")) not in {"0", "false", "False"},
+        "include_energy": True,
+        "list_allowances": True,
+        "conditions": flags,
+        "fire_level": saved.get("fire_level") or "",
+        "demolition": "demolition" in flags or "hazmat" in flags,
+        "city": saved.get("city") or (row["city"] or ""),
+        "district": saved.get("district") or "",
+        "valuation": saved.get("valuation") or "",
+        "permit_choice": saved.get("permit_choice") or "",
+        "footprint_l": saved.get("footprint_l") or "",
+        "footprint_w": saved.get("footprint_w") or "",
+        "roof_pitch": saved.get("roof_pitch") or "4/12",
+        "roof_tearoff": str(saved.get("roof_tearoff", "1")) not in {"0", "false", "False"},
+        "roof_plan_sf": saved.get("roof_plan_sf") or "",
+        "mobilization": str(saved.get("mobilization", "1")) not in {"0", "false", "False"},
+        "finish_qty": saved.get("finish_qty") or {},
+        "sub_qty": saved.get("sub_qty") or {},
+    }
+
+
 def compose(conn, row, user):
     catalog = load_catalog()
     result = loads(row, "result_json", {})
@@ -469,7 +505,8 @@ def compose(conn, row, user):
     published = find_benchmark(catalog, row["project_type"], row["area_tier"]) if row["project_type"] and row["area_tier"] else None
     benchmark = history or published
     oh, cont, profit = pct(user["overhead"]), pct(user["contingency"]), pct(user["profit"])
-    percents_set = None not in (oh, cont, profit)
+    mode = markup_mode(user if isinstance(user, dict) else {})
+    percents_set = mode == "cited" or None not in (oh, cont, profit)
     waterfall_active = False
     enriched_by_code = {line.get("code"): line for line in enriched}
     if row["kind"] == "import":
@@ -542,6 +579,14 @@ def compose(conn, row, user):
         permit_line = permit_direct_line(permit_sheet)
         if permit_line:
             enriched.append(permit_line)
+    saved_cost = (loads(row, "extras_json", {}) or {}).get("costbook") or {}
+    job_sheet = estimate_job(_cost_spec(row, Decimal(direct) / Decimal(100), saved_cost), user if isinstance(user, dict) else {})
+    if row["kind"] != "import" and job_sheet.get("flow"):
+        direct = job_sheet["flow"]["direct_cents"]
+        high_direct = direct
+        wf = job_sheet["flow"]
+        bid = wf["bid_cents"]
+        waterfall_active = True
     if bid is not None:
         update_job(conn, row["id"], {"bid_cents": bid})
     comparable = row["kind"] == "import"
@@ -629,6 +674,10 @@ def compose(conn, row, user):
         "realized": realized,
         "title": row["name"],
         "percents_set": percents_set,
+        "markup_mode": mode,
+        "job_cost": present_job(job_sheet),
+        "cost_saved": saved_cost,
+        "cited_defaults": cited_defaults(),
         "is_stale": is_stale,
         "today": today,
         "permits": permit_sheet,
@@ -1248,6 +1297,43 @@ def save_conditions(
     return RedirectResponse(f"/jobs/{job_id}?toast=Duration+saved#duration", status_code=303)
 
 
+@app.post("/jobs/{job_id}/costbook")
+async def save_costbook(request: Request, job_id: str):
+    actor, conn, denied = gate(request)
+    if denied:
+        return denied
+    row = owned_job(conn, actor, job_id)
+    if not row:
+        return missing(request, actor)
+    form = await request.form()
+    conditions = []
+    for field, name in (
+        ("condition_fire", "fire"),
+        ("condition_liquefaction", "liquefaction"),
+        ("condition_hillside", "hillside"),
+        ("condition_flood", "flood"),
+        ("condition_demolition", "demolition"),
+    ):
+        if form.get(field):
+            conditions.append(name)
+    extras = _job_extras(row)
+    extras["costbook"] = {
+        "finish": str(form.get("finish") or "mid"),
+        "city": str(form.get("city") or "").strip(),
+        "district": str(form.get("district") or "").strip(),
+        "valuation": str(form.get("valuation") or "").strip(),
+        "estimate_missing": "1" if form.get("estimate_missing") else "0",
+        "include_subs": "1" if form.get("include_subs") else "0",
+        "include_roof": "1" if form.get("include_roof") else "0",
+        "conditions": conditions,
+        "fire_level": str(form.get("fire_level") or ""),
+    }
+    update_job(conn, job_id, {"extras_json": json.dumps(extras), "city": str(form.get("city") or row["city"] or "")})
+    if "fire" in conditions:
+        update_job(conn, job_id, {"fire_zone": 1})
+    return RedirectResponse(f"/jobs/{job_id}?toast=Cost+book+saved#costbook", status_code=303)
+
+
 @app.post("/jobs/{job_id}/exclusions")
 def save_exclusions(request: Request, job_id: str, exclusions: str = Form(""), allowances: str = Form("")):
     actor, conn, denied = gate(request)
@@ -1865,7 +1951,8 @@ def prices(request: Request):
         ppi_month=trends[0]["latest_month"] if trends else "",
         ppi_preliminary=trends[0].get("latest_preliminary") if trends else "",
         nahb=nahb_markup(),
-        sample_jobs=reprice_samples(),
+        sample_jobs=sample_job_waterfall(),
+        research_jobs=reprice_samples(),
     )
 
 
@@ -2133,6 +2220,15 @@ async def import_post(request: Request, file: UploadFile | None = File(None), pa
     return RedirectResponse(f"/jobs/{job['id']}", status_code=303)
 
 
+def _insurance(actor) -> dict:
+    raw = actor.get("insurance_json") if isinstance(actor, dict) else "{}"
+    try:
+        data = json.loads(raw or "{}")
+    except json.JSONDecodeError:
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
 def _crew_trades(actor) -> list[dict]:
     crew = _crew(actor)
     trades = []
@@ -2152,6 +2248,8 @@ def _settings_page(request, actor, conn, tab, error="", status_code=200):
         people=list_company_users(conn, actor["company_id"]),
         invites=list_invites(conn, actor["company_id"]),
         crew_trades=_crew_trades(actor),
+        cited=cited_defaults(),
+        insurance=_insurance(actor),
     )
 
 
@@ -2240,6 +2338,12 @@ async def save_defaults(request: Request):
         "burden_pct": str(form.get("burden_pct") or "").strip(),
         "crew_json": json.dumps(crew),
         "offer_calibration": 1 if form.get("offer_calibration") else 0,
+        "markup_mode": "cited" if form.get("use_cited") else "custom",
+        "insurance_json": json.dumps({
+            "wc_rate_per_100": str(form.get("wc_rate_per_100") or "").strip(),
+            "payroll": str(form.get("wc_payroll") or "").strip(),
+            "gl_on_job": str(form.get("gl_on_job") or "").strip(),
+        }),
     })
     return RedirectResponse("/settings/defaults?toast=Bid+defaults+saved", status_code=303)
 

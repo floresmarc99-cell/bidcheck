@@ -7,6 +7,7 @@
     <a href="#takeoff">Takeoff</a>
     <a href="#pricing">Pricing</a>
     <a href="#profit">Profit</a>
+    <a href="#costbook">Cost book</a>
     <a href="#actuals">Actuals</a>
     <a href="#quotes">Sub quotes</a>
     <a href="#checklist">Checklist</a>
@@ -377,10 +378,56 @@
     </section>
   </section>
 
+  <section id="costbook" class="tab-panel">
+    <h2>Cost book</h2>
+    <p>These lines are in the bid when they have a cited amount. A missing number is labeled needs a quote and is not entered as zero. Assumed quantities are marked. High finish tiers are allowances. Finish level is {{ job_cost.tier }}.</p>
+    <form method="post" action="/jobs/{{ job.id }}/costbook" class="noprint">
+      <label>Finish
+        <select name="finish">
+          {% for tier in ['basic', 'mid', 'high'] %}
+          <option value="{{ tier }}" {% if job_cost.tier == tier %}selected{% endif %}>{{ tier }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>City <input name="city" value="{{ cost_saved.city or job.city or '' }}" placeholder="Long Beach"></label>
+      <label>School district <input name="district" value="{{ cost_saved.district or '' }}" placeholder="Los Angeles USD"></label>
+      <label>Permit valuation, $ <input name="valuation" value="{{ cost_saved.valuation or '' }}" inputmode="decimal"></label>
+      <label><input type="checkbox" name="estimate_missing" value="1" {% if cost_saved.estimate_missing != '0' %}checked{% endif %}> Estimate site quantities the plans do not show</label>
+      <label><input type="checkbox" name="include_subs" value="1" {% if cost_saved.include_subs != '0' %}checked{% endif %}> Add sub rates by trade</label>
+      <label><input type="checkbox" name="include_roof" value="1" {% if cost_saved.include_roof == '1' or job.trade == 'roofing' %}checked{% endif %}> Price roofing (shingles, underlayment, labor, tear-off)</label>
+      <label><input type="checkbox" name="condition_fire" value="1" {% if job.fire_zone or 'fire' in (cost_saved.conditions or []) %}checked{% endif %}> Fire zone</label>
+      <label><input type="checkbox" name="condition_liquefaction" value="1" {% if 'liquefaction' in (cost_saved.conditions or []) %}checked{% endif %}> Liquefaction</label>
+      <label><input type="checkbox" name="condition_hillside" value="1" {% if 'hillside' in (cost_saved.conditions or []) %}checked{% endif %}> Hillside</label>
+      <label><input type="checkbox" name="condition_flood" value="1" {% if 'flood' in (cost_saved.conditions or []) %}checked{% endif %}> Flood</label>
+      <label><input type="checkbox" name="condition_demolition" value="1" {% if 'demolition' in (cost_saved.conditions or []) %}checked{% endif %}> Demolition and hazmat</label>
+      <button type="submit">Update cost book</button>
+    </form>
+    <p>Direct {{ job_cost.direct_text }}. Bid {{ job_cost.bid_text }}.</p>
+    <div class="table-wrap">
+    <table>
+      <tr><th>Line</th><th>Amount</th><th>Status</th><th>Source</th></tr>
+      {% for line in job_cost.lines %}
+      <tr>
+        <td>{{ line.item }}{% if line.assumed %} <span class="badge">assumed</span>{% endif %}{% if line.allowance %} <span class="badge">allowance</span>{% endif %}
+          {% if line.assumption %}<br><small class="muted">{{ line.assumption }}</small>{% endif %}
+        </td>
+        <td class="num">{% if line.amount_text %}{{ line.amount_text }}{% else %}—{% endif %}</td>
+        <td>{% if line.status == 'priced' %}cited{% else %}needs a quote{% endif %}</td>
+        <td>{% if line.citation.source_url %}<a href="{{ line.citation.source_url }}">{{ line.citation.publisher or 'source' }}</a>{% else %}{{ line.citation.publisher }}{% endif %}
+          <small class="muted">{{ line.citation.data_date }} {{ line.citation.accessed }}</small>
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+    </div>
+  </section>
+
   <section id="profit" class="tab-panel">
     <h2>Cost to bid</h2>
-    {% if percents_set %}
-    <p>Overhead, contingency, and profit are the percentages on Bid Defaults. They are not a published rate.</p>
+    {% if markup_mode != 'custom' %}
+    <p>Overhead and profit are the cited NAHB remodeler margin. A company that turns that off in Bid Defaults uses its own percents instead.</p>
+    {% elif percents_set %}
+    <p>Overhead, contingency, and profit are the percentages on Bid Defaults. They replace the cited margin.</p>
     {% else %}
     <p>Your percentages are blank until you type them in Settings. They are not a published rate.</p>
     {% endif %}
@@ -388,7 +435,7 @@
       <div class="table-wrap">
       <table>
         <tr><td>Direct</td><td class="num">{{ money(waterfall.direct_cents) }}</td></tr>
-        <tr><td>Overhead (yours)</td><td class="num">{{ money(waterfall.overhead_cents) }}</td></tr>
+        <tr><td>Overhead {% if waterfall.cited %}(cited){% else %}(yours){% endif %}</td><td class="num">{{ money(waterfall.overhead_cents) }}</td></tr>
         <tr><td>Break-even bid (direct + overhead)</td><td class="num">{{ money(waterfall.breakeven_cents) }}</td></tr>
         <tr><td>Contingency (yours)</td><td class="num">{{ money(waterfall.contingency_cents) }}</td></tr>
         <tr><td>Profit / markup (yours)</td><td class="num">{{ money(waterfall.profit_cents) }}</td></tr>
