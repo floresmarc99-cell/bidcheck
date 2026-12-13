@@ -771,8 +771,22 @@ def _v2_school_row(district: str) -> dict | None:
 
 
 def school_fee(district: str, added_sf) -> dict:
-    """Round-3 district rows win. A NOT FOUND rate stays blank, including under 500 sf."""
+    """Round-4 district rows win, then round 3, then the first table. A NOT FOUND rate stays blank."""
     area = D(added_sf)
+    from app.round4 import school_v3
+    v3 = school_v3(district)
+    if v3 is not None:
+        rate = D(v3.get("typical"))
+        stale = "2024" in (v3.get("notes") or "") or "old rate" in (v3.get("notes") or "").lower()
+        missing = rate is None or (v3.get("notes") or "").lower().startswith("not found")
+        if missing:
+            return make_line(category="school_fees", item=v3["item"], amount=None, row=v3, quantity=area, status="needs_quote", assumption=(v3.get("notes") or "Rate was not published.") + " Not entered as zero.")
+        if area is None:
+            return make_line(category="school_fees", item=v3["item"], amount=None, row=v3, status="needs_quote", assumption="Enter the added square footage.")
+        if area <= 500:
+            return make_line(category="school_fees", item=v3["item"], amount=Decimal(0), row=v3, quantity=area, unit="sf", how="exempt", assumption="Additions of 500 sf or less are exempt.")
+        note = "2024 schedule, possibly stale. " if stale else ""
+        return make_line(category="school_fees", item=v3["item"], amount=rate * area, row=v3, quantity=area, unit="sf", unit_price_value=rate, how="round-4 residential rate times added sf", assumption=note + (v3.get("notes") or ""))
     v2 = _v2_school_row(district)
     if v2 is not None:
         rate = D(v2.get("typical"))
@@ -958,7 +972,14 @@ def huntington_park_permit(valuation, choice: str = "") -> dict:
     )
 
 
-def city_permit_lines(jurisdiction: str, valuation=None, choice: str = "") -> list[dict]:
+def city_permit_lines(jurisdiction: str, valuation=None, choice: str = "", sqft=None, project_type: str = "addition") -> list[dict]:
+    from app.round4 import city_permit_browser, city_permit_v3
+    browser = city_permit_browser(jurisdiction, valuation, sqft, project_type)
+    if browser is not None:
+        return browser
+    newer = city_permit_v3(jurisdiction, valuation, sqft, project_type)
+    if newer is not None:
+        return [newer]
     name = (jurisdiction or "").strip().lower()
     if "long beach" in name and "usd" not in name:
         return [long_beach_building_permit(valuation)]
@@ -1350,7 +1371,7 @@ def build_sheet(spec: dict) -> dict:
     if spec.get("district"):
         lines.append(school_fee(spec["district"], spec.get("added_sf") if spec.get("added_sf") not in (None, "") else spec.get("sqft")))
     if spec.get("city"):
-        lines.extend(city_permit_lines(spec["city"], spec.get("valuation"), spec.get("permit_choice") or ""))
+        lines.extend(city_permit_lines(spec["city"], spec.get("valuation"), spec.get("permit_choice") or "", spec.get("sqft"), spec.get("project_type") or "addition"))
     for name in spec.get("utilities") or []:
         match = next((row for row in utility_catalog() if name.lower() in row["item"].lower() or name.lower() in row["utility"].lower()), None)
         if match is None or match["amount"] is None:

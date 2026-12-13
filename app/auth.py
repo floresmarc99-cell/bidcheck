@@ -64,4 +64,5 @@ def actor_from(user, company) -> dict:
         "offer_calibration": 1 if company["offer_calibration"] is None else int(company["offer_calibration"]),
         "markup_mode": company["markup_mode"] if "markup_mode" in company.keys() and company["markup_mode"] else "cited",
         "insurance_json": company["insurance_json"] if "insurance_json" in company.keys() and company["insurance_json"] else "{}",
+        "equipment_json": company["equipment_json"] if "equipment_json" in company.keys() and company["equipment_json"] else "{}",
     }

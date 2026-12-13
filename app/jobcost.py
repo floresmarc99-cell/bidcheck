@@ -56,12 +56,28 @@ def cited_defaults() -> dict:
         "crew": crew,
         "wc_per_100": wc.quantize(Decimal("0.001")),
         "wc_label": (
-            f"Placeholder ${wc.quantize(Decimal('0.01'))} per $100 of payroll "
-            f"(WCIRB class {carpenter['wcirb_class']} pure premium {carpenter['wc_pure_premium_per_100']} "
-            f"times charged-to-pure {carpenter['charged_to_pure_ratio']}). Not the company policy."
+            "Per-trade estimated charged midpoint (5403 $15.38, 5432 $6.74, 5190 $4.40, 5183 $6.86, 5552 $26.19). "
+            f"The old single placeholder was ${wc.quantize(Decimal('0.01'))} per $100, which is the 5403 pure premium "
+            "times 1.01 and is already inside the carpenter and laborer burden. "
+            "Pure premium and the filed manual range are shown beside the charged midpoint. Not the company policy."
         ),
         "gl_label": insurance_assumption()["gl_label"],
     }
+
+
+def margin_bids(direct: Decimal) -> list[dict]:
+    """Gross-margin presets. The bid is direct divided by one minus the margin."""
+    gross = nahb_markup()["gross_margin"]
+    presets = (
+        ("15", Decimal("0.15"), "small GC low overhead 15%"),
+        ("20", Decimal("0.20"), "20%"),
+        ("29.9", gross, "NAHB average remodeler 29.9% gross"),
+    )
+    rows = []
+    for key, margin, label in presets:
+        bid = direct / (Decimal(1) - margin) if direct is not None else None
+        rows.append({"key": key, "label": label, "margin": margin, "bid": bid, "psf": None})
+    return rows
 
 
 def apply_markup(direct: Decimal, user: dict | None) -> dict:
@@ -103,14 +119,13 @@ def _sub_qty(sqft, saved: dict) -> dict:
 
 
 def _finish_qty(sqft, tier: str, saved: dict) -> dict:
+    """Flooring and paint use the finish schedule or a typed room area, not the building sf."""
     qty = dict(saved.get("finish_qty") or {})
-    if sqft in (None, "") or qty:
-        return qty
-    # Floor area stands in for finish area. The line is flagged assumed.
-    qty["Flooring"] = str(sqft)
-    qty["Paint"] = str(sqft)
-    if tier == "high":
-        qty["Tile"] = str(sqft)
+    areas = ((saved.get("plan_scope") or {}).get("finish_areas") or {})
+    for key, value in areas.items():
+        qty.setdefault(key, value)
+    if tier == "high" and "Tile" in qty and "Tile" not in (saved.get("finish_qty") or {}):
+        pass
     return qty
 
 
@@ -218,8 +233,9 @@ def _demo_lines() -> list[dict]:
     return _folder_lines("demolition_hazmat/demolition_hazmat.csv", "demolition_hazmat", None)
 
 
-def insurance_lines(user: dict | None, direct: Decimal) -> list[dict]:
-    """WC stays inside the crew rate unless a policy rate is typed. GL is blank until typed."""
+def insurance_lines(user: dict | None, direct: Decimal, payroll=None, trade: str = "framing") -> list[dict]:
+    """Per-trade charged midpoint when payroll is known. GL uses the cited per-$1,000 default unless typed."""
+    from app.round4 import gl_amount, wc_cost
     saved = {}
     raw = (user or {}).get("insurance_json") or "{}"
     if isinstance(raw, str):
@@ -230,39 +246,17 @@ def insurance_lines(user: dict | None, direct: Decimal) -> list[dict]:
     elif isinstance(raw, dict):
         saved = raw
     lines = []
-    typed_wc = D(saved.get("wc_rate_per_100"))
-    placeholder = cited_defaults()["wc_per_100"]
-    lines.append(make_line(
-        category="insurance",
-        item="Workers' comp rate per $100 payroll",
-        amount=None,
-        row=None,
-        status="needs_quote" if typed_wc is None else "priced",
-        allowance=typed_wc is None,
-        assumption=(
-            cited_defaults()["wc_label"]
-            if typed_wc is None
-            else f"Your policy rate ${typed_wc} per $100. It replaces the placeholder on labor you mark up with it."
-        ),
-        unit_price_value=typed_wc if typed_wc is not None else placeholder,
-        how="your policy" if typed_wc is not None else "placeholder, not your policy",
+    typed_pay = saved.get("payroll")
+    pay = typed_pay if typed_pay not in (None, "") else payroll
+    lines.append(wc_cost(
+        pay,
+        saved.get("wc_trade") or trade,
+        saved.get("wc_rate_per_100"),
+        saved.get("experience_mod"),
+        already_in_burden=payroll not in (None, ""),
+        class_code=saved.get("wc_class") or None,
     ))
-    # The placeholder is not a dollar add. Only a typed rate produces dollars, and only with payroll.
-    if typed_wc is not None and D(saved.get("payroll")) is not None:
-        lines[-1]["amount"] = D(saved.get("payroll")) * typed_wc / Decimal(100)
-        lines[-1]["in_total"] = True
-        lines[-1]["allowance"] = False
-    gl = D(saved.get("gl_on_job"))
-    lines.append(make_line(
-        category="insurance",
-        item="General liability on this job",
-        amount=gl,
-        row=None,
-        status="priced" if gl is not None else "needs_quote",
-        allowance=gl is None,
-        how="your policy" if gl is not None else "",
-        assumption=cited_defaults()["gl_label"] if gl is None else "Entered from the policy.",
-    ))
+    lines.append(gl_amount(direct, saved.get("gl_on_job")))
     risk = find_row("insurance_bonding/insurance_bonding.csv", "Builder risk")
     if risk is not None and direct is not None:
         low, high = D(risk.get("low")), D(risk.get("high"))
@@ -277,7 +271,7 @@ def insurance_lines(user: dict | None, direct: Decimal) -> list[dict]:
                 unit=risk.get("unit") or "",
                 unit_price_value=rate,
                 how=f"midpoint of {low}% to {high}%",
-                assumption="Percent of this estimate's direct cost. Replace it when the policy is in.",
+                assumption="Percent of direct cost from the round-3 range, 0.25% to 0.5%. A Los Angeles example is about 0.17% ($516 on a $300k home). Another guide says 1% to 4%. Those sources disagree, so the bid keeps the 0.25%–0.5% midpoint.",
             ))
     bond = find_row("insurance_bonding/insurance_bonding.csv", "Contract (performance")
     if bond is not None:
@@ -295,6 +289,9 @@ def insurance_lines(user: dict | None, direct: Decimal) -> list[dict]:
 
 def estimate_job(spec: dict, user: dict | None = None) -> dict:
     """Full job sheet. `spec['base_direct']` is takeoff or the v4 starting direct."""
+    from app.planscope import plans_already_drawn, scope_state
+    if scope_state(spec, "demolition") == "on":
+        spec = {**spec, "demolition": True}
     sqft = spec.get("sqft")
     tier = spec.get("finish") or "mid"
     flags = list(spec.get("conditions") or [])
@@ -335,7 +332,9 @@ def estimate_job(spec: dict, user: dict | None = None) -> dict:
     roof_sf = spec.get("roof_plan_sf")
     if spec.get("include_roof") and roof_sf in (None, ""):
         roof_sf = sqft
-    built = build_sheet({
+    gates = {key: scope_state(spec, key) for key in ("sprinklers", "structural", "survey", "soils", "demolition", "finish", "architect")}
+    gates["plans_already_drawn"] = plans_already_drawn(spec)
+    sheet_base = {
         **spec,
         "finish": tier,
         "finish_qty": _finish_qty(sqft, tier, spec) if spec.get("include_finish", True) else spec.get("finish_qty") or {},
@@ -351,7 +350,9 @@ def estimate_job(spec: dict, user: dict | None = None) -> dict:
         "contingency": (user or {}).get("contingency", spec.get("contingency")),
         "profit": (user or {}).get("profit", spec.get("profit")),
         "mobilization": spec.get("mobilization", True),
-    })
+        "equipment_days": "",
+    }
+    built = build_sheet(sheet_base)
     if spec.get("include_roof") and roof_sf not in (None, ""):
         roof_lines = _roof_lines(roof_sf, spec.get("roof_pitch") or "4/12", spec.get("roof_tearoff", True))
         # Rebuild so mobilization and markup see the roof dollars.
@@ -371,34 +372,60 @@ def estimate_job(spec: dict, user: dict | None = None) -> dict:
             "contingency": (user or {}).get("contingency", spec.get("contingency")),
             "profit": (user or {}).get("profit", spec.get("profit")),
             "mobilization": spec.get("mobilization", True),
+            "equipment_days": "",
         })
     direct = built["direct"] or Decimal(0)
-    for line in insurance_lines(user, direct):
+    from app.round4 import apply_allowance_defaults, sewer_water
+    direct += apply_allowance_defaults(built["lines"], spec.get("project_type") or "", spec.get("conditions") or [], spec.get("sqft"), gates)
+    for line in sewer_water(spec.get("city") or "", spec.get("project_type") or "", spec.get("lacsd_district") or ""):
+        built["lines"].append(line)
+        if line.get("in_total") and line.get("amount") is not None:
+            direct += line["amount"]
+    for line in insurance_lines(user, direct, spec.get("labor_base"), spec.get("wc_trade") or "framing"):
         built["lines"].append(line)
         if line.get("in_total") and line.get("amount") is not None:
             direct += line["amount"]
     priced = apply_markup(direct, user if user is not None else {"markup_mode": spec.get("markup_mode") or "cited", **{k: spec.get(k) for k in ("overhead", "contingency", "profit")}})
+    from app.rentals import rental_lines, rental_total
+    owned = set(spec.get("equipment_owned") or [])
+    rentals = rental_lines(spec.get("equipment_days"), owned, spec.get("equipment_days_by_item") or {})
+    built["lines"].extend(rentals)
+    rented = rental_total(rentals)
+    bids = margin_bids(direct)
+    if priced["bid"] is not None:
+        for row in bids:
+            if row["key"] == "29.9":
+                row["bid"] = priced["bid"]
     built["direct"] = direct
     built["bid"] = priced["bid"]
     built["flow"] = priced["flow"]
     built["markup_mode"] = priced["mode"]
     built["adders"] = direct - (D(spec.get("base_direct")) or Decimal(0))
+    built["rental_total"] = rented
+    built["bid_without_rentals"] = priced["bid"]
+    built["bid_with_rentals"] = priced["bid"] + rented if priced["bid"] is not None else None
+    built["margin_bids"] = bids
+    built["gates"] = gates
     return built
 
 
 def sample_job_waterfall() -> list[dict]:
     """The two Phoenix jobs through the same function the job page uses.
 
-    Sub rates and a second roof are not added on top of the v4 direct. That direct
-    already used mid sub rates. Finish area, the HERS visit, and builder's risk are
-    extra and labeled.
+    The Phoenix plan sets are not in the repo, so sprinklers, structural engineering,
+    survey, soils, demolition, a new architect fee, and finish-on-total-sf stay off.
+    Equipment rentals are outside the construction bid.
     """
     out = []
     for job in load_baselines():
+        site = [
+            item for item in job["site"]
+            if not any(word in (item.get("match") or "").lower() for word in ("survey", "soils", "geotech"))
+        ]
         sheet = estimate_job({
             "project_type": job["project_type"],
             "sqft": job["sf"],
-            "site": job["site"],
+            "site": site,
             "base_direct": job["v4_direct"],
             "labor_base": job["labor_base"],
             "old_burden": "0.261",
@@ -411,7 +438,7 @@ def sample_job_waterfall() -> list[dict]:
             "include_subs": False,
             "include_roof": False,
             "include_finish": True,
-            "include_energy": True,
+            "include_energy": False,
             "estimate_missing": False,
             "list_allowances": True,
         }, {"markup_mode": "cited"})
@@ -436,6 +463,22 @@ def sample_job_waterfall() -> list[dict]:
             "cited": cited,
             "allowances": allowances,
             "sheet": sheet,
+            "rental_total": sheet["rental_total"],
+            "bid_with_rentals": sheet["bid_with_rentals"],
+            "margins": [
+                {**row, "psf": (row["bid"] / sf) if row["bid"] is not None else None}
+                for row in sheet["margin_bids"]
+            ],
+            "plan_files": "The 545 sf addition and 2,726 sf duplex plan sets are not in the repo. samples/plans holds two Oakland ADU sets only.",
+            "kept_off": [
+                "Fire sprinklers: no sheet. The old allowance was $8,000.",
+                "Structural engineering: no S-sheet or stamp. The old allowance was $7,500.",
+                "Architect: no uploaded plan on this rerun, so the design allowance is not priced. A plan upload sets it to $0.",
+                "Survey and soils: the fixture assumed them. No sheet in the repo shows them, so they are off.",
+                "Demolition: not in the fixture and no demo plan.",
+                "Flooring and paint: no finish schedule, so area is not the building square footage.",
+                "HERS: no Title 24 note on a sheet in the repo.",
+            ],
         })
     return out
 
@@ -444,4 +487,11 @@ def present_job(sheet: dict) -> dict:
     shown = present_sheet(sheet)
     shown["flow"] = sheet.get("flow")
     shown["markup_mode"] = sheet.get("markup_mode")
+    shown["margin_bids"] = [
+        {**row, "bid_text": money_qty(row["bid"]) if row.get("bid") is not None else ""}
+        for row in sheet.get("margin_bids") or []
+    ]
+    shown["rental_total_text"] = money_qty(sheet.get("rental_total"))
+    shown["bid_with_rentals_text"] = money_qty(sheet.get("bid_with_rentals")) if sheet.get("bid_with_rentals") is not None else ""
+    shown["bid_without_rentals_text"] = money_qty(sheet.get("bid_without_rentals")) if sheet.get("bid_without_rentals") is not None else ""
     return shown

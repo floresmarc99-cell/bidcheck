@@ -118,3 +118,16 @@ New or changed files are listed in DELTA_round3.md.
 Already covered elsewhere: sales tax, payroll burden, prevailing wage, ready-mix and rebar, temp facilities.
 
 Honesty note: Part B ranges come from contractor/vendor pages and consumer cost sites (source_type column), not bids. Treat as budgeting ranges and get quotes for firm numbers.
+
+## Round 4 update (2026-12-13): workers' comp, GL, fees, allowances, store prices
+
+New or changed files are listed in DELTA_round4.md. Workers' comp note: wc_rates/WC_NOTE.md.
+
+- WC (WCIRB 9/1/2026 pure premium per $100): carpentry 5403 $12.075 / 5432 $5.321; electrical 5190 $3.729 / 5140 $2.109; plumbing 5183 $5.716 / 5187 $2.732; roofing 5552 $20.827 / 5553 $12.112; painting 5474 $8.509; drywall 5446 $6.233; concrete 5201 $8.245; excavation 6220 $3.607. 5645 and 5651 are not California class codes (CA uses 5403/5432). Insurers' filed manual rates are about 1.6x-2.6x pure; average charged rates are 37% below filed manual (CDI). The old $12.20 placeholder is about the 5403 pure premium; est. charged midpoint $15.38, manual $20.65-$30.67.
+- GL: Insureon GC average $1,950/yr (CA GC $1,728); Simply Business GC median $972/yr; CA broker ranges $500-$5,000/yr by trade; small residential GC ($500K revenue) $4,500-$9,000 (derived $9-$18 per $1,000 revenue). No filed per-$1,000 GL rate found.
+- Builder's risk 0.17%-0.5% realistic (guides up to 1%-4%); contract bonds 0.5%-5%.
+- Fees: Downey/Whittier/Bellflower permit schedules (third-party transcription), South Gate official (brackets blank); school Level 1 max $5.38; LACSD connection fee $1,781-$1,813 per single-family parcel; South Gate water impact fee $4,477.70 (3/4 in, SFR).
+- Allowance defaults with low/mid/high and sources in allowance_defaults/allowance_defaults.csv.
+- materials/la_store_prices.csv now 114 rows: items 101-163 are online retailer prices (no LA store selected) plus NOT RETRIEVED rows for the browser run.
+
+Gaps: see the 'Still NOT FOUND' list in DELTA_round4.md.

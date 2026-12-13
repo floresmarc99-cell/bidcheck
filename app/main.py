@@ -87,6 +87,8 @@ from app.gapfill import (
 )
 from app.costbook import nahb_markup, reprice_samples
 from app.jobcost import cited_defaults, estimate_job, markup_mode, present_job, sample_job_waterfall
+from app.rentals import catalog as rental_catalog
+from app.round4 import wc_table
 from app.factors import (
     NEXT_PPI_RELEASE,
     PPI_NOTE,
@@ -457,6 +459,7 @@ def _cost_spec(row, direct_dollars, saved: dict) -> dict:
         "demolition": "demolition" in flags or "hazmat" in flags,
         "city": saved.get("city") or (row["city"] or ""),
         "district": saved.get("district") or "",
+        "lacsd_district": saved.get("lacsd_district") or "",
         "valuation": saved.get("valuation") or "",
         "permit_choice": saved.get("permit_choice") or "",
         "footprint_l": saved.get("footprint_l") or "",
@@ -467,6 +470,13 @@ def _cost_spec(row, direct_dollars, saved: dict) -> dict:
         "mobilization": str(saved.get("mobilization", "1")) not in {"0", "false", "False"},
         "finish_qty": saved.get("finish_qty") or {},
         "sub_qty": saved.get("sub_qty") or {},
+        "plans_already_drawn": saved.get("plans_already_drawn", ""),
+        "equipment_owned": saved.get("equipment_owned"),
+        "scope_sprinklers": saved.get("scope_sprinklers") or "",
+        "scope_structural": saved.get("scope_structural") or "",
+        "scope_survey": saved.get("scope_survey") or "",
+        "scope_soils": saved.get("scope_soils") or "",
+        "scope_demolition": saved.get("scope_demolition") or "",
     }
 
 
@@ -580,7 +590,20 @@ def compose(conn, row, user):
         if permit_line:
             enriched.append(permit_line)
     saved_cost = (loads(row, "extras_json", {}) or {}).get("costbook") or {}
-    job_sheet = estimate_job(_cost_spec(row, Decimal(direct) / Decimal(100), saved_cost), user if isinstance(user, dict) else {})
+    cost_spec = _cost_spec(row, Decimal(direct) / Decimal(100), saved_cost)
+    plan_path = job_dir(row["id"]) / "plan.pdf"
+    if plan_path.exists():
+        from app.planscope import detect_pdf
+        cost_spec["plan_scope"] = detect_pdf(plan_path)
+        if cost_spec.get("plans_already_drawn") in (None, ""):
+            cost_spec["plans_already_drawn"] = "1"
+    if cost_spec.get("equipment_owned") is None and isinstance(user, dict):
+        try:
+            owned_map = json.loads(user.get("equipment_json") or "{}")
+        except json.JSONDecodeError:
+            owned_map = {}
+        cost_spec["equipment_owned"] = [key for key, value in owned_map.items() if value]
+    job_sheet = estimate_job(cost_spec, user if isinstance(user, dict) else {})
     if row["kind"] != "import" and job_sheet.get("flow"):
         direct = job_sheet["flow"]["direct_cents"]
         high_direct = direct
@@ -1321,12 +1344,20 @@ async def save_costbook(request: Request, job_id: str):
         "finish": str(form.get("finish") or "mid"),
         "city": str(form.get("city") or "").strip(),
         "district": str(form.get("district") or "").strip(),
+        "lacsd_district": str(form.get("lacsd_district") or "").strip(),
         "valuation": str(form.get("valuation") or "").strip(),
         "estimate_missing": "1" if form.get("estimate_missing") else "0",
         "include_subs": "1" if form.get("include_subs") else "0",
         "include_roof": "1" if form.get("include_roof") else "0",
         "conditions": conditions,
         "fire_level": str(form.get("fire_level") or ""),
+        "plans_already_drawn": "1" if form.get("plans_already_drawn") else "0",
+        "equipment_owned": [item["key"] for item in rental_catalog() if form.get(f"own:{item['key']}")],
+        "scope_sprinklers": str(form.get("scope_sprinklers") or ""),
+        "scope_structural": str(form.get("scope_structural") or ""),
+        "scope_survey": str(form.get("scope_survey") or ""),
+        "scope_soils": str(form.get("scope_soils") or ""),
+        "scope_demolition": str(form.get("scope_demolition") or ""),
     }
     update_job(conn, job_id, {"extras_json": json.dumps(extras), "city": str(form.get("city") or row["city"] or "")})
     if "fire" in conditions:
@@ -2220,6 +2251,16 @@ async def import_post(request: Request, file: UploadFile | None = File(None), pa
     return RedirectResponse(f"/jobs/{job['id']}", status_code=303)
 
 
+def _owned_equipment(actor) -> set[str]:
+    if not isinstance(actor, dict):
+        return set()
+    try:
+        raw = json.loads(actor.get("equipment_json") or "{}")
+    except json.JSONDecodeError:
+        return set()
+    return {key for key, value in raw.items() if value}
+
+
 def _insurance(actor) -> dict:
     raw = actor.get("insurance_json") if isinstance(actor, dict) else "{}"
     try:
@@ -2250,6 +2291,9 @@ def _settings_page(request, actor, conn, tab, error="", status_code=200):
         crew_trades=_crew_trades(actor),
         cited=cited_defaults(),
         insurance=_insurance(actor),
+        wc_rates=wc_table(),
+        rentals=rental_catalog(),
+        owned_equipment=_owned_equipment(actor),
     )
 
 
@@ -2338,9 +2382,15 @@ async def save_defaults(request: Request):
         "burden_pct": str(form.get("burden_pct") or "").strip(),
         "crew_json": json.dumps(crew),
         "offer_calibration": 1 if form.get("offer_calibration") else 0,
+        "equipment_json": json.dumps({
+            item["key"]: bool(form.get(f"own:{item['key']}"))
+            for item in rental_catalog()
+        }),
         "markup_mode": "cited" if form.get("use_cited") else "custom",
         "insurance_json": json.dumps({
             "wc_rate_per_100": str(form.get("wc_rate_per_100") or "").strip(),
+            "experience_mod": str(form.get("experience_mod") or "").strip(),
+            "wc_trade": str(form.get("wc_trade") or "").strip(),
             "payroll": str(form.get("wc_payroll") or "").strip(),
             "gl_on_job": str(form.get("gl_on_job") or "").strip(),
         }),

@@ -47,9 +47,31 @@
   </label>
   <p class="muted">Your burden percent overrides the public payroll and workers' comp benchmarks on a job and is labeled your rate. It is not added to a line until you price labor yourself.</p>
   <h2>Workers' comp and general liability</h2>
+  <p>Default is the estimated charged midpoint for the trade, not a single $12.20 placeholder. Pure premium and the filed manual range sit beside it. 5645 and 5651 are not California class codes. A typed rate and experience mod replace the default. Dollars are added only when payroll is known.</p>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Class</th><th>Pure premium</th><th>Charged midpoint</th><th>Manual range</th></tr>
+    {% for row in wc_rates %}
+    {% if row.class_code in ['5403','5432','5190','5183','5552','5474','5446','5201','5645','5651'] %}
+    <tr>
+      <td>{{ row.class_code }} {{ row.description }}</td>
+      <td class="num">{% if row.pure_premium %}${{ row.pure_premium }}{% else %}—{% endif %}</td>
+      <td class="num">{% if row.charged_mid %}${{ row.charged_mid }}{% elif row.not_ca %}not a CA code{% else %}—{% endif %}</td>
+      <td class="num">{% if row.manual_low %}${{ row.manual_low }}–${{ row.manual_high }}{% else %}—{% endif %}</td>
+    </tr>
+    {% endif %}
+    {% endfor %}
+  </table>
+  </div>
   <p>{{ cited.wc_label }}</p>
-  <label>Workers' comp, $ per $100 of payroll
-    <input name="wc_rate_per_100" value="{{ insurance.wc_rate_per_100 or '' }}" inputmode="decimal" placeholder="{{ cited.wc_per_100 }} placeholder, not your policy">
+  <label>Your policy rate, $ per $100 of payroll
+    <input name="wc_rate_per_100" value="{{ insurance.wc_rate_per_100 or '' }}" inputmode="decimal" placeholder="blank = charged midpoint, not your policy">
+  </label>
+  <label>Experience mod
+    <input name="experience_mod" value="{{ insurance.experience_mod or '' }}" inputmode="decimal" placeholder="blank = no mod applied">
+  </label>
+  <label>Class trade
+    <input name="wc_trade" value="{{ insurance.wc_trade or '' }}" placeholder="framing → 5403">
   </label>
   <label>Payroll this job is applied to, $
     <input name="wc_payroll" value="{{ insurance.payroll or '' }}" inputmode="decimal" placeholder="blank = do not add a workers' comp dollar line">
@@ -58,6 +80,11 @@
     <input name="gl_on_job" value="{{ insurance.gl_on_job or '' }}" inputmode="decimal" placeholder="blank = needs a quote">
   </label>
   <p class="muted">{{ cited.gl_label }}</p>
+  <h2>Equipment I own</h2>
+  <p>Checked machines cost $0 rental on a job. A job can change that. Rentals are not part of the construction direct. No owned-equipment operating rate was published, so none is added.</p>
+  {% for item in rentals %}
+  <label><input type="checkbox" name="own:{{ item.key }}" value="1" {% if item.key in owned_equipment %}checked{% endif %}> I own this: {{ item.label }}</label>
+  {% endfor %}
   <h2>Calibration</h2>
   <p>After 3 completed jobs have per-trade actuals, a job can show a per-trade factor. It stays off on that job until you check Apply calibration there. It is not applied on its own, and it is not on the client proposal.</p>
   <label><input type="checkbox" name="offer_calibration" value="1" {% if user.offer_calibration %}checked{% endif %}> Offer calibration from completed jobs</label>

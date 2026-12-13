@@ -38,6 +38,11 @@ BOOK_LINKS = {
 def _store_label(chain: str, location: str) -> str:
     """One shelf location is one store. Two Lowe's buildings are not averaged together first."""
     loc = (location or "").lower()
+    chain_l = (chain or "").lower()
+    if any(token in loc for token in ("online", "no store", "not an la store", "no la store", "anderson")) or "online" in chain_l:
+        return "Online, no store selected"
+    if chain == "Home Depot" and not loc.strip():
+        return "Online, no store selected"
     if "norwalk" in loc:
         return "Lowe's Norwalk"
     if "pico" in loc:
@@ -87,6 +92,69 @@ def _key_from_text(text: str) -> str:
     if re.search(r"2\s*in\s*x\s*6\s*in\s*x\s*8|2x6x8", p):
         return "2x6x8"
     return ""
+
+
+def _category_head(product: str) -> str:
+    """The words before the brand dash are the researcher's item name."""
+    head = re.split(r"\s+-\s+", product or "", maxsplit=1)[0].strip()
+    if not head or head.lower().startswith("not retrieved"):
+        return ""
+    return head
+
+
+def _mep_key(text: str) -> str:
+    """One name for a shelf row and the online listing of the same item."""
+    p = (text or "").lower()
+    if "romex" in p or "nm-b" in p:
+        if re.search(r"12\s*/\s*2", p):
+            return "Romex 12/2 250 ft"
+        if re.search(r"10\s*/\s*2", p):
+            return "Romex 10/2 250 ft"
+        if re.search(r"14\s*/\s*2", p):
+            return "Romex 14/2 250 ft"
+    if "elbow" in p and "pex" in p:
+        return "PEX 1/2 in crimp elbow"
+    if "coupling" in p and "pex" in p:
+        return "PEX 1/2 in crimp coupling"
+    if "crimp ring" in p:
+        return "PEX copper crimp rings"
+    if "pex" in p and ("3/4" in p or "3-4" in p):
+        return "PEX-B 3/4 in x 100 ft"
+    if "pex" in p and "1/2" in p:
+        return "PEX-B 1/2 in x 100 ft"
+    if "gfci" in p and re.search(r"\b20\s*-?\s*a", p):
+        return "20A GFCI outlet"
+    if "gfci" in p:
+        return "15A GFCI outlet"
+    if "load center" in p or ("panel" in p and re.search(r"\b200\s*-?\s*a", p)):
+        if re.search(r"\b100\s*-?\s*a", p) and not re.search(r"\b200\s*-?\s*a", p):
+            return "100A load center"
+        if re.search(r"\b200\s*-?\s*a", p):
+            return "200A load center"
+        return "Load center"
+    if "breaker" in p and re.search(r"\b20\s*-?\s*a", p):
+        return "20A single-pole breaker"
+    if "breaker" in p and re.search(r"\b15\s*-?\s*a", p):
+        return "15A single-pole breaker"
+    if ("old work" in p or "old-work" in p) and ("box" in p or "gang" in p):
+        return "1-gang electrical box, old work"
+    if ("box" in p or "gang" in p) and ("new work" in p or "new-work" in p or "outlet box" in p or "electrical box" in p):
+        return "1-gang electrical box, new work"
+    if "receptacle" in p or ("outlet" in p and "duplex" in p) or ("15" in p and "outlet" in p and "gfci" not in p):
+        if re.search(r"\b20\s*-?\s*a", p):
+            return "20A duplex receptacle"
+        return "15A duplex receptacle"
+    return ""
+
+
+def _is_round4_material(head: str) -> bool:
+    text = (head or "").lower()
+    tokens = (
+        "romex", "electrical box", "receptacle", "gfci", "toggle", "load center", "breaker",
+        "pex", "water heater", "toilet", "faucet", "valve", "led", "mini-split", "flex duct",
+        "window", "patio door", "prehung", "baseboard", "casing", "paint",
+    )
+    return any(token in text for token in tokens)
 
 
 def _dec(value) -> Decimal | None:
@@ -145,6 +213,9 @@ def _conversions(price: Decimal, unit: str, product: str) -> dict[str, Decimal]:
         elif "bundle" in unit_l:
             label = "bundle"
         out[f"$/{label}"] = price
+    if not out:
+        label = re.sub(r"\s+", " ", unit_l).strip() or "each"
+        out[f"$/{label}"] = price
     if re.search(r"\b2x4x8\b|x 96 in|x 8 ft", blob, re.I) and "$/each" in out:
         out["$/lf"] = price / Decimal(8)
     count = re.search(r"(\d+)\s*/\s*box|box of (\d+)", blob, re.I)
@@ -170,7 +241,15 @@ def _canonical(item: str, product: str) -> tuple[str, bool]:
     if "(alt)" in name.lower():
         return name, True
     # A bare item number is a store's private list. Read the product instead.
+    if (product or "").lower().startswith("not retrieved"):
+        return "Not retrieved", False
     if name.isdigit() or not name:
+        shared = _mep_key(product)
+        if shared:
+            return shared, True
+        head = _category_head(product)
+        if _is_round4_material(head):
+            return head, True
         return _key_from_text(product) or name, True
     named = {
         "OSB 7/16 4x8 sheathing": "OSB 7/16 4x8",
@@ -284,6 +363,8 @@ def store_book() -> dict:
     grouped: dict[str, list[dict]] = {}
     for row in _listings():
         key, include = _canonical(row["key_raw"], row["product"])
+        if _store_label(row["store"], row["location"]).startswith("Online"):
+            key = f"{key} (online)"
         if row["missing"]:
             include = False
         grouped.setdefault(key, []).append(_listing_view(row, key, include))
@@ -309,7 +390,7 @@ def store_book() -> dict:
             "store_means": {store: _money(amount) for store, amount in store_means.items()},
             "listings": [{k: v for k, v in row.items() if k != "converted_dec"} for row in listings],
             "priced": average is not None,
-            "basis": "LA store average" if len(store_means) > 1 else ("LA store" if store_means else "not found"),
+            "basis": "online, no store selected" if key.endswith("(online)") else ("LA store average" if len(store_means) > 1 else ("LA store" if store_means else "not found")),
         })
     items.sort(key=lambda row: row["item"])
     by_name = {row["item"]: row for row in items}

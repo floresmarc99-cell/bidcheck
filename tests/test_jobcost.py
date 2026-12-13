@@ -53,8 +53,9 @@ def test_site_work_is_assumed_and_a_flag_without_a_price_is_not_zero():
         "mobilization": False,
     }, {"markup_mode": "cited"})
     soil = next(line for line in wet["lines"] if "Liquefaction" in line["item"])
-    assert soil["amount"] is None
-    assert soil["status"] == "needs_quote"
+    assert soil["amount"] == Decimal("60000")
+    assert soil["allowance"] is True
+    assert "not la-specific" in soil["assumption"].lower()
 
 
 def test_sub_rates_and_roofing_are_line_items():
@@ -74,7 +75,7 @@ def test_sub_rates_and_roofing_are_line_items():
 def test_finish_level_changes_the_total_and_high_is_an_allowance():
     bids = {}
     for tier in ("basic", "mid", "high"):
-        sheet = _sheet(include_finish=True, finish=tier, sqft="545")
+        sheet = _sheet(include_finish=True, finish=tier, sqft="545", finish_qty={"Flooring": "100", "Paint": "100", "Tile": "100"})
         bids[tier] = sheet["bid"]
         if tier == "high":
             assert any(line["allowance"] for line in sheet["lines"] if line.get("in_total"))
@@ -83,7 +84,8 @@ def test_finish_level_changes_the_total_and_high_is_an_allowance():
 
 def test_soft_costs_leave_missing_fees_blank():
     from app.costbook import city_permit_lines, school_fee
-    assert school_fee("Downey USD", 600)["amount"] is None
+    assert school_fee("Montebello USD", 600)["amount"] is None
+    assert school_fee("Downey USD", 600)["amount"] == Decimal("5.17") * 600
     assert school_fee("Los Angeles USD", 400)["how"] == "exempt"
     assert school_fee("Los Angeles USD", 400)["amount"] == 0
     assert city_permit_lines("Bell Gardens")[0]["amount"] is None
@@ -91,8 +93,10 @@ def test_soft_costs_leave_missing_fees_blank():
     sheet = _sheet(include_energy=True, list_allowances=True)
     hers = next(line for line in sheet["lines"] if line["item"].startswith("ECC (HERS)"))
     assert hers["amount"] == Decimal(400)
-    sprinkler = next(line for line in sheet["lines"] if line["category"] == "fire_sprinklers")
+    sprinkler = next(line for line in sheet["lines"] if "small ADU" in line["item"])
     assert sprinkler["amount"] is None
+    rule = next(line for line in sheet["lines"] if "sprinkler rule" in line["item"].lower())
+    assert rule["amount"] is None
 
 
 def test_workers_comp_placeholder_does_not_invent_a_premium():
@@ -120,8 +124,14 @@ def test_sample_waterfall_against_the_actual_bid():
     duplex = jobs["2,726 sf duplex"]
     assert addition["before_psf"].quantize(Decimal("0.01")) == Decimal("243.90")
     assert duplex["before_psf"].quantize(Decimal("0.01")) == Decimal("231.72")
-    assert addition["after_psf"].quantize(Decimal("0.01")) == Decimal("345.11")
-    assert duplex["after_psf"].quantize(Decimal("0.01")) == Decimal("317.05")
+    assert addition["after_psf"].quantize(Decimal("0.01")) == Decimal("307.56")
+    assert duplex["after_psf"].quantize(Decimal("0.01")) == Decimal("293.27")
+    assert addition["rental_total"] == Decimal("874")
+    assert duplex["rental_total"] == Decimal("1748")
+    margins = {row["key"]: row["psf"].quantize(Decimal("0.01")) for row in addition["margins"]}
+    assert margins["15"] == Decimal("253.65")
+    assert margins["20"] == Decimal("269.50")
+    assert margins["29.9"] == Decimal("307.56")
     assert addition["actual_psf"].quantize(Decimal("0.01")) == Decimal("320.00")
     assert any(row["amount"] == "" for row in addition["allowances"])
     assert all(row["amount"] != "0" or True for row in addition["allowances"])

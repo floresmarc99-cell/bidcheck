@@ -53,10 +53,13 @@ def test_school_fee_uses_the_new_rate_and_does_not_zero_a_gap():
     exempt = school_fee("Norwalk-La Mirada USD", 500)
     assert exempt["amount"] == 0
     assert exempt["how"] == "exempt"
-    missing = school_fee("Downey USD", 600)
-    small = school_fee("Downey USD", 400)
+    missing = school_fee("Montebello USD", 600)
     assert missing["amount"] is None
-    assert small["amount"] is None
+    downey = school_fee("Downey USD", 600)
+    assert downey["amount"] == Decimal("5.17") * 600
+    assert "stale" in (downey.get("assumption") or "").lower()
+    assert school_fee("Downey USD", 400)["how"] == "exempt"
+    assert school_fee("Paramount USD", 600)["amount"] == Decimal("5.38") * 600
     lausd = school_fee("Los Angeles USD", 600)
     assert lausd["amount"] == Decimal("5.38") * 600
 
