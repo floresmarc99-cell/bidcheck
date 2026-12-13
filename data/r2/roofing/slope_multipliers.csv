@@ -1,0 +1,13 @@
+pitch,multiplier,method,source_url,accessed
+1/12,1.0035,computed: sqrt(1+(rise/12)^2),https://calcstead.com/guides/roof-pitch-multiplier-table/,2026-12-12
+2/12,1.0138,computed: sqrt(1+(rise/12)^2),https://calcstead.com/guides/roof-pitch-multiplier-table/,2026-12-12
+3/12,1.0308,computed: sqrt(1+(rise/12)^2),https://calcstead.com/guides/roof-pitch-multiplier-table/,2026-12-12
+4/12,1.0541,computed: sqrt(1+(rise/12)^2),https://calcstead.com/guides/roof-pitch-multiplier-table/,2026-12-12
+5/12,1.0833,computed: sqrt(1+(rise/12)^2),https://calcstead.com/guides/roof-pitch-multiplier-table/,2026-12-12
+6/12,1.118,computed: sqrt(1+(rise/12)^2),https://calcstead.com/guides/roof-pitch-multiplier-table/,2026-12-12
+7/12,1.1577,computed: sqrt(1+(rise/12)^2),https://calcstead.com/guides/roof-pitch-multiplier-table/,2026-12-12
+8/12,1.2019,computed: sqrt(1+(rise/12)^2),https://calcstead.com/guides/roof-pitch-multiplier-table/,2026-12-12
+9/12,1.25,computed: sqrt(1+(rise/12)^2),https://calcstead.com/guides/roof-pitch-multiplier-table/,2026-12-12
+10/12,1.3017,computed: sqrt(1+(rise/12)^2),https://calcstead.com/guides/roof-pitch-multiplier-table/,2026-12-12
+11/12,1.3566,computed: sqrt(1+(rise/12)^2),https://calcstead.com/guides/roof-pitch-multiplier-table/,2026-12-12
+12/12,1.4142,computed: sqrt(1+(rise/12)^2),https://calcstead.com/guides/roof-pitch-multiplier-table/,2026-12-12

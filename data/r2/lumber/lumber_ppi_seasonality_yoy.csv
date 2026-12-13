@@ -1,0 +1,13 @@
+series_id,series,year,winter_avg,summer_avg,summer_vs_winter_pct,latest_month,latest_index,latest_yoy_pct,source_url,source,accessed
+WPU0811,Softwood lumber,2024,244.529,246.669,0.9,2026-10,277.612,10.6,https://data.bls.gov/timeseries/WPU0811,"BLS PPI (via BidCheck trends_code/ppi_series.csv, retrieved 2026-12-11)",2026-12-12
+WPU0811,Softwood lumber,2025,271.618,263.808,-2.9,2026-10,277.612,10.6,https://data.bls.gov/timeseries/WPU0811,"BLS PPI (via BidCheck trends_code/ppi_series.csv, retrieved 2026-12-11)",2026-12-12
+WPU0811,Softwood lumber,2026,260.148,292.53,12.4,2026-10,277.612,10.6,https://data.bls.gov/timeseries/WPU0811,"BLS PPI (via BidCheck trends_code/ppi_series.csv, retrieved 2026-12-11)",2026-12-12
+WPU083,Plywood,2024,284.176,269.766,-5.1,2026-10,312.362,16.9,https://data.bls.gov/timeseries/WPU083,"BLS PPI (via BidCheck trends_code/ppi_series.csv, retrieved 2026-12-11)",2026-12-12
+WPU083,Plywood,2025,268.065,270.142,0.8,2026-10,312.362,16.9,https://data.bls.gov/timeseries/WPU083,"BLS PPI (via BidCheck trends_code/ppi_series.csv, retrieved 2026-12-11)",2026-12-12
+WPU083,Plywood,2026,270.728,295.506,9.2,2026-10,312.362,16.9,https://data.bls.gov/timeseries/WPU083,"BLS PPI (via BidCheck trends_code/ppi_series.csv, retrieved 2026-12-11)",2026-12-12
+WPU0831,Softwood plywood,2024,332.599,307.582,-7.5,2026-10,358.19,24.5,https://data.bls.gov/timeseries/WPU0831,"BLS PPI (via BidCheck trends_code/ppi_series.csv, retrieved 2026-12-11)",2026-12-12
+WPU0831,Softwood plywood,2025,303.083,300.434,-0.9,2026-10,358.19,24.5,https://data.bls.gov/timeseries/WPU0831,"BLS PPI (via BidCheck trends_code/ppi_series.csv, retrieved 2026-12-11)",2026-12-12
+WPU0831,Softwood plywood,2026,293.611,330.737,12.6,2026-10,358.19,24.5,https://data.bls.gov/timeseries/WPU0831,"BLS PPI (via BidCheck trends_code/ppi_series.csv, retrieved 2026-12-11)",2026-12-12
+PCU321219321219,OSB (proxy: reconstituted wood products),2024,285.422,270.147,-5.4,2026-10,239.526,13.4,https://data.bls.gov/timeseries/PCU321219321219,"BLS PPI (via BidCheck trends_code/ppi_series.csv, retrieved 2026-12-11)",2026-12-12
+PCU321219321219,OSB (proxy: reconstituted wood products),2025,271.988,222.56,-18.2,2026-10,239.526,13.4,https://data.bls.gov/timeseries/PCU321219321219,"BLS PPI (via BidCheck trends_code/ppi_series.csv, retrieved 2026-12-11)",2026-12-12
+PCU321219321219,OSB (proxy: reconstituted wood products),2026,213.132,223.112,4.7,2026-10,239.526,13.4,https://data.bls.gov/timeseries/PCU321219321219,"BLS PPI (via BidCheck trends_code/ppi_series.csv, retrieved 2026-12-11)",2026-12-12

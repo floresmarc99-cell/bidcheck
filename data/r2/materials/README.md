@@ -1,0 +1,4 @@
+# materials/
+existing_coverage_audit.csv: the existing price book already has 5,069 LA-area listings (all checked 2026-12-11) incl. fasteners, Simpson ties, plumbing/electrical fittings, appliances, landscaping, plus LA ready-mix - not stale, not duplicated. new_material_items.csv: items from the old not-found list now priced (HDU4, 8d nails, 5/8 Type X, OSB 7/16) - online/non-LA stores, flagged; H2.5A, Tyvek, sod: needs a quote.
+
+Rules: every value has a URL, publisher, access date (2026-12-12 unless noted) and data date. Rows marked "carried forward" come from the existing BidCheck data (bidcheck-vercel/data or sbir/estimator/pricebook) and keep their original sources; they are summarized, not duplicated. "needs a quote" / "NOT FOUND" means no cited value was found. Built by build1.py / build2.py in this folder (offline; no repo or app code touched).

@@ -1,0 +1,51 @@
+{
+  "note": "Starting points for the offline round-2 re-run. Direct cost, bid, labor base, and square footage are the BidCheck v4 totals the waterfall starts from (rerun/results.json). Site quantities are the assumptions in that re-run. Prices are not stored here; the cost book reads them from data/r2.",
+  "old_burden": "0.261",
+  "jobs": [
+    {
+      "id": "addition",
+      "name": "545 sf addition",
+      "project_type": "addition",
+      "sf": "545.24",
+      "v4_direct": "104201.16294360669",
+      "v4_bid": "132983.314065",
+      "labor_base": "23313.380922194923",
+      "workdays": "23",
+      "equipment_days": "2",
+      "actual_bid": "174477",
+      "site": [
+        {"match": "Boundary survey", "table": "site", "quantity": "1", "stat": "midpoint", "assumed": false, "note": "Angi range midpoint. The typical column is the all-survey average, not this boundary item."},
+        {"match": "Soils/geotech report, flat lot", "table": "site", "quantity": "1", "stat": "midpoint", "assumed": false, "note": ""},
+        {"match": "Silt fence installed", "table": "site", "quantity": "173", "stat": "typical", "assumed": true, "note": "Assumed 23x23 ft footprint plus a 10 ft buffer. Plans do not show the silt-fence length."},
+        {"match": "Joint utility trench", "table": "site", "quantity": "30", "stat": "midpoint", "assumed": true, "note": "Assumed trench length. Plans do not show the run."},
+        {"match": "200A main panel", "table": "sub", "quantity": "1", "stat": "midpoint", "assumed": true, "note": "Assumed service upgrade. Power Man range, not the site-work row that only publishes a high end."},
+        {"match": "Post-construction cleaning, 500 sf", "table": "site", "quantity": "1", "stat": "typical", "assumed": false, "note": "Angi 500 sf row."}
+      ]
+    },
+    {
+      "id": "duplex",
+      "name": "2,726 sf duplex",
+      "project_type": "duplex",
+      "sf": "2726",
+      "v4_direct": "494953.2478268953",
+      "v4_bid": "631667.881495",
+      "labor_base": "94860.88152661754",
+      "workdays": "107",
+      "equipment_days": "4",
+      "actual_bid": "872320",
+      "site": [
+        {"match": "Topographic survey", "table": "site", "quantity": "1", "stat": "midpoint", "assumed": false, "note": ""},
+        {"match": "Soils/geotech report, flat lot", "table": "site", "quantity": "1", "stat": "midpoint", "assumed": false, "note": ""},
+        {"match": "Temporary power pole, turnkey", "table": "site", "quantity": "1", "stat": "midpoint", "assumed": false, "note": ""},
+        {"match": "Silt fence installed", "table": "site", "quantity": "400", "stat": "typical", "assumed": true, "note": "Assumed 50 by 150 ft lot perimeter. Plans do not show the silt-fence length."},
+        {"match": "Sewer line/lateral, PVC", "table": "site", "quantity": "50", "stat": "midpoint", "assumed": true, "note": "Assumed lateral length. The site-work rule uses 50 lf when the run is not drawn."},
+        {"match": "Sewer line permit", "table": "site", "quantity": "1", "stat": "midpoint", "assumed": true, "note": "Permit midpoint added with the lateral."},
+        {"match": "Main water line replacement, PVC", "table": "site", "quantity": "1", "stat": "typical", "assumed": false, "note": "Angi citywide average."},
+        {"match": "SoCalGas new residential service", "table": "site", "quantity": "1", "stat": "quote_average", "assumed": false, "note": "Quote states the ADU average. The low/typical columns are blank."},
+        {"match": "Concrete driveway, plain broom", "table": "site", "quantity": "600", "stat": "midpoint", "assumed": true, "note": "Assumed 600 sf. The site-work rule uses that size when a required driveway is not drawn."},
+        {"match": "Joint utility trench", "table": "site", "quantity": "100", "stat": "midpoint", "assumed": true, "note": "Assumed trench length."},
+        {"match": "cleaning-band", "table": "cleaning_band", "quantity": "1", "stat": "typical", "assumed": true, "note": "2726 sf sits between the Angi 2,500 and 3,000 sf rows, so both typicals are averaged."}
+      ]
+    }
+  ]
+}

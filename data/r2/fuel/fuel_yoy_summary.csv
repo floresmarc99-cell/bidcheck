@@ -1,0 +1,5 @@
+series_key,latest_month,latest_usd_gal,same_month_prior_year,yoy_pct,same_month_two_years_prior,annual_avg_by_year_json,source_url,publisher,accessed
+ca_diesel,2026-11,7.665,4.975,54.1,4.667,"{""2022"": 6.036, ""2023"": 5.359, ""2024"": 4.932, ""2025"": 4.851, ""2026"": 6.753}",https://www.eia.gov/dnav/pet/pet_pri_gnd_a_epm0_pte_dpgal_m.htm,U.S. EIA,2026-12-12
+ca_gas_regular_all,2026-11,5.551,4.571,21.4,4.355,"{""2022"": 5.405, ""2023"": 4.88, ""2024"": 4.644, ""2025"": 4.53, ""2026"": 5.48}",https://www.eia.gov/dnav/pet/pet_pri_gnd_a_epm0_pte_dpgal_m.htm,U.S. EIA,2026-12-12
+la_gas_regular_all,2026-11,5.523,4.59,20.3,4.286,"{""2022"": 5.384, ""2023"": 4.889, ""2024"": 4.577, ""2025"": 4.484, ""2026"": 5.456}",https://www.eia.gov/dnav/pet/pet_pri_gnd_a_epm0_pte_dpgal_m.htm,U.S. EIA,2026-12-12
+us_diesel,2026-11,5.905,3.822,54.5,3.522,"{""2022"": 4.998, ""2023"": 4.214, ""2024"": 3.761, ""2025"": 3.662, ""2026"": 5.196}",https://www.eia.gov/dnav/pet/pet_pri_gnd_a_epm0_pte_dpgal_m.htm,U.S. EIA,2026-12-12

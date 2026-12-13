@@ -1,0 +1,7 @@
+# crew_rates/
+la_burdened_crew_rates.csv: per trade x scenario, the math from wage to burdened rate: base wage (BLS OEWS May 2025, LA-Long Beach-Anaheim MSA: low=median, typical=mean, high=p75) + taxable fringe + FICA 7.65% + FUTA 2.1% and CA SUI 3.4% and ETT 0.1% each on the first $7,000 spread over 2,080 h (assumption) + WCIRB 9/1/2026 pure premium for the dual-wage class picked by the wage threshold x charged/pure ratio 1.01 (WCIRB/CDI) + non-taxable fringe. Fringe: low = CA paid sick leave 40h only; typical = Craftsman NCE 2026 6.37%+5.63%; high = BLS ECEC construction (national). CA SDI is employee-paid and excluded. GL insurance is revenue-based, so it is in overhead, not here.
+craftsman_nce_crosscheck.csv: national NCE 2026 burdened rates x LA labor modifier +13%.
+dir_residential_prevailing_ref.csv: DIR LA County residential prevailing rates (public works ceiling only).
+Caveat: actual WC depends on carrier and experience mod - needs Phoenix's policy.
+
+Rules: every value has a URL, publisher, access date (2026-12-12 unless noted) and data date. Rows marked "carried forward" come from the existing BidCheck data (bidcheck-vercel/data or sbir/estimator/pricebook) and keep their original sources; they are summarized, not duplicated. "needs a quote" / "NOT FOUND" means no cited value was found. Built by build1.py / build2.py in this folder (offline; no repo or app code touched).

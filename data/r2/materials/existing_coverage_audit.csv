@@ -1,0 +1,17 @@
+category,rows,date_checked,file,status
+1 Sitework/foundation,166,2026-12-11,existing prices_raw.csv,current (checked 2026-12-11) - not stale
+10 HVAC,348,2026-12-11,existing prices_raw.csv,current (checked 2026-12-11) - not stale
+11 Flooring,316,2026-12-11,existing prices_raw.csv,current (checked 2026-12-11) - not stale
+12 Finishes,604,2026-12-11,existing prices_raw.csv,current (checked 2026-12-11) - not stale
+13 Appliances,146,2026-12-11,existing prices_raw.csv,current (checked 2026-12-11) - not stale
+14 Landscaping & site,126,2026-12-11,existing prices_raw.csv,current (checked 2026-12-11) - not stale
+15 Consumables & rentals,53,2026-12-11,existing prices_raw.csv,current (checked 2026-12-11) - not stale
+2 Framing lumber,431,2026-12-11,existing prices_raw.csv,current (checked 2026-12-11) - not stale
+3 Roofing,187,2026-12-11,existing prices_raw.csv,current (checked 2026-12-11) - not stale
+4 Windows & doors,416,2026-12-11,existing prices_raw.csv,current (checked 2026-12-11) - not stale
+5 Exterior,121,2026-12-11,existing prices_raw.csv,current (checked 2026-12-11) - not stale
+6 Insulation,166,2026-12-11,existing prices_raw.csv,current (checked 2026-12-11) - not stale
+7 Drywall,191,2026-12-11,existing prices_raw.csv,current (checked 2026-12-11) - not stale
+8 Plumbing,1093,2026-12-11,existing prices_raw.csv,current (checked 2026-12-11) - not stale
+9 Electrical,705,2026-12-11,existing prices_raw.csv,current (checked 2026-12-11) - not stale
+Ready-mix concrete (LA),40,2026-12-11,existing la_concrete_site.csv,current

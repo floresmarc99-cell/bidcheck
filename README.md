@@ -73,6 +73,12 @@ Permit fees for unincorporated LA County are a separate cited schedule in `data/
 
 Whole-house material listings are in `data/prices_raw.csv` and `data/pricebook_summary.csv`, checked Dec 11, 2026: 5,069 prices and 1,149 items in 15 categories. The Materials section can be searched and filtered by category, LA-local, and single source. A price in `$/listing as sold` is the package as titled, not a per-unit rate, and it is never used as a job reference. `data/not_found_pass2.csv` lists searches that found no usable price. `data/la_concrete_site.csv` is the LA concrete and site group (ready-mix, delivery, pumping, toilets, dumpsters, base, fence, rentals). Only rows marked for the average are averaged. On a job, a takeoff line that matches an item with a real unit shows that average as a reference only. It is not written into the line, and it is not on the client proposal.
 
+When a Huntington Park Home Depot, Pico Rivera Lowe's, Norwalk Lowe's, or Maywood Ace row covers that item, the reference uses the store average instead. Lowe's item numbers are not a shared list, so a row is matched on the product text. Pico Rivera and Norwalk are separate stores. The package is converted first (a batt bag becomes dollars per square foot). Each store keeps its own price, date, and URL. Stores are averaged only when they share that unit. A missing shelf price stays blank. The Dec 11 national average remains on the item as the fallback. Later store files in `data/r2/materials/` with the same columns are picked up on the next load.
+
+`data/r2/` is the cited round-2 and round-3 cost book (markup, crew rates, subs, roofing, site work, permits, school fees, utilities, finishes, and the newer soft-cost folders). Every priced line keeps its source URL and dates. A NOT FOUND row is an allowance, not a zero. `data/r2/refresh/refresh_series.csv` is the quarterly update list: PPI and fuel monthly, ICC valuation each February and August, school fees in January of even years, WCIRB each September 1, and DIR wages each February 22 and August 22. The job waterfall starts from the cited NAHB remodeler margin. Bid Defaults can turn that off and use the company's own percents. A job's Cost book tab adds site quantities the plans do not show (those lines are marked assumed), sub rates, roofing when that trade or the roof box is on, a basic/mid/high finish level, and the soft-cost allowances. A missing number stays blank. Workers' comp shows the WCIRB placeholder until a policy rate is typed. General liability stays blank until then.
+
+On the two Phoenix samples, the v4 bids were $243.90 and $231.72 per square foot. The job waterfall, which also adds mid-tier flooring and paint, one HERS visit, and builder's risk, is about $345.11 and $317.05 per square foot against a $320 actual. Sub rates and a second roof are not stacked on those samples, because the v4 direct already included them. The earlier research reprice without those extras was $318.38 and $291.28.
+
 A retail shelf price, when one is present, is a ceiling. Your own number is labeled **your price** and overrides the cited one. A line with no price is **needs price**, stays out of the total, and is counted in dollars at risk. Production rates are contractor input. None were estimated.
 
 Prices older than 30 days are marked. The client proposal says **Price valid through** a date you can edit (30 days unless you change it). The contractor view warns when a cited price on that job is already older than the validity window, or will pass 30 days before the proposal expires.
@@ -85,7 +91,7 @@ The 880 sq ft fixture is an anonymized lump-sum draft. No client name and no add
 
 ## Trades
 
-Framing, drywall, concrete, and flooring run. Roofing, plumbing, HVAC, electrical, and whole job are named on the home page as not in this version.
+Framing, drywall, concrete, and flooring run. Roofing, plumbing, HVAC, and electrical have cited sub and roof rates in the cost book. The plan reader still does not measure those trades off the sheets.
 
 ## What the buckets mean
 

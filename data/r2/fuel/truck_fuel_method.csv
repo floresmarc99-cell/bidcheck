@@ -1,0 +1,8 @@
+parameter,value,unit,basis,source,source_url,data_date,accessed
+"Work truck fuel economy (Ford F-250 Super Duty, 2025 MY, owner-reported avg)",14.0,mpg,cited,"Fuelly (5,241 F-250 owners)",https://www.fuelly.com/car/ford/f-250_super_duty,2025 model year data,2026-12-12
+"CA gasoline retail, all grades (latest)",5.551,USD/gal,cited,U.S. EIA,https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=EMM_EPM0_PTE_SCA_DPG&f=M,2026-11,2026-12-12
+CA No.2 diesel retail (latest),7.665,USD/gal,cited,U.S. EIA,https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=EMD_EPD2D_PTE_SCA_DPG&f=M,2026-11,2026-12-12
+Round-trip miles per workday per truck,30,miles,HEURISTIC (not sourced),,,,
+Trucks per job,1,count,HEURISTIC,,,,
+Workdays per month,21.7,days,HEURISTIC (5 x 52 / 12),,,,
+Fuel cost per workday,11.89,USD/day,computed = miles / mpg x price,,,,

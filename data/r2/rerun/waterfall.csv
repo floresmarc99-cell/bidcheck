@@ -1,0 +1,37 @@
+job,category,line,change_usd,running_bid_usd,running_usd_per_sf
+545 sf addition,start,BidCheck v4 with LA sub rates (mid),0,132983,243.9
+545 sf addition,site_work,Boundary survey (Angi LA midpoint),4275,137259,251.74
+545 sf addition,site_work,"Soils report, flat lot (expediter midpoint)",3191,140449,257.59
+545 sf addition,site_work,Silt fence 173 lf x 5 (Angi avg) [assumed 23x23 ft footprint +10 ft buffer],1104,141553,259.62
+545 sf addition,site_work,Joint utility trench 30 lf x 60 mid [assumed length],2297,143850,263.83
+545 sf addition,site_work,200A panel upgrade (Power Man midpoint) [assumed triggered],4467,148317,272.02
+545 sf addition,site_work,Final cleaning 500 sf row (Angi avg),223,148540,272.43
+545 sf addition,crew_rates,"Self-performed labor burden 26.1% -> 33.7% (avg carpenter/laborer typical) on 23,313 USD base labor",2249,150789,276.56
+545 sf addition,equipment,"Mini excavator + plate compactor, 2 days at LA median day rates [days assumed]",1115,151905,278.6
+545 sf addition,fuel,1 truck x 23 workdays x 30 mi / 14.0 mpg x 5.551 USD/gal [miles heuristic],347,152252,279.24
+545 sf addition,mobilization,Mobilization 2% of direct (Vertigraph low end; may overlap general conditions),3045,155297,284.82
+545 sf addition,permits,Permit/plan-check fees already in v4 (LA County 2026-27 table) - no change,0,155297,284.82
+545 sf addition,waste,Waste factors already applied in v4 takeoff - no change,0,155297,284.82
+545 sf addition,lumber/seasonal,Not applied: needs job lumber subtotal; see seasonal/ppi_winter_vs_summer.csv,0,155297,284.82
+545 sf addition,markup,"Replace app chain (x1.2762: 10% OH, 5% contingency, 10% profit + GL) with NAHB remodeler gross margin 29.9% (x1.4265)",18291,173588,318.37
+545 sf addition,optional,Add 5% contractor contingency (Mason 3-5%) - NOT in total,8679,182268,334.29
+"2,726 sf duplex",start,BidCheck v4 with LA sub rates (mid),0,631668,231.72
+"2,726 sf duplex",site_work,Topographic survey (Angi LA midpoint),5424,637092,233.71
+"2,726 sf duplex",site_work,"Soils report, flat lot (midpoint)",3191,640282,234.88
+"2,726 sf duplex",site_work,Temporary power turnkey (All Site midpoint),3956,644239,236.33
+"2,726 sf duplex",site_work,Silt fence 400 lf x 5 [assumed 50x150 lot perimeter],2552,646791,237.27
+"2,726 sf duplex",site_work,Sewer lateral 50 lf x 175 (Angi PVC mid) + permit 680 mid [assumed length],12035,658826,241.68
+"2,726 sf duplex",site_work,"Water service, LA avg (Angi)",2295,661120,242.52
+"2,726 sf duplex",site_work,"Gas service, SoCalGas ADU avg (carried)",2680,663800,243.51
+"2,726 sf duplex",site_work,Driveway 600 sf x 14 (Camberos mid) [assumed size],10720,674521,247.44
+"2,726 sf duplex",site_work,Joint utility trench 100 lf x 60 [assumed],7657,682178,250.25
+"2,726 sf duplex",site_work,"Final cleaning 2,500-3,000 sf rows (Angi avg)",1228,683406,250.7
+"2,726 sf duplex",crew_rates,"Self-performed labor burden 26.1% -> 33.7% (avg carpenter/laborer typical) on 94,861 USD base labor",9151,692558,254.06
+"2,726 sf duplex",equipment,"Mini excavator + plate compactor, 4 days at LA median day rates [days assumed]",2231,694788,254.87
+"2,726 sf duplex",fuel,1 truck x 107 workdays x 30 mi / 14.0 mpg x 5.551 USD/gal [miles heuristic],1630,696418,255.47
+"2,726 sf duplex",mobilization,Mobilization 2% of direct (Vertigraph low end; may overlap general conditions),13928,710347,260.58
+"2,726 sf duplex",permits,Permit/plan-check fees already in v4 (LA County 2026-27 table) - no change,0,710347,260.58
+"2,726 sf duplex",waste,Waste factors already applied in v4 takeoff - no change,0,710347,260.58
+"2,726 sf duplex",lumber/seasonal,Not applied: needs job lumber subtotal; see seasonal/ppi_winter_vs_summer.csv,0,710347,260.58
+"2,726 sf duplex",markup,"Replace app chain (x1.2762: 10% OH, 5% contingency, 10% profit + GL) with NAHB remodeler gross margin 29.9% (x1.4265)",83666,794013,291.27
+"2,726 sf duplex",optional,Add 5% contractor contingency (Mason 3-5%) - NOT in total,39701,833714,305.84

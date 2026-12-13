@@ -23,7 +23,7 @@
   <form method="post" action="/jobs/sample" class="noprint">
     <label>Trade
       <select name="trade">
-        <option>framing</option><option>drywall</option><option>concrete</option><option>flooring</option>
+        <option>framing</option><option>drywall</option><option>concrete</option><option>flooring</option><option>roofing</option>
       </select>
     </label>
     <button type="submit">Run the Oakland studio sample</button>
@@ -31,7 +31,7 @@
   <form method="post" action="/import">
     <button type="submit" class="quiet">Load the DEMO 880 sq ft fixture</button>
   </form>
-  <p class="muted">Not in this version: roofing, plumbing, HVAC, electrical, whole job.</p>
+  <p class="muted">Roofing is a trade. Plumbing, HVAC, and electrical are cost-book sub lines. The plan reader still does not measure those sheets.</p>
 </section>
 {% elif step == 2 %}
 <section class="card">
@@ -41,7 +41,7 @@
     {% if draft.kind == 'plan' %}
     <label>Trade
       <select name="trade">
-        <option>framing</option><option>drywall</option><option>concrete</option><option>flooring</option>
+        <option>framing</option><option>drywall</option><option>concrete</option><option>flooring</option><option>roofing</option>
       </select>
     </label>
     {% endif %}

@@ -176,6 +176,8 @@ def _migrate(db):
         _add(db, "companies", "burden_pct", "TEXT")
         _add(db, "companies", "crew_json", "TEXT DEFAULT '{}'")
         _add(db, "companies", "offer_calibration", "INTEGER DEFAULT 1")
+        _add(db, "companies", "markup_mode", "TEXT DEFAULT 'cited'")
+        _add(db, "companies", "insurance_json", "TEXT DEFAULT '{}'")
     if "users" in {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}:
         _add(db, "users", "company_id", "INTEGER")
         _add(db, "users", "email", "TEXT")

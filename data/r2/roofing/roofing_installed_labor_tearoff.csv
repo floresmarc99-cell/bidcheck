@@ -1,0 +1,12 @@
+item,unit,low,typical,high,publisher,source_url,data_date,quote_or_note
+"Architectural shingle roof, installed",$/square,650,,950,Best LA Roofing,https://bestlaroofing.com/blog/asphalt-shingle-roof-cost-los-angeles/,"Nov 16, 2026",Los Angeles,2026-12-12
+Tear-off one layer,$/square,100,,200,Best LA Roofing,https://bestlaroofing.com/blog/asphalt-shingle-roof-cost-los-angeles/,"Nov 16, 2026",Removing the old roof runs about $1.00 to $2.00 per square foot,2026-12-12
+Roofer labor only,$/square,358,572,786,RenovCost,https://renovcost.com/labor-cost/roof-replacement/los-angeles-ca/,Jun 2026,"LA labor $3.58-$7.86/sf, avg $5.72, index 1.43x national",2026-12-12
+Tile re-lay existing tile over new underlayment,$/square,620,,775,Hexagon Roofing,https://www.hexagonroofing.com/residential-roofing/tile-roof-cost,Nov 2026,LA County,2026-12-12
+"New concrete tile, standard weight (incl. tear-off)",$/square,1150,,1375,Hexagon Roofing,https://www.hexagonroofing.com/residential-roofing/tile-roof-cost,Nov 2026,LA County,2026-12-12
+"New concrete tile, lightweight",$/square,1260,,1500,Hexagon Roofing,https://www.hexagonroofing.com/residential-roofing/tile-roof-cost,Nov 2026,LA County,2026-12-12
+New clay two-piece mission tile,$/square,1405,,1660,Hexagon Roofing,https://www.hexagonroofing.com/residential-roofing/tile-roof-cost,Nov 2026,LA County,2026-12-12
+Standing seam metal roof,$/square,700,,3000,Angi,https://www.angi.com/articles/how-much-does-metal-roofing-cost/ca/los-angeles,"Jul 20, 2026",LA city page,2026-12-12
+Steel metal roof,$/square,600,,1600,Angi,https://www.angi.com/articles/how-much-does-metal-roofing-cost/ca/los-angeles,"Jul 20, 2026",LA city page,2026-12-12
+"Roofing productivity, asphalt shingle",manhours/square,,1.83,,Craftsman 2026 NCE (carried from gap_fill_2),https://craftsman-book.com/media/static/previews/2026_NCE_book_preview.pdf,2026,R1@1.83 Sq,2026-12-12
+"Tear-off debris weight, 1 layer asphalt",lb/square,240,,292,IronBay Rentals,https://ironbayrentals.com/guides/roofing-tear-off-disposal-costs/,"Nov 1, 2026",about 0.4 yd3 per square,2026-12-12

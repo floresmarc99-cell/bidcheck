@@ -1,0 +1,19 @@
+item,trigger,quantity_rule,unit_cost_ref,basis,source_url
+Temporary power,"New dwelling unit, or addition where existing service cannot be used during construction",1 setup + project months x monthly,site_work_unit_costs: Temporary power,heuristic,
+Survey (boundary),"Addition or new unit drawn within 5 ft of a setback line, or new unit",1 each,Boundary survey,heuristic (5 ft threshold is a judgment call),
+Survey (topographic),New dwelling unit or site with grade change,1 each,Topographic survey,heuristic,
+Soils report,"New dwelling unit, or new foundation where plans/plan-check reference a soils report",1 each,Soils/geotech report,heuristic,
+Silt fence / BMP perimeter,Any ground disturbance (new footing or slab),lf = perimeter of disturbed area = 2*(L+W) of footprint + 10 ft buffer each side,Silt fence installed,quantity basis cited (Angi prices by perimeter lf); buffer is a heuristic,https://www.angi.com/articles/silt-fence-installation-cost.htm
+Footing excavation,New foundation,cy = footing lf x width x depth / 27,Footing/trench excavation (carried) or Leveling,geometry,
+Haul-off of spoils,Excavation,cy = excavated cy (add swell per hauler),Dirt removal / hauling,heuristic (swell factor not cited),
+Joint utility trench,Addition or unit more than ~10 ft from service/panel or meter,lf = distance service-to-structure on site plan,Joint utility trench,heuristic,
+Sewer lateral,"New dwelling unit with separate lateral, or plans show new lateral",lf = building-to-main distance on site plan (default 50 lf if not drawn),Sewer line/lateral PVC + permit,heuristic default,
+Water service,New unit with separate meter,1 each,Main water line + utility fees,heuristic,
+Gas service,New gas appliance in new unit,1 each,SoCalGas new service (carried),heuristic,
+Electrical service upgrade,"Addition adding HVAC/kitchen/EV load on <=100A service, or new unit",1 x 200A panel,200A panel,heuristic,
+Interior demolition,Remodel area or addition tie-in,sf of affected floor (demo plan),Interior demolition,geometry,
+Driveway / flatwork,New unit with parking shown or required,sf from site plan (default 600 sf two-car if required but not drawn),Concrete driveway,heuristic default; 600 sf from Camberos example,https://www.camberos-masonry.com/blog/concrete-driveway-cost-los-angeles/
+Final cleaning,Every job,by floor sf using Angi size table,Post-construction cleaning,cited table,
+Roof squares,Any roof,squares = footprint incl. overhang x slope multiplier / 100 x (1 + waste 10-15%),roofing tables,cited multipliers and waste,
+Cool roof spec,"Reroof >50% in CZ 4, 8-15 (steep) or addition >300 sf in CZ 10-15",price CRRC-rated cool shingle (cost premium: needs a quote),title24_cool_roof.csv,cited code,
+Tear-off disposal,Reroof,yd3 = squares x 0.4 -> dumpster swaps,IronBay + dumpster rows,cited volume,
