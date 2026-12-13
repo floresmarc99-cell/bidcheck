@@ -56,9 +56,10 @@ def cited_defaults() -> dict:
         "crew": crew,
         "wc_per_100": wc.quantize(Decimal("0.001")),
         "wc_label": (
-            f"Placeholder ${wc.quantize(Decimal('0.01'))} per $100 of payroll "
-            f"(WCIRB class {carpenter['wcirb_class']} pure premium {carpenter['wc_pure_premium_per_100']} "
-            f"times charged-to-pure {carpenter['charged_to_pure_ratio']}). Not the company policy."
+            "Per-trade estimated charged midpoint (5403 $15.38, 5432 $6.74, 5190 $4.40, 5183 $6.86, 5552 $26.19). "
+            f"The old single placeholder was ${wc.quantize(Decimal('0.01'))} per $100, which is the 5403 pure premium "
+            "times 1.01 and is already inside the carpenter and laborer burden. "
+            "Pure premium and the filed manual range are shown beside the charged midpoint. Not the company policy."
         ),
         "gl_label": insurance_assumption()["gl_label"],
     }
@@ -218,8 +219,9 @@ def _demo_lines() -> list[dict]:
     return _folder_lines("demolition_hazmat/demolition_hazmat.csv", "demolition_hazmat", None)
 
 
-def insurance_lines(user: dict | None, direct: Decimal) -> list[dict]:
-    """WC stays inside the crew rate unless a policy rate is typed. GL is blank until typed."""
+def insurance_lines(user: dict | None, direct: Decimal, payroll=None, trade: str = "framing") -> list[dict]:
+    """Per-trade charged midpoint when payroll is known. GL uses the cited per-$1,000 default unless typed."""
+    from app.round4 import gl_amount, wc_cost
     saved = {}
     raw = (user or {}).get("insurance_json") or "{}"
     if isinstance(raw, str):
@@ -230,39 +232,17 @@ def insurance_lines(user: dict | None, direct: Decimal) -> list[dict]:
     elif isinstance(raw, dict):
         saved = raw
     lines = []
-    typed_wc = D(saved.get("wc_rate_per_100"))
-    placeholder = cited_defaults()["wc_per_100"]
-    lines.append(make_line(
-        category="insurance",
-        item="Workers' comp rate per $100 payroll",
-        amount=None,
-        row=None,
-        status="needs_quote" if typed_wc is None else "priced",
-        allowance=typed_wc is None,
-        assumption=(
-            cited_defaults()["wc_label"]
-            if typed_wc is None
-            else f"Your policy rate ${typed_wc} per $100. It replaces the placeholder on labor you mark up with it."
-        ),
-        unit_price_value=typed_wc if typed_wc is not None else placeholder,
-        how="your policy" if typed_wc is not None else "placeholder, not your policy",
+    typed_pay = saved.get("payroll")
+    pay = typed_pay if typed_pay not in (None, "") else payroll
+    lines.append(wc_cost(
+        pay,
+        saved.get("wc_trade") or trade,
+        saved.get("wc_rate_per_100"),
+        saved.get("experience_mod"),
+        already_in_burden=payroll not in (None, ""),
+        class_code=saved.get("wc_class") or None,
     ))
-    # The placeholder is not a dollar add. Only a typed rate produces dollars, and only with payroll.
-    if typed_wc is not None and D(saved.get("payroll")) is not None:
-        lines[-1]["amount"] = D(saved.get("payroll")) * typed_wc / Decimal(100)
-        lines[-1]["in_total"] = True
-        lines[-1]["allowance"] = False
-    gl = D(saved.get("gl_on_job"))
-    lines.append(make_line(
-        category="insurance",
-        item="General liability on this job",
-        amount=gl,
-        row=None,
-        status="priced" if gl is not None else "needs_quote",
-        allowance=gl is None,
-        how="your policy" if gl is not None else "",
-        assumption=cited_defaults()["gl_label"] if gl is None else "Entered from the policy.",
-    ))
+    lines.append(gl_amount(direct, saved.get("gl_on_job")))
     risk = find_row("insurance_bonding/insurance_bonding.csv", "Builder risk")
     if risk is not None and direct is not None:
         low, high = D(risk.get("low")), D(risk.get("high"))
@@ -277,7 +257,7 @@ def insurance_lines(user: dict | None, direct: Decimal) -> list[dict]:
                 unit=risk.get("unit") or "",
                 unit_price_value=rate,
                 how=f"midpoint of {low}% to {high}%",
-                assumption="Percent of this estimate's direct cost. Replace it when the policy is in.",
+                assumption="Percent of direct cost from the round-3 range, 0.25% to 0.5%. A Los Angeles example is about 0.17% ($516 on a $300k home). Another guide says 1% to 4%. Those sources disagree, so the bid keeps the 0.25%–0.5% midpoint.",
             ))
     bond = find_row("insurance_bonding/insurance_bonding.csv", "Contract (performance")
     if bond is not None:
@@ -373,7 +353,13 @@ def estimate_job(spec: dict, user: dict | None = None) -> dict:
             "mobilization": spec.get("mobilization", True),
         })
     direct = built["direct"] or Decimal(0)
-    for line in insurance_lines(user, direct):
+    from app.round4 import apply_allowance_defaults, sewer_water
+    direct += apply_allowance_defaults(built["lines"], spec.get("project_type") or "", spec.get("conditions") or [], spec.get("sqft"))
+    for line in sewer_water(spec.get("city") or "", spec.get("project_type") or "", spec.get("lacsd_district") or ""):
+        built["lines"].append(line)
+        if line.get("in_total") and line.get("amount") is not None:
+            direct += line["amount"]
+    for line in insurance_lines(user, direct, spec.get("labor_base"), spec.get("wc_trade") or "framing"):
         built["lines"].append(line)
         if line.get("in_total") and line.get("amount") is not None:
             direct += line["amount"]

@@ -87,6 +87,7 @@ from app.gapfill import (
 )
 from app.costbook import nahb_markup, reprice_samples
 from app.jobcost import cited_defaults, estimate_job, markup_mode, present_job, sample_job_waterfall
+from app.round4 import wc_table
 from app.factors import (
     NEXT_PPI_RELEASE,
     PPI_NOTE,
@@ -457,6 +458,7 @@ def _cost_spec(row, direct_dollars, saved: dict) -> dict:
         "demolition": "demolition" in flags or "hazmat" in flags,
         "city": saved.get("city") or (row["city"] or ""),
         "district": saved.get("district") or "",
+        "lacsd_district": saved.get("lacsd_district") or "",
         "valuation": saved.get("valuation") or "",
         "permit_choice": saved.get("permit_choice") or "",
         "footprint_l": saved.get("footprint_l") or "",
@@ -1321,6 +1323,7 @@ async def save_costbook(request: Request, job_id: str):
         "finish": str(form.get("finish") or "mid"),
         "city": str(form.get("city") or "").strip(),
         "district": str(form.get("district") or "").strip(),
+        "lacsd_district": str(form.get("lacsd_district") or "").strip(),
         "valuation": str(form.get("valuation") or "").strip(),
         "estimate_missing": "1" if form.get("estimate_missing") else "0",
         "include_subs": "1" if form.get("include_subs") else "0",
@@ -2250,6 +2253,7 @@ def _settings_page(request, actor, conn, tab, error="", status_code=200):
         crew_trades=_crew_trades(actor),
         cited=cited_defaults(),
         insurance=_insurance(actor),
+        wc_rates=wc_table(),
     )
 
 
@@ -2341,6 +2345,8 @@ async def save_defaults(request: Request):
         "markup_mode": "cited" if form.get("use_cited") else "custom",
         "insurance_json": json.dumps({
             "wc_rate_per_100": str(form.get("wc_rate_per_100") or "").strip(),
+            "experience_mod": str(form.get("experience_mod") or "").strip(),
+            "wc_trade": str(form.get("wc_trade") or "").strip(),
             "payroll": str(form.get("wc_payroll") or "").strip(),
             "gl_on_job": str(form.get("gl_on_job") or "").strip(),
         }),

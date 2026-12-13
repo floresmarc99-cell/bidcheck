@@ -38,6 +38,11 @@ BOOK_LINKS = {
 def _store_label(chain: str, location: str) -> str:
     """One shelf location is one store. Two Lowe's buildings are not averaged together first."""
     loc = (location or "").lower()
+    chain_l = (chain or "").lower()
+    if any(token in loc for token in ("online", "no store", "not an la store", "no la store", "anderson")) or "online" in chain_l:
+        return "Online, no store selected"
+    if chain == "Home Depot" and not loc.strip():
+        return "Online, no store selected"
     if "norwalk" in loc:
         return "Lowe's Norwalk"
     if "pico" in loc:
@@ -87,6 +92,24 @@ def _key_from_text(text: str) -> str:
     if re.search(r"2\s*in\s*x\s*6\s*in\s*x\s*8|2x6x8", p):
         return "2x6x8"
     return ""
+
+
+def _category_head(product: str) -> str:
+    """The words before the brand dash are the researcher's item name."""
+    head = re.split(r"\s+-\s+", product or "", maxsplit=1)[0].strip()
+    if not head or head.lower().startswith("not retrieved"):
+        return ""
+    return head
+
+
+def _is_round4_material(head: str) -> bool:
+    text = (head or "").lower()
+    tokens = (
+        "romex", "electrical box", "receptacle", "gfci", "toggle", "load center", "breaker",
+        "pex", "water heater", "toilet", "faucet", "valve", "led", "mini-split", "flex duct",
+        "window", "patio door", "prehung", "baseboard", "casing", "paint",
+    )
+    return any(token in text for token in tokens)
 
 
 def _dec(value) -> Decimal | None:
@@ -145,6 +168,9 @@ def _conversions(price: Decimal, unit: str, product: str) -> dict[str, Decimal]:
         elif "bundle" in unit_l:
             label = "bundle"
         out[f"$/{label}"] = price
+    if not out:
+        label = re.sub(r"\s+", " ", unit_l).strip() or "each"
+        out[f"$/{label}"] = price
     if re.search(r"\b2x4x8\b|x 96 in|x 8 ft", blob, re.I) and "$/each" in out:
         out["$/lf"] = price / Decimal(8)
     count = re.search(r"(\d+)\s*/\s*box|box of (\d+)", blob, re.I)
@@ -170,7 +196,12 @@ def _canonical(item: str, product: str) -> tuple[str, bool]:
     if "(alt)" in name.lower():
         return name, True
     # A bare item number is a store's private list. Read the product instead.
+    if (product or "").lower().startswith("not retrieved"):
+        return "Not retrieved", False
     if name.isdigit() or not name:
+        head = _category_head(product)
+        if _is_round4_material(head):
+            return head, True
         return _key_from_text(product) or name, True
     named = {
         "OSB 7/16 4x8 sheathing": "OSB 7/16 4x8",
@@ -284,6 +315,8 @@ def store_book() -> dict:
     grouped: dict[str, list[dict]] = {}
     for row in _listings():
         key, include = _canonical(row["key_raw"], row["product"])
+        if _store_label(row["store"], row["location"]).startswith("Online"):
+            key = f"{key} (online)"
         if row["missing"]:
             include = False
         grouped.setdefault(key, []).append(_listing_view(row, key, include))
@@ -309,7 +342,7 @@ def store_book() -> dict:
             "store_means": {store: _money(amount) for store, amount in store_means.items()},
             "listings": [{k: v for k, v in row.items() if k != "converted_dec"} for row in listings],
             "priced": average is not None,
-            "basis": "LA store average" if len(store_means) > 1 else ("LA store" if store_means else "not found"),
+            "basis": "online, no store selected" if key.endswith("(online)") else ("LA store average" if len(store_means) > 1 else ("LA store" if store_means else "not found")),
         })
     items.sort(key=lambda row: row["item"])
     by_name = {row["item"]: row for row in items}

@@ -380,7 +380,7 @@
 
   <section id="costbook" class="tab-panel">
     <h2>Cost book</h2>
-    <p>These lines are in the bid when they have a cited amount. A missing number is labeled needs a quote and is not entered as zero. Assumed quantities are marked. High finish tiers are allowances. Finish level is {{ job_cost.tier }}.</p>
+    <p>These lines are in the bid when they have a cited amount. A missing number is labeled needs a quote and is not entered as zero. Assumed quantities are marked. High finish tiers and the allowance defaults are marked allowance and can be changed. Finish level is {{ job_cost.tier }}. Downey, Whittier, and Bellflower building permits are third-party transcriptions. South Gate's valuation brackets stay blank. An ADU or duplex needs an LACSD district number before the connection fee is priced. Workers' comp uses the trade's charged midpoint when payroll is known. 5645 and 5651 are not California class codes.</p>
     <form method="post" action="/jobs/{{ job.id }}/costbook" class="noprint">
       <label>Finish
         <select name="finish">
@@ -391,6 +391,7 @@
       </label>
       <label>City <input name="city" value="{{ cost_saved.city or job.city or '' }}" placeholder="Long Beach"></label>
       <label>School district <input name="district" value="{{ cost_saved.district or '' }}" placeholder="Los Angeles USD"></label>
+      <label>LACSD district <input name="lacsd_district" value="{{ cost_saved.lacsd_district or '' }}" placeholder="2" inputmode="numeric"></label>
       <label>Permit valuation, $ <input name="valuation" value="{{ cost_saved.valuation or '' }}" inputmode="decimal"></label>
       <label><input type="checkbox" name="estimate_missing" value="1" {% if cost_saved.estimate_missing != '0' %}checked{% endif %}> Estimate site quantities the plans do not show</label>
       <label><input type="checkbox" name="include_subs" value="1" {% if cost_saved.include_subs != '0' %}checked{% endif %}> Add sub rates by trade</label>
