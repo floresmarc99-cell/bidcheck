@@ -1,0 +1,8 @@
+case,slope,climate_zones,min_aged_solar_reflectance,min_thermal_emittance,or_min_SRI,code_section,exceptions,source_url,data_for,accessed
+Reroof (alteration) single-family,steep (>2:12),"4, 8-15",0.20,0.75,16,150.2(b)1I(i),"R-38 ceiling; attic radiant barrier; no attic ducts in CZ 2,4,9,10,12,14; R-2 deck insulation; roofs >=25 lb/sf (e.g., tile); BIPV",https://energycodeace.com/content/cy25-roofs-1 ; https://up.codes/s/steep-sloped-roofs,"2025 Energy Code (eff. Jan 1, 2026)",2026-12-12
+Reroof (alteration) single-family,low (<=2:12),"4, 6-15",0.63,0.75,75,150.2(b)1I(ii),deck insulation trade-off Table 150.2-E,https://energycodeace.com/content/cy25-roofs-1,2025 Energy Code,2026-12-12
+New construction / additions >300 sf (prescriptive),steep,10-15,0.20,0.75,16,150.1(c)11A; 150.2(a) Exception 1,additions <=300 sf exempt,https://omconsulting.info/title-24/section/150-1-c-11-cool-roofs ; https://energycodeace.com/content/cy25-roofs-1,2025 Energy Code,2026-12-12
+New construction / additions >300 sf (prescriptive),low,"13, 15",0.63,0.75,75,150.1(c)11B,,https://omconsulting.info/title-24/section/150-1-c-11-cool-roofs,2025 Energy Code,2026-12-12
+Unrated asphalt shingles default,any,all,0.08,0.75,,110.8(i) Exception 1,,https://coolroofs.org/documents/2025-Energy-Code-Summary_CRRC_2025-12-04-1.pdf,2025 Energy Code,2026-12-12
+Climate zone: Norwalk 90650 / Bell Gardens-Cudahy 90201,,8,,,,JA2,,https://title24comply.com/climate-zones/zone-8/cities (secondary; CEC zip tool not fetched),,2026-12-12
+Climate zone: East LA 90022,,9,,,,JA2,,https://title24comply.com/climate-zones/zone-9/cities (secondary),,2026-12-12

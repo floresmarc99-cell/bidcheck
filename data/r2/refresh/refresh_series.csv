@@ -1,0 +1,31 @@
+series,id,publisher,endpoint,cadence,next_action,notes
+Softwood lumber,WPU0811,BLS PPI,https://api.bls.gov/publicAPI/v2/timeseries/data/WPU0811,monthly (mid-month release); refresh quarterly,re-pull last 13 months,used for YoY and seasonality
+Plywood,WPU083,BLS PPI,https://api.bls.gov/publicAPI/v2/timeseries/data/WPU083,monthly (mid-month release); refresh quarterly,re-pull last 13 months,used for YoY and seasonality
+Softwood plywood,WPU0831,BLS PPI,https://api.bls.gov/publicAPI/v2/timeseries/data/WPU0831,monthly (mid-month release); refresh quarterly,re-pull last 13 months,used for YoY and seasonality
+OSB (proxy: reconstituted wood products),PCU321219321219,BLS PPI,https://api.bls.gov/publicAPI/v2/timeseries/data/PCU321219321219,monthly (mid-month release); refresh quarterly,re-pull last 13 months,used for YoY and seasonality
+Ready-mix concrete,WPU1333,BLS PPI,https://api.bls.gov/publicAPI/v2/timeseries/data/WPU1333,monthly (mid-month release); refresh quarterly,re-pull last 13 months,used for YoY and seasonality
+"Ready-mix concrete, West region",PCU327320327320D,BLS PPI,https://api.bls.gov/publicAPI/v2/timeseries/data/PCU327320327320D,monthly (mid-month release); refresh quarterly,re-pull last 13 months,used for YoY and seasonality
+Cement,WPU1322,BLS PPI,https://api.bls.gov/publicAPI/v2/timeseries/data/WPU1322,monthly (mid-month release); refresh quarterly,re-pull last 13 months,used for YoY and seasonality
+Steel mill products,WPU1017,BLS PPI,https://api.bls.gov/publicAPI/v2/timeseries/data/WPU1017,monthly (mid-month release); refresh quarterly,re-pull last 13 months,used for YoY and seasonality
+Rebar (proxy: bar joists + concrete reinforcing bars),WPU1074051,BLS PPI,https://api.bls.gov/publicAPI/v2/timeseries/data/WPU1074051,monthly (mid-month release); refresh quarterly,re-pull last 13 months,used for YoY and seasonality
+"Rebar (proxy, industry basis)",PCU3323123323121,BLS PPI,https://api.bls.gov/publicAPI/v2/timeseries/data/PCU3323123323121,monthly (mid-month release); refresh quarterly,re-pull last 13 months,used for YoY and seasonality
+Copper wire and cable,WPU10260314,BLS PPI,https://api.bls.gov/publicAPI/v2/timeseries/data/WPU10260314,monthly (mid-month release); refresh quarterly,re-pull last 13 months,used for YoY and seasonality
+Gypsum products (drywall),WPU137,BLS PPI,https://api.bls.gov/publicAPI/v2/timeseries/data/WPU137,monthly (mid-month release); refresh quarterly,re-pull last 13 months,used for YoY and seasonality
+Asphalt roofing,WPU1361,BLS PPI,https://api.bls.gov/publicAPI/v2/timeseries/data/WPU1361,monthly (mid-month release); refresh quarterly,re-pull last 13 months,used for YoY and seasonality
+Insulation materials,WPU1392,BLS PPI,https://api.bls.gov/publicAPI/v2/timeseries/data/WPU1392,monthly (mid-month release); refresh quarterly,re-pull last 13 months,used for YoY and seasonality
+Plastic pipe,WPU07210603,BLS PPI,https://api.bls.gov/publicAPI/v2/timeseries/data/WPU07210603,monthly (mid-month release); refresh quarterly,re-pull last 13 months,used for YoY and seasonality
+Plumbing fixtures,WPU105402,BLS PPI,https://api.bls.gov/publicAPI/v2/timeseries/data/WPU105402,monthly (mid-month release); refresh quarterly,re-pull last 13 months,used for YoY and seasonality
+Residential construction inputs (goods),WPUIP2311001,BLS PPI,https://api.bls.gov/publicAPI/v2/timeseries/data/WPUIP2311001,monthly (mid-month release); refresh quarterly,re-pull last 13 months,used for YoY and seasonality
+New residential construction inputs (goods + services),WPUIP231100,BLS PPI,https://api.bls.gov/publicAPI/v2/timeseries/data/WPUIP231100,monthly (mid-month release); refresh quarterly,re-pull last 13 months,used for YoY and seasonality
+Construction materials (special index),WPUSI012011,BLS PPI,https://api.bls.gov/publicAPI/v2/timeseries/data/WPUSI012011,monthly (mid-month release); refresh quarterly,re-pull last 13 months,used for YoY and seasonality
+LA gasoline all grades retail,EMM_EPM0_PTE_Y05LA_DPG,EIA,https://api.eia.gov/v2/seriesid/EMM_EPM0_PTE_Y05LA_DPG?api_key=KEY,weekly (Mon); refresh quarterly or monthly,re-pull,free API key required
+CA gasoline all grades retail,EMM_EPM0_PTE_SCA_DPG,EIA,https://api.eia.gov/v2/seriesid/EMM_EPM0_PTE_SCA_DPG?api_key=KEY,weekly (Mon); refresh quarterly or monthly,re-pull,free API key required
+CA No.2 diesel retail,EMD_EPD2D_PTE_SCA_DPG,EIA,https://api.eia.gov/v2/seriesid/EMD_EPD2D_PTE_SCA_DPG?api_key=KEY,weekly (Mon); refresh quarterly or monthly,re-pull,free API key required
+US No.2 diesel retail,EMD_EPD2D_PTE_NUS_DPG,EIA,https://api.eia.gov/v2/seriesid/EMD_EPD2D_PTE_NUS_DPG?api_key=KEY,weekly (Mon); refresh quarterly or monthly,re-pull,free API key required
+ICC Building Valuation Data,BVD,ICC,https://www.iccsafe.org/products-and-services/i-codes/code-development-process/building-valuation-data/,"semiannual (Feb, Aug)",update city_permits/icc_bvd,next Feb 2027
+SAB Level 1 school fee,Gov Code 65995(b)(3),State Allocation Board / OPSC,https://www.dgs.ca.gov/OPSC,"biennial (Jan, even years)",check Jan 2028; district resolutions anytime,current $5.38/sf
+WCIRB pure premium rates,WC classifications,WCIRB,https://www.wcirb.com,annual (Sept 1),update crew burden,
+DIR prevailing wage determinations,LA County crafts,CA DIR,https://www.dir.ca.gov/oprl/DPreWageDetermination.htm,"semiannual (Feb 22, Aug 22)",update crew_rates,
+Retail lumber/sheathing snapshot,"OSB, 2x4, plywood",Supply Ontime + store pricing,https://supplyontime.com/collections/,quarterly,re-run materials scripts,HD store pricing handled separately
+Equipment rental rates,LA yards,"American Rentals, LA Lift, Economy, Calgrove",see equipment/equipment_rates_la_v2.csv,semiannual,re-fetch,
+City/utility fee schedules,master fee schedules,"cities, LADWP, LACSD","see city_permits/, utility_fees/",annual (July 1 / Oct 1 fiscal years),re-fetch,

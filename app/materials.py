@@ -7,6 +7,7 @@ from decimal import Decimal
 from pathlib import Path
 
 from app.gapfill import gap_catalog
+from app.storeprices import attach_store_prices, reference_price
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW_PATH = ROOT / "data" / "prices_raw.csv"
@@ -229,7 +230,7 @@ def load_materials() -> dict:
             categories.append({"name": item["category"], "entries": []})
         categories[-1]["entries"].append(item)
     by_name = {item["item"]: item for item in items}
-    return {
+    book = {
         "checked": CHECKED,
         "checked_label": CHECKED_LABEL,
         "price_count": len(raw),
@@ -242,6 +243,7 @@ def load_materials() -> dict:
         "la_concrete": load_la_concrete(),
         "gap": gap_catalog(),
     }
+    return attach_store_prices(book)
 
 
 def match_line(line: dict, book: dict | None = None) -> dict | None:
@@ -255,20 +257,26 @@ def match_line(line: dict, book: dict | None = None) -> dict | None:
     item = book["by_name"].get(name)
     if not item or item.get("listing_as_sold") or is_listing_as_sold(item.get("unit") or ""):
         return None
+    chosen = reference_price(item)
+    local = chosen["basis"] != "national"
     return {
         "item": item["item"],
         "category": item.get("category") or "",
         "spec": item["spec"],
-        "avg": item["avg"],
-        "low": item["low"],
-        "high": item["high"],
-        "unit": item["unit"],
+        "avg": chosen["avg"],
+        "low": chosen["low"],
+        "high": chosen["high"],
+        "unit": chosen["unit"],
         "n": item["n"],
-        "sources_count": item["sources_count"],
-        "no_price": item["no_price"],
-        "single_source": item["single_source"],
-        "checked_label": book["checked_label"],
-        "date_checked": _latest_checked(item.get("listings") or []),
+        "sources_count": chosen["stores"] if local else item["sources_count"],
+        "no_price": not chosen["avg"],
+        "single_source": (chosen["stores"] == 1) if local else item["single_source"],
+        "checked_label": "LA store prices" if local else book["checked_label"],
+        "date_checked": chosen["date_checked"] or _latest_checked(item.get("listings") or []),
+        "basis": chosen["basis"],
+        "national_avg": chosen["national_avg"],
+        "national_unit": chosen["national_unit"],
+        "store_listings": chosen["listings"],
     }
 
 

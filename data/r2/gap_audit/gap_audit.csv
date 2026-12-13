@@ -1,0 +1,20 @@
+category,where_in_data,status_this_round,notes
+Title 24 / HERS / solar / CALGreen,energy_compliance/,NEW,HERS flat rates + solar PV rule/cost + EV-ready rule; Title 24 consultant fee NOT FOUND
+Fire sprinklers,fire_sprinklers/,NEW,ADU and cost ranges; additions/duplex rule needs confirmation
+Structural engineer / architect / drafting,design_engineering/,NEW,"Marketing ranges, not bids"
+Survey and soils/geotech,survey_soils/,NEW,Flat-lot soils report price not published; ranges are hillside-weighted
+"Demolition, asbestos, lead testing",demolition_hazmat/,NEW,Abatement removal price NOT FOUND
+"Temp facilities (porta-potty, fence, temp power)",site_work/existing_temp_facilities_summary.csv,HAVE (earlier rounds),Not redone
+Builder risk insurance,insurance_bonding/,NEW,Percent-of-value only; broker quote needed
+Bonding,insurance_bonding/,NEW,CSLB bond + contract bond %
+LA sales tax on materials,bidcheck-vercel/data/costfactors/sales_tax_la.csv,HAVE,"CDTFA rates, Oct 1 2026"
+"Payroll burden (FICA, FUTA, SUTA, ETT, SDI)",bidcheck-vercel/data/labor/labor_burden.csv,HAVE,
+Prevailing wage note,crew_rates/dir_residential_prevailing_ref.csv,HAVE,
+Ready-mix $/cy and rebar,bidcheck-vercel/data/la_concrete_site.csv,HAVE,"Rebar $/ton cross-check: $1,200-$1,800 per ton delivered (smaestimating.com/rebar-cost, 2026-11-09, vendor guide)"
+"Windows, doors, plumbing fixtures, water heaters, HVAC",mep_equipment/,NEW (partial),"Toilet, windows, entry door, water heater, HVAC; other fixtures NOT FOUND"
+Electrical panel upgrade,mep_equipment/,NEW,
+Inflation escalation,escalation/,NEW,
+"Permits: HP, Long Beach, Pasadena",city_permits/city_permit_fees_v2.csv,NEW/VERIFIED,"Downey, Whittier, Bell Gardens, Cudahy, Bellflower, South Gate still unverified"
+School fees,school_fees/school_fees_v2.csv,PARTIAL,"Downey, Montebello, ABC, Bellflower, Whittier Union amount NOT FOUND"
+Utilities,utility_fees/utility_fees_v2.csv,PARTIAL,"SCE Rule 15 $3,084 found; water/sewer fees mostly NOT FOUND"
+Still not covered,-,GAP,"Drywall/paint/insulation unit costs by trade (price book only), landscaping/irrigation, pool, solar battery, fire-department plan check fees, LADBS fees (city of LA), Title 24 consultant, abatement removal, utility trenching by utility, hillside grading fees, expediter fees"

@@ -1,0 +1,4 @@
+# site_work/
+site_work_unit_costs.csv: grading, haul, trenching, sewer lateral, water, temp power, demo, silt fence, driveway, survey, soils report, cleaning + carried hillside/utilities rows. existing_temp_facilities_summary.csv: min/median/max of the existing LA porta-potty, dumpster, temp fence and equipment rows (not duplicated). site_work_rules.csv: trigger + quantity rule per item, labeled cited vs heuristic. Gaps: LA County road/encroachment permit, gravel-bag BMPs, SCE upgrade fee (needs quotes).
+
+Rules: every value has a URL, publisher, access date (2026-12-12 unless noted) and data date. Rows marked "carried forward" come from the existing BidCheck data (bidcheck-vercel/data or sbir/estimator/pricebook) and keep their original sources; they are summarized, not duplicated. "needs a quote" / "NOT FOUND" means no cited value was found. Built by build1.py / build2.py in this folder (offline; no repo or app code touched).

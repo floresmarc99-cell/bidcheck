@@ -317,7 +317,7 @@
       <tr>
         <td>{{ line.item }}</td>
         <td>{{ ref.item }}<br><small class="muted">{{ ref.spec }}</small></td>
-        <td class="num">{% if ref.no_price %}no price found{% else %}{{ ref.avg }} {{ ref.unit }}{% endif %}</td>
+        <td class="num">{% if ref.no_price %}no price found{% else %}{{ ref.avg }} {{ ref.unit }}{% if ref.basis and ref.basis != 'national' %}<br><small class="muted">{{ ref.basis }}. National fallback {{ ref.national_avg }} {{ ref.national_unit }}.</small>{% endif %}{% endif %}</td>
         <td class="num">{% if ref.no_price %}—{% else %}{{ ref.low }}–{{ ref.high }}{% endif %}</td>
         <td>{{ ref.sources_count }}{% if ref.single_source %} <span class="badge warn">single source</span>{% endif %}{% if ref.no_price %} <span class="badge warn">no price found</span>{% endif %}{% if ref.stale %} <span class="badge warn">older than 90 days</span>{% endif %}<br><small class="muted">Checked {{ ref.date_checked or "date not on the row" }}{% if ref.age_days is not none %} ({{ ref.age_days }} days){% endif %}. Not used as this line's price.</small></td>
       </tr>

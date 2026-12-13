@@ -1,0 +1,4 @@
+item,low,high,unit,publisher,source_url,quote,data_date,accessed,notes
+Mobilization line item,2,5,% of contract value,Vertigraph (estimating glossary),https://www.vertigraph.com/learn/glossary/mobilization,usually bid as a lump-sum line item or as a percentage (2-5%) of the contract value,2026,2026-12-12,Generic; overlaps general conditions.
+Equipment delivery (trencher example),120,120,USD each way + 3.25/loaded mile,Sunbelt Rentals 2024 FL price sheet,https://careersourcebfv.com/wp-content/uploads/2024/11/Attachment-B-Price-Sheet-Sunbelt-Rentals-Inc.pdf,120 Each Way + 3.25 Per Loaded Mile,Nov 2024,2026-12-12,Not LA.
+Multi-address job: per-site remobilization,,,,HEURISTIC,,,,2026-12-12,"One setup per address (toilet delivery, fence install minimum, equipment delivery) from site_work/equipment rows; no cited % found."

@@ -85,6 +85,7 @@ from app.gapfill import (
     school_amount,
     school_fees,
 )
+from app.costbook import nahb_markup, reprice_samples
 from app.factors import (
     NEXT_PPI_RELEASE,
     PPI_NOTE,
@@ -1863,6 +1864,8 @@ def prices(request: Request):
         ppi_note=PPI_NOTE, ppi_next=NEXT_PPI_RELEASE, ppi_schedule=PPI_SCHEDULE,
         ppi_month=trends[0]["latest_month"] if trends else "",
         ppi_preliminary=trends[0].get("latest_preliminary") if trends else "",
+        nahb=nahb_markup(),
+        sample_jobs=reprice_samples(),
     )
 
 
