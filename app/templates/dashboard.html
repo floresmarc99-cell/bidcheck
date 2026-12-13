@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="cardgrid tilt-cards">
+  <article class="stat">Draft<strong class="pop-num">{{ summary.draft }}</strong></article>
+  <article class="stat">Sent<strong class="pop-num">{{ summary.sent }}</strong></article>
+  <article class="stat">Won<strong class="pop-num">{{ summary.won }}</strong></article>
+  <article class="stat">Lost<strong class="pop-num">{{ summary.lost }}</strong></article>
+</section>
+<section class="card" id="accuracy">
+  <h2>Accuracy</h2>
+  {% if accuracy.jobs %}
+    <p>Median absolute error <strong class="pop-num">{{ accuracy.overall_text }}</strong> across {{ accuracy.jobs }} completed job{% if accuracy.jobs != 1 %}s{% endif %}.</p>
+    {% if accuracy.by_trade %}
+    <ul>
+      {% for row in accuracy.by_trade %}
+      <li>{{ row.label }}: {{ row.abs_text }} median absolute error, {{ row.jobs }} job{% if row.jobs != 1 %}s{% endif %}. Bidcheck runs {{ row.direction }}.</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% if accuracy.runs_low %}<p>Bidcheck runs low on {{ accuracy.runs_low|join(', ') }}.</p>{% endif %}
+    {% if accuracy.runs_high %}<p>Bidcheck runs high on {{ accuracy.runs_high|join(', ') }}.</p>{% endif %}
+  {% elif accuracy.completed %}
+    <p>{{ accuracy.completed }} job{% if accuracy.completed != 1 %}s are{% else %} is{% endif %} marked complete, and none of them have a full estimate to compare.</p>
+  {% else %}
+    <p>No completed jobs with final costs yet. Mark a job complete on its Actuals tab.</p>
+  {% endif %}
+</section>
+<p class="noprint" style="margin-top:16px"><a class="btn" href="/jobs/new">New bid check</a></p>
+{% include "trends_card.html" %}
+<h2>Recent jobs</h2>
+{% if jobs %}
+<div class="table-wrap">
+<table>
+  <tr><th>Job</th><th>Status</th><th>Total</th><th>$/sf</th><th>Date</th></tr>
+  {% for job in jobs[:6] %}
+  <tr>
+    <td><a href="/jobs/{{ job.id }}">{{ job.name }}</a>{% if job.demo %} <span class="pill">DEMO</span>{% endif %}</td>
+    <td><span class="pill {{ job.status }}">{{ status_label(job.status) }}</span></td>
+    <td class="num pop-num">{% if job.bid_cents is not none %}{{ money(job.bid_cents) }}{% else %}Not calculated{% endif %}</td>
+    <td class="num pop-num">{% if job.psf is not none %}${{ "%.0f"|format(job.psf) }}{% else %}—{% endif %}</td>
+    <td>{{ job.created }}</td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+{% else %}
+<section class="empty">
+  <h2>No jobs yet</h2>
+  <p>Start a bid check from a plan PDF or an estimate.</p>
+  <p><a class="btn" href="/jobs/new">New bid check</a></p>
+</section>
+{% endif %}
+{% endblock %}

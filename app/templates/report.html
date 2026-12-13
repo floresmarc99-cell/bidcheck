@@ -1,0 +1,715 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="job-tabs" data-estimate>
+  <p class="muted">{{ job.kind }} · {% if job.trade %}{{ job.trade }}{% else %}full estimate{% endif %}{% if job.demo %} · DEMO, not a real job{% endif %}</p>
+  <nav class="tabs">
+    <a href="#overview">Overview</a>
+    <a href="#takeoff">Takeoff</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#profit">Profit</a>
+    <a href="#actuals">Actuals</a>
+    <a href="#quotes">Sub quotes</a>
+    <a href="#checklist">Checklist</a>
+    <a href="#permits">Permits</a>
+    <a href="#code">Code</a>
+    <a href="#contract">Contract check</a>
+    <a href="#proposal">Client Proposal</a>
+  </nav>
+
+  <section id="overview" class="tab-panel">
+    <div class="cardgrid">
+      <div class="card">Priced direct<strong class="pop-num">{{ card.priced }}</strong></div>
+      <div class="card">Suggested bid<strong class="pop-num">{{ card.bid }}</strong></div>
+      <div class="card">Gross profit<strong class="pop-num">{{ card.profit }}</strong><span class="pop-num">{{ card.margin }}</span></div>
+      <div class="card">Dollars at risk<strong class="pop-num">{{ card.risk }}</strong></div>
+    </div>
+    <section id="scope">
+      <h2>Scope of work</h2>
+      {% set identified = plan_pages | selectattr('sheet') | list %}
+      {% set named = [] %}
+      {% for page in plan_pages %}
+        {% if page.sheet and 'page ' not in page.sheet %}{% set _ = named.append(page) %}{% endif %}
+      {% endfor %}
+      {% if plan_pages %}
+        <p>{{ named|length }} of {{ plan_pages|length }} sheets identified from the title block{% if scope.ocr %}. The cover was read with OCR{% endif %}.</p>
+        <div class="sheet-stack" aria-label="Plan sheets">
+          {% for page in plan_pages[:8] %}
+          <article class="stack-card">
+            <strong>{{ page.sheet or "Sheet" }}</strong>
+            <span class="muted">{{ page.title or "" }}</span>
+          </article>
+          {% endfor %}
+        </div>
+      {% endif %}
+      {% if scope and (scope.occupancy or scope.construction_type or scope.climate_zone or scope.get('items')) %}
+        <p>
+          {% if scope.occupancy %}Occupancy {{ scope.occupancy }}.{% endif %}
+          {% if scope.construction_type %}Construction {{ scope.construction_type }}.{% endif %}
+          {% if scope.climate_zone %}Climate zone {{ scope.climate_zone }}.{% endif %}
+          {% if scope.sprinklers %}Sprinklers {{ scope.sprinklers }}.{% endif %}
+          {% if scope.as_built %}This scope includes legalize or as-built work. Those lines are tagged as-built so pricing can keep them separate.{% endif %}
+        </p>
+        {% if scope.get('items') %}
+        <div class="table-wrap">
+        <table>
+          <tr><th>Work</th><th>Area</th><th>Kind</th></tr>
+          {% for item in scope.get('items') %}
+          <tr>
+            <td>{{ item.description }}</td>
+            <td class="num">{% if item.area is not none %}{{ item.area }} sf{% else %}—{% endif %}</td>
+            <td>{{ item.kind }}</td>
+          </tr>
+          {% endfor %}
+        </table>
+        </div>
+        {% endif %}
+      {% else %}
+        <p class="empty">No scope block was read from this plan. You can type one below.</p>
+      {% endif %}
+      <form method="post" action="/jobs/{{ job.id }}/scope" class="noprint">
+        <label>Occupancy <input name="occupancy" value="{{ scope.occupancy or '' }}"></label>
+        <label>Construction type <input name="construction_type" value="{{ scope.construction_type or '' }}"></label>
+        <label>Climate zone <input name="climate_zone" value="{{ scope.climate_zone or '' }}"></label>
+        <label>Scope lines, one per line: kind | area | description
+          <textarea name="items" rows="5">{% for item in scope.get('items') or [] %}{{ item.kind }} | {{ item.area if item.area is not none else '' }} | {{ item.description }}
+{% endfor %}</textarea>
+        </label>
+        <button type="submit">Save scope</button>
+      </form>
+    </section>
+    <section id="duration">
+      <h2>Duration and general conditions</h2>
+      <p>{{ duration.note }}</p>
+      {% if duration.weeks is not none %}
+        <p>Cited hours {{ duration.hours }}. Crew {{ duration.crew }}. Estimated duration <strong>{{ "%.2f"|format(duration.weeks) }} weeks</strong>.</p>
+      {% endif %}
+      {% if extras.benefits %}
+        <p>Benefits toggle is on: {{ labor_extras.benefits_pct }}% of wages, national ECEC, not your burden. Not written into the line.</p>
+      {% endif %}
+      {% if extras.gl %}
+        <p>General liability toggle is on: {{ labor_extras.gl_low_pct }}%–{{ labor_extras.gl_high_pct }}% of receipts, cost guide (not official). No single rate is filled in.</p>
+      {% endif %}
+      <form method="post" action="/jobs/{{ job.id }}/conditions" class="noprint">
+        <label>Crew size <input name="crew_size" value="{{ extras.crew_size }}" inputmode="numeric"></label>
+        <label><input type="checkbox" name="potty" value="1" {% if extras.gc.potty %}checked{% endif %}> Porta-potty, $168.98 per month (All Site Rentals)</label>
+        <label>Dumpster swaps, 10 yd at $753 (L.A Dumpster) <input name="dumpster_swaps" value="{{ extras.gc.dumpster_swaps or '' }}" inputmode="numeric"></label>
+        <label>Temp fence, feet, at $4.50 per ft per month (Atwins, Port of LA bid) <input name="fence_ft" value="{{ extras.gc.fence_ft or '' }}" inputmode="decimal"></label>
+        <label>Supervision, your $ per week <input name="supervision_rate" value="{{ extras.gc.supervision_rate or '' }}" inputmode="decimal" placeholder="blank = not priced"></label>
+        <label><input type="checkbox" name="benefits" value="1" {% if extras.benefits %}checked{% endif %}> Show ECEC benefits %</label>
+        <label><input type="checkbox" name="gl" value="1" {% if extras.gl %}checked{% endif %}> Show GL insurance range</label>
+        <button type="submit">Update duration</button>
+      </form>
+      {% if general_conditions.lines %}
+      <div class="table-wrap">
+      <table>
+        <tr><th>Item</th><th>Amount</th><th>How</th></tr>
+        {% for line in general_conditions.lines %}
+        <tr>
+          <td>{{ line.item }} {% if line.label %}<span class="badge">{{ line.label }}</span>{% endif %}</td>
+          <td class="num">{% if line.amount is not none %}${{ line.amount }}{% else %}—{% endif %}</td>
+          <td>{{ line.formula }} {% if line.url %}<a href="{{ line.url }}">{{ line.seller }}</a>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </table>
+      </div>
+      {% endif %}
+    </section>
+    <h3>Top lines to verify</h3>
+    <ol>
+    {% for line in card.top %}
+      <li>{{ line.item }} — {{ line.price_label or line.bucket }} {% if line.direct_cents %}{{ money(line.direct_cents) }}{% else %}dollar impact not priced{% endif %}</li>
+    {% else %}
+      <li>No lines on this job yet.</li>
+    {% endfor %}
+    </ol>
+    <h3>Price validity</h3>
+    <p>Client proposal says price valid through <strong>{{ job.valid_through }}</strong>.</p>
+    {% for warning in warnings %}
+      <p class="warn">{{ warning }}</p>
+    {% else %}
+      <p>No cited price on this view is older than the validity window.</p>
+    {% endfor %}
+    {% if review %}
+    <h3>Import check</h3>
+    <p>Lines add to {{ money(review.line_total_cents) }}. Stated total {{ money(review.stated_cents) }}. Difference {{ money(review.difference_cents) }}.</p>
+    <ul>{% for flag in review.flags %}<li>{{ flag.detail }}</li>{% endfor %}</ul>
+    {% endif %}
+    <details class="job-actions noprint">
+      <summary>Job actions</summary>
+      <div class="menu">
+        <a href="/jobs/{{ job.id }}/proposal">Client proposal</a>
+        <a href="/jobs/{{ job.id }}/proposal.pdf">Client PDF</a>
+        <a href="/jobs/{{ job.id }}.csv">CSV</a>
+        <a href="/jobs/{{ job.id }}/contractor.pdf">Contractor PDF</a>
+        <a href="/jobs/{{ job.id }}/compare">Both views</a>
+      </div>
+    </details>
+    <form method="post" action="/jobs/{{ job.id }}/settings" class="noprint">
+      <h3>Job</h3>
+      <label>Name <input name="name" value="{{ job.name }}"></label>
+      <label>Trade
+        <select name="trade">
+          <option value="">Full estimate</option>
+          {% for trade in ["framing", "drywall", "concrete", "flooring"] %}
+            <option {% if job.trade == trade %}selected{% endif %}>{{ trade }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Project type
+        <select name="project_type">
+          {% for item in ["", "new_build", "remodel", "addition", "adu"] %}
+            <option value="{{ item }}" {% if job.project_type == item %}selected{% endif %}>{{ item or "unset" }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Area tier <input name="area_tier" value="{{ job.area_tier or '' }}" placeholder="green_addition, yd_adu"></label>
+      <label>Square feet <input name="sqft" value="{{ job.sqft or '' }}"></label>
+      <label>City <input name="city" value="{{ job.city or '' }}" placeholder="blank = unincorporated LA County"></label>
+      <label>Price valid through <input type="date" name="valid_through" value="{{ job.valid_through }}"></label>
+      <label>Status
+        {% set current = 'draft' if job.status in ['pending', 'draft', ''] else job.status %}
+        <select name="status" data-initial="{{ current }}">
+          {% for item in ["draft", "sent", "won", "lost"] %}
+            <option value="{{ item }}" {% if current == item %}selected{% endif %}>{{ status_label(item) }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label><input type="checkbox" name="fire_zone" value="1" {% if job.fire_zone %}checked{% endif %}> Fire zone / WUI</label>
+      <label><input type="checkbox" name="acknowledge" value="1" {% if job.acknowledge %}checked{% endif %}> Use the recomputed total, not a mismatched stated total</label>
+      <label><input type="checkbox" name="use_waterfall" value="1" {% if job.use_waterfall %}checked{% endif %}> Use the waterfall as the bid</label>
+      <button type="submit">Update job</button>
+    </form>
+    {% if job.kind == 'takeoff' %}
+      <form method="post" action="/jobs/{{ job.id }}/reference" class="noprint"><button type="submit" class="quiet">Load author reference (not contractor data)</button></form>
+      <form method="post" action="/jobs/{{ job.id }}/baseline" class="noprint"><button type="submit" class="quiet">Run plain model baseline</button></form>
+    {% endif %}
+    <p class="noprint"><a href="#actuals">Enter final costs on the Actuals tab.</a></p>
+    {% if realized %}
+      <p>Actual {{ money(realized.actual_cents) }}. Realized margin {{ "%.1f"|format(realized.margin * 100) }}% against the bid.</p>
+    {% endif %}
+    <form method="post" action="/jobs/{{ job.id }}/delete" class="noprint" onsubmit="return confirm('Delete this job?')">
+      <button type="submit" class="danger">Delete job</button>
+    </form>
+  </section>
+
+  <section id="takeoff" class="tab-panel">
+    <h2>Lines</h2>
+    {% if lines %}
+    <div class="table-wrap">
+    <table>
+      <tr><th>Item</th><th>Qty</th><th>Bucket</th><th>Material</th><th>Labor</th><th>Direct</th><th>Where</th></tr>
+      {% for line in lines %}
+      <tr>
+        <td>{{ line.item }}{% if line.scope_tag %} <span class="badge">{{ line.scope_tag }}</span>{% endif %}<br><small>{{ line.derivation }}</small>
+          {% if line.reason %}<br><strong>{{ line.reason }}</strong>{% endif %}
+          {% if line.waste_note %}<br><small>{{ line.waste_note }}</small>{% endif %}
+        </td>
+        <td class="num">{% if line.quantity is not none %}{{ "%.2f"|format(line.quantity) }} {{ line.unit }}{% else %}—{% endif %}
+          {% if line.qty_low is not none and line.qty_high is not none and line.qty_low != line.qty_high %}
+            <br><small>{{ "%.2f"|format(line.qty_low) }}–{{ "%.2f"|format(line.qty_high) }}</small>
+          {% endif %}
+        </td>
+        <td class="bucket {{ line.bucket }}">{{ line.bucket }}</td>
+        <td>
+          {% if line.material_cents is not none %}{{ money(line.material_cents) }}<br>{% endif %}
+          <small>{{ line.price_label }}</small>
+          {% if line.invoice_price %}
+            <br><small>{{ line.invoice_price.age_label }}</small>
+            {% if line.invoice_price.public_price %}<br><small>Public price {{ line.invoice_price.public_price }} {{ line.invoice_price.public_unit }}</small>{% endif %}
+          {% endif %}
+          {% if line.price_record and line.price_record.source_url %}
+            <br><a class="learn" href="{{ line.price_record.source_url }}">See source <span class="arrow" aria-hidden="true"></span></a> {{ line.price_record.source_name }}
+            <br><small>{{ line.price_record.price_date or line.price_record.date_retrieved }}{% if line.price_record.price_date and is_stale(line.price_record, today) %} <span class="stale">stale</span>{% endif %}</small>
+          {% endif %}
+          {% if line.alternates %}
+            <form method="post" action="/jobs/{{ job.id }}/price" class="noprint">
+              <input type="hidden" name="code" value="{{ line.code }}">
+              {% for alt in line.alternates %}
+                <label><input type="radio" name="record_id" value="{{ alt.id }}"> {{ alt.item }} ${{ "%.2f"|format(alt.price) }}</label>
+              {% endfor %}
+              <label>Your price <input name="your_price" placeholder="overrides the cited price"></label>
+              <label><input type="checkbox" name="labor_out" value="1"> Leave labor out</label>
+              <label><input type="checkbox" name="exclude" value="1"> Exclude the whole line</label>
+              <button type="submit">Use this price</button>
+            </form>
+          {% elif line.kind == 'assembly' or line.kind == 'unknown_scope' %}
+            <form method="post" action="/jobs/{{ job.id }}/price" class="noprint">
+              <input type="hidden" name="code" value="{{ line.code }}">
+              <label>Your price <input name="your_price"></label>
+              <label>Production, units per hour <input name="production" placeholder="contractor input"></label>
+              <label>Your wage $/hr <input name="wage"></label>
+              <label>Waste % <input name="waste"></label>
+              <label><input type="checkbox" name="labor_out" value="1"> Leave labor out</label>
+              <label><input type="checkbox" name="exclude" value="1"> Exclude the whole line</label>
+              <button type="submit">Save</button>
+            </form>
+          {% endif %}
+          {% if line.labor_note %}<br><small>{{ line.labor_note }}</small>{% endif %}
+          {% if line.labor_cents is not none %}<br>Labor {{ money(line.labor_cents) }}{% if line.labor_hours %} ({{ "%.2f"|format(line.labor_hours) }} h){% endif %}{% endif %}
+        </td>
+        <td>{{ line.equipment }} / {{ line.sub }}</td>
+        <td class="num">{% if line.direct_cents %}{{ money(line.direct_cents) }}{% elif line.kind == 'measurement' %}measurement{% else %}needs price{% endif %}</td>
+        <td>{% if line.sheet %}{{ line.sheet }} p.{{ line.page }}{% endif %}
+          {% if line.crop %}<br><img class="crop" src="{{ line.crop }}" alt="Crop from {{ line.sheet }}">{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+    </div>
+    {% else %}
+    <section class="empty"><h2>No takeoff lines</h2><p>This job has no measured lines. Nothing was priced.</p></section>
+    {% endif %}
+    <h2>Waste, tax, and labor reference</h2>
+    {% with back='takeoff' %}{% include "line_factors.html" %}{% endwith %}
+    <h2>Conflicts</h2>
+    {% for conflict in conflicts %}
+      <article class="card">
+        <h3>{{ conflict.kind }}</h3>
+        <p>{{ conflict.summary }}</p>
+        <ul>
+        {% for src in conflict.sources %}
+          <li>{{ src.sheet }} p.{{ src.page }} — {{ src.quote }}
+            {% if src.crop %}<br><img class="crop" src="{{ src.crop }}" alt="Crop">{% endif %}
+          </li>
+        {% endfor %}
+        </ul>
+        <p><strong>RFI.</strong> {{ conflict.rfi }}</p>
+      </article>
+    {% else %}
+      <p>No conflict rule fired on this set.</p>
+    {% endfor %}
+    {% for note in notes %}<p>{{ note }}</p>{% endfor %}
+  </section>
+
+  <section id="pricing" class="tab-panel">
+    <h2>Per square foot</h2>
+    <p>This check does not build the estimate. Square feet: {{ job.sqft or "not set" }}.</p>
+    {% if sanity.psf is not none %}
+      <p>This bid works out to <strong class="pop-num">${{ "%.2f"|format(sanity.psf) }}</strong> / sq ft. <strong>{{ sanity.flag }}</strong>. {{ sanity.reason }}</p>
+    {% else %}
+      <p class="empty">No bid per square foot yet. The bid is missing, or square feet are not set.</p>
+    {% endif %}
+    {% if published %}
+      <p>Published range in use unless your history overrides it: {{ published.publisher }}, {{ published.label }}, ${{ published.low|int }}–${{ published.high|int }}{% if published.high_open %}+{% endif %} / sq ft.
+        <a href="{{ published.source_url }}">{{ published.publisher }}</a>, published {{ published.published_date }}{% if published.modified_date %}, page modified {{ published.modified_date }}{% endif %}.
+        {% if is_stale(published, today) %}<span class="stale">Older than 30 days.</span>{% endif %}
+        Contractor-published ballpark, not an official index.
+      </p>
+    {% endif %}
+    {% if sanity.history %}
+      <p class="warn">Your history overrides the published range: ${{ "%.0f"|format(sanity.history.low) }}–${{ "%.0f"|format(sanity.history.high) }} / sq ft from {{ sanity.history.n }} won {{ job.project_type }} jobs. {{ sanity.history.label }}.</p>
+    {% endif %}
+    {% if review and review.sanity.psf %}
+      <p>Recomputed total is ${{ "%.2f"|format(review.sanity.psf) }} / sq ft. {{ review.sanity.flag }}. {{ review.sanity.reason }}</p>
+    {% endif %}
+    <h2>Material price book</h2>
+    <p>Reference only. A listed average is not written onto the line. If nothing was found, the line stays unpriced.</p>
+    {% set matched = [] %}
+    {% for line in lines %}
+      {% if line.material_ref %}{% set _ = matched.append(line) %}{% endif %}
+    {% endfor %}
+    {% if matched %}
+    <div class="table-wrap">
+    <table>
+      <tr><th>Takeoff line</th><th>Price book item</th><th>Cited average</th><th>Low–high</th><th>Sources</th></tr>
+      {% for line in matched %}
+      {% set ref = line.material_ref %}
+      <tr>
+        <td>{{ line.item }}</td>
+        <td>{{ ref.item }}<br><small class="muted">{{ ref.spec }}</small></td>
+        <td class="num">{% if ref.no_price %}no price found{% else %}{{ ref.avg }} {{ ref.unit }}{% endif %}</td>
+        <td class="num">{% if ref.no_price %}—{% else %}{{ ref.low }}–{{ ref.high }}{% endif %}</td>
+        <td>{{ ref.sources_count }}{% if ref.single_source %} <span class="badge warn">single source</span>{% endif %}{% if ref.no_price %} <span class="badge warn">no price found</span>{% endif %}{% if ref.stale %} <span class="badge warn">older than 90 days</span>{% endif %}<br><small class="muted">Checked {{ ref.date_checked or "date not on the row" }}{% if ref.age_days is not none %} ({{ ref.age_days }} days){% endif %}. Not used as this line's price.</small></td>
+      </tr>
+      {% endfor %}
+    </table>
+    </div>
+    {% else %}
+    <p class="empty">No takeoff line matches a material price book item.</p>
+    {% endif %}
+    {% set invoiced = [] %}
+    {% for line in lines %}
+      {% if line.invoice_price %}{% set _ = invoiced.append(line) %}{% endif %}
+    {% endfor %}
+    {% if invoiced %}
+    <h2>Your invoice prices</h2>
+    <p>Your latest invoice price is used ahead of the public price when the units match. It stays off the client proposal.</p>
+    <div class="table-wrap">
+    <table>
+      <tr><th>Line</th><th>Your invoice</th><th>Age</th><th>Public price</th><th>On this line</th></tr>
+      {% for line in invoiced %}
+      {% set inv = line.invoice_price %}
+      <tr>
+        <td>{{ line.item }}</td>
+        <td>{{ inv.label }}<br>{{ money(inv.unit_price_cents) }} / {{ inv.unit }}</td>
+        <td>{{ inv.age_label }}{% if inv.age_days is not none and inv.age_days > 30 %} <span class="stale">older than 30 days</span>{% endif %}</td>
+        <td>{% if inv.public_price %}{{ inv.public_price }} {{ inv.public_unit }}<br><small class="muted">{{ inv.public_label }}</small>{% else %}No public price{% endif %}</td>
+        <td>{% if inv.used %}Used as the unit price{% else %}Shown beside the line. The units differ, or a price was typed on the line.{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    </div>
+    {% endif %}
+    <h2>Waste, tax, and labor reference</h2>
+    {% with back='pricing' %}{% include "line_factors.html" %}{% endwith %}
+    <section id="reprice">
+      <h2>Reprice at today's prices</h2>
+      <p>Compares each line that already has a material dollar amount with the current price-book average. Lines without a saved price or a current average are left out.</p>
+      <form method="post" action="/jobs/{{ job.id }}/reprice" class="noprint"><button type="submit">Reprice at today's prices</button></form>
+      {% if reprice and reprice.lines %}
+        <p>Saved material dollars {{ money(reprice.saved_cents) }}. At current averages {{ money(reprice.current_cents) }}. Change {{ money(reprice.delta_cents) }} ({{ reprice.pct }}%). Snapshot {{ reprice.at }}.</p>
+        <div class="table-wrap">
+        <table>
+          <tr><th>Line</th><th>Saved</th><th>Today</th><th>Change</th></tr>
+          {% for row in reprice.lines %}
+          <tr>
+            <td>{{ row.item }}</td>
+            <td class="num">{{ money(row.saved_cents) }}</td>
+            <td class="num">{{ money(row.current_cents) }}</td>
+            <td class="num">{{ money(row.delta_cents) }} ({{ row.pct }}%)</td>
+          </tr>
+          {% endfor %}
+        </table>
+        </div>
+      {% else %}
+        <p class="empty">No reprice snapshot yet.</p>
+      {% endif %}
+    </section>
+  </section>
+
+  <section id="profit" class="tab-panel">
+    <h2>Cost to bid</h2>
+    {% if percents_set %}
+    <p>Overhead, contingency, and profit are the percentages on Bid Defaults. They are not a published rate.</p>
+    {% else %}
+    <p>Your percentages are blank until you type them in Settings. They are not a published rate.</p>
+    {% endif %}
+    {% if waterfall %}
+      <div class="table-wrap">
+      <table>
+        <tr><td>Direct</td><td class="num">{{ money(waterfall.direct_cents) }}</td></tr>
+        <tr><td>Overhead (yours)</td><td class="num">{{ money(waterfall.overhead_cents) }}</td></tr>
+        <tr><td>Break-even bid (direct + overhead)</td><td class="num">{{ money(waterfall.breakeven_cents) }}</td></tr>
+        <tr><td>Contingency (yours)</td><td class="num">{{ money(waterfall.contingency_cents) }}</td></tr>
+        <tr><td>Profit / markup (yours)</td><td class="num">{{ money(waterfall.profit_cents) }}</td></tr>
+        <tr><td>Bid at target margin</td><td class="num pop-num">{{ money(waterfall.bid_cents) }}</td></tr>
+        <tr><td>Gross profit</td><td class="num">{{ money(waterfall.gross_profit_cents) }}</td></tr>
+        <tr><td>Margin</td><td class="num">{% if waterfall.margin is not none %}{{ "%.1f"|format(waterfall.margin * 100) }}%{% endif %}</td></tr>
+      </table>
+      </div>
+      {% if not job.use_waterfall and job.kind == 'import' %}
+        <p>This waterfall is a preview on the lines that are not named contingency. The active bid is still the sum of the imported lines, until you check “use the waterfall as the bid.”</p>
+      {% endif %}
+    {% else %}
+      <p class="empty">Waterfall waits for overhead, contingency, and profit.</p>
+    {% endif %}
+    {% if guard %}
+      <p>Bid {{ money(guard.bid_cents) }} for {{ "%.1f"|format(guard.margin_if_likely * 100) }}% margin; if the flagged lines go the wrong way you'd still make {{ "%.1f"|format(guard.margin_if_high * 100) }}%.</p>
+    {% elif blockers %}
+      <p>A protected bid is not computed. Unpriced lines sit outside any dollar range.</p>
+    {% endif %}
+  </section>
+
+  <section id="checklist" class="tab-panel">
+    <h2>Missed-scope checklist</h2>
+    <p>Unchecked items are not in the estimate. Include does not add dollars. Exclude is written into the client proposal.</p>
+    {% for item in checklist %}
+      <article class="card">
+        <strong>{{ item.label }}</strong>
+        <p>{{ item.detail }}</p>
+        {% if item.state == 'open' %}
+          <p class="warn">Not in estimate: include / exclude (state in proposal exclusions).</p>
+        {% elif item.state == 'include' %}
+          <p>Marked included. No dollars were added.</p>
+        {% else %}
+          <p>Excluded. It will show on the client proposal.</p>
+        {% endif %}
+        <form method="post" action="/jobs/{{ job.id }}/checklist" class="noprint">
+          <input type="hidden" name="item_id" value="{{ item.id }}">
+          <button name="state" value="include" type="submit" class="quiet">Include</button>
+          <button name="state" value="exclude" type="submit" class="quiet">Exclude</button>
+          <button name="state" value="open" type="submit" class="quiet">Clear</button>
+        </form>
+      </article>
+    {% else %}
+      <p class="empty">Pick a project type to load the checklist.</p>
+    {% endfor %}
+  </section>
+
+  <section id="permits" class="tab-panel">
+    <h2>Permit fees</h2>
+    <p>Unincorporated LA County is the default. Norwalk uses only the FY26-27 bands quoted in the gap-fill file.</p>
+    <p>{{ permits.table_note }} {{ permits.dapts }}</p>
+    {% if permits.band %}
+      <p class="warn">Cited estimate band for the valuation fees: {{ money(permits.band.low_cents) }} (energy only) to {{ money(permits.band.high_cents) }} (energy and disabled access). The figure used in this bid is the column you select, plus any trade counts and optional lines you turn on.</p>
+    {% endif %}
+    <form method="post" action="/jobs/{{ job.id }}/permits" class="noprint">
+      <label>City
+        <select name="permit_city">
+          <option value="la_county" {% if (permit_inputs.permit_city or 'la_county') == 'la_county' %}selected{% endif %}>Unincorporated LA County</option>
+          <option value="norwalk" {% if permit_inputs.permit_city == 'norwalk' %}selected{% endif %}>Norwalk</option>
+        </select>
+      </label>
+      <label>School district
+        <select name="school_district">
+          <option value="">None</option>
+          {% for fee in schools %}
+          <option value="{{ fee.district }}" {% if permit_inputs.school_district == fee.district %}selected{% endif %}>{{ fee.district }}{% if fee.not_found %} — not found{% else %} ${{ fee.rate }}/sf{% endif %}{% if fee.exempt_sf %}, exempt at or under {{ fee.exempt_sf }} sf{% endif %} — confirm</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Permit valuation, dollars
+        <input name="valuation" inputmode="decimal" value="{% if permits.valuation is not none %}{{ permits.valuation }}{% endif %}">
+      </label>
+      <p class="muted">Defaults to this job's bid before permit fees are added. The County plan check engineer sets the official valuation. The County's own $/sf guide sheet was not found.</p>
+      <label><input type="radio" name="column" value="energy_da" {% if permits.column == 'energy_da' %}checked{% endif %}> Energy and disabled access</label>
+      <label><input type="radio" name="column" value="energy" {% if permits.column == 'energy' %}checked{% endif %}> Energy only</label>
+      <label>Electrical branch circuits <input name="circuits" inputmode="numeric" value="{{ permit_inputs.circuits or '' }}"></label>
+      <label>Plumbing fixtures <input name="fixtures" inputmode="numeric" value="{{ permit_inputs.fixtures or '' }}"></label>
+      <label>Air registers <input name="registers" inputmode="numeric" value="{{ permit_inputs.registers or '' }}"></label>
+      <label>Conditioned square feet <input name="conditioned_sf" inputmode="decimal" value="{{ permit_inputs.conditioned_sf or '' }}"></label>
+      <p class="muted">Leave the counts blank and those permits are not priced. Counts are not guessed. Job square feet: {{ job.sqft or "not set" }}.</p>
+      <h3>Optional, off until you confirm the parcel</h3>
+      {% set t = permit_inputs.toggles or {} %}
+      <label><input type="checkbox" name="school" value="1" {% if t.school %}checked{% endif %}> AVUHSD school fee. Confirm it applies to this parcel. Only additions over 500 sf, then on the whole square footage.</label>
+      <label><input type="checkbox" name="fire" value="1" {% if t.fire %}checked{% endif %}> County Fire plan review and inspection. Confirm it applies to this parcel.</label>
+      <label><input type="checkbox" name="fire_developer" value="1" {% if t.fire_developer %}checked{% endif %}> Fire developer fee, Antelope Valley. Confirm it applies to this parcel.</label>
+      <label>Existing structure, square feet <input name="existing_sf" inputmode="decimal" value="{{ permit_inputs.existing_sf or '' }}"></label>
+      <label><input type="checkbox" name="fuel_mod" value="1" {% if t.fuel_mod %}checked{% endif %}> Fuel modification. Confirm it applies to this parcel. Only when the addition is 50% or more of the existing structure.</label>
+      <label><input type="checkbox" name="planning_zcr" value="1" {% if t.planning_zcr %}checked{% endif %}> Regional Planning, zoning conformance review. Confirm it applies to this parcel.</label>
+      <label><input type="checkbox" name="planning_spr" value="1" {% if t.planning_spr %}checked{% endif %}> Regional Planning, residential site plan review. Confirm it applies to this parcel.</label>
+      <h3>Work without a permit</h3>
+      <label><input type="checkbox" name="la_penalty" value="1" {% if t.la_penalty %}checked{% endif %}> LA County investigation fee: equal to the permit fees, minimum $504.47. Confirm.</label>
+      <label><input type="checkbox" name="norwalk_penalty" value="1" {% if t.norwalk_penalty %}checked{% endif %}> Norwalk investigation fee: equal to the building permit fee, in addition. Confirm.</label>
+      <label><input type="checkbox" name="norwalk_mep" value="1" {% if t.norwalk_mep %}checked{% endif %}> Norwalk plumbing, electrical, and mechanical, each 10% of the building permit fee.</label>
+      <h3>Utility fees</h3>
+      <p class="muted">Each one stays off until you turn it on. Confirm for parcel. Actual-cost notes have no fixed fee.</p>
+      {% for option in utilities %}
+      <label><input type="checkbox" name="{{ option.key }}" value="1" {% if t[option.key] %}checked{% endif %}>
+        {{ option.utility }}: {{ option.item }}{% if option.fixed %} — ${{ option.amount }} {{ option.unit }}{% else %} — {{ option.amount }}, no fixed fee{% endif %}.
+        <span class="badge">confirm for parcel</span>
+        {% if option.url %}<a href="{{ option.url }}">source</a>{% endif %}
+      </label>
+      {% endfor %}
+      <button type="submit">Update permit fees</button>
+    </form>
+    {% if permits.total_cents is not none %}
+      <p>Total in this bid: <strong>{{ money(permits.total_cents) }}</strong>. Part 1 is {{ money(permits.part1_cents) }}.</p>
+    {% else %}
+      <p class="empty">No permit total yet. Enter a valuation.</p>
+    {% endif %}
+    <div class="table-wrap">
+    <table>
+      <tr><th>Line</th><th>Formula</th><th>Amount</th><th>Source</th></tr>
+      {% for line in permits.lines %}
+      <tr>
+        <td>{{ line.name }}{% if line.part == 'not_found' %} <span class="stale">not found</span>{% elif line.note %} <br><small>{{ line.note }}</small>{% endif %}</td>
+        <td>{{ line.formula }}{% if line.quote %}<br><small class="muted">{{ line.quote }}</small>{% endif %}</td>
+        <td class="num">{{ line.amount }}</td>
+        <td>{% if line.source_url %}<a href="{{ line.source_url }}">{{ line.source_title }}</a><br><small>{{ line.effective_date }} · {{ line.jurisdiction }}</small>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    </div>
+  </section>
+
+  <section id="code" class="tab-panel">
+    <h2>Code checklist</h2>
+    <p>Filtered by the addition you describe. A rule that depends on the parcel stays marked confirm. Nothing here adds dollars.</p>
+    <form method="post" action="/jobs/{{ job.id }}/code" class="noprint">
+      <label>Addition size, sf <input name="sf" inputmode="decimal" value="{{ code.inputs.sf }}"></label>
+      <label>Climate zone <input name="climate_zone" inputmode="numeric" value="{{ code.inputs.climate_zone }}" placeholder="14"></label>
+      <label>Bedrooms in the addition
+        <select name="bedrooms">
+          <option value="" {% if not code.inputs.bedrooms %}selected{% endif %}>Not set</option>
+          <option value="no" {% if code.inputs.bedrooms == 'no' %}selected{% endif %}>No</option>
+          <option value="yes" {% if code.inputs.bedrooms == 'yes' %}selected{% endif %}>Yes</option>
+        </select>
+      </label>
+      <label>Existing sprinklers
+        <select name="sprinklers">
+          <option value="" {% if not code.inputs.sprinklers %}selected{% endif %}>Not set</option>
+          <option value="no" {% if code.inputs.sprinklers == 'no' %}selected{% endif %}>No</option>
+          <option value="yes" {% if code.inputs.sprinklers == 'yes' %}selected{% endif %}>Yes</option>
+        </select>
+      </label>
+      <label>Fuel appliances or attached garage
+        <select name="fuel_or_garage">
+          <option value="" {% if not code.inputs.fuel_or_garage %}selected{% endif %}>Not set</option>
+          <option value="no" {% if code.inputs.fuel_or_garage == 'no' %}selected{% endif %}>No</option>
+          <option value="yes" {% if code.inputs.fuel_or_garage == 'yes' %}selected{% endif %}>Yes</option>
+        </select>
+      </label>
+      <label>HVAC
+        <select name="hvac">
+          <option value="" {% if not code.inputs.hvac %}selected{% endif %}>Not set</option>
+          <option value="extended" {% if code.inputs.hvac == 'extended' %}selected{% endif %}>Existing system extended</option>
+          <option value="new" {% if code.inputs.hvac == 'new' %}selected{% endif %}>New or replacement system</option>
+        </select>
+      </label>
+      <button type="submit">Update checklist</button>
+    </form>
+    {% if code.ready %}
+    <div class="table-wrap">
+    <table>
+      <tr><th>Rule</th><th>Result</th><th>Section</th><th>Source</th></tr>
+      {% for rule in code.rules %}
+      <tr>
+        <td>{{ rule.rule }}<br><small class="muted">{{ rule.requirement }}</small></td>
+        <td>{% if rule.confirm %}<span class="badge warn">confirm</span>{% else %}{{ rule.result }}{% endif %}</td>
+        <td>{{ rule.section }} <label class="draw-check noprint"><input type="checkbox" aria-label="Reviewed {{ rule.rule }}"> Reviewed</label></td>
+        <td><a class="learn" href="{{ rule.source_url }}">See source <span class="arrow" aria-hidden="true"></span></a> {{ rule.edition }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    </div>
+    {% else %}
+    <p class="empty">Set size, climate zone, bedrooms, sprinklers, fuel or garage, and HVAC to filter the 42 rules.</p>
+    {% endif %}
+  </section>
+
+  <section id="contract" class="tab-panel">
+    <h2>Contract check</h2>
+    <p class="warn">Template for review with a lawyer, not legal advice. Rules are the cited rows in the contract file, retrieved 2026-12-11.</p>
+    {% set saved = extras.contract or {} %}
+    <form method="post" action="/jobs/{{ job.id }}/contract" id="payment-schedule" data-price-cents="{{ contract.price_cents or '' }}" data-shimmer="Checking contract rules...">
+      <div id="schedule-builder">
+      <h3>Payment schedule</h3>
+      <p>Down payment cannot exceed the lesser of $1,000 or 10% of the contract price. Progress payments are dollars and cents, tied to a phase, and not above the value of that phase.</p>
+      <label>Contract price, dollars and cents, if the bid is not the price
+        <input name="price" value="{{ saved.price or '' }}" inputmode="decimal" placeholder="{{ contract.price_display or '20000.00' }}">
+      </label>
+      <p>Price used for the check: {% if contract.price_display %}${{ contract.price_display }}{% else %}not set{% endif %}. Cap: <strong id="down-cap">—</strong></p>
+      <label>Down payment
+        <input name="down_payment" id="down-payment" value="{{ saved.down_payment or '' }}" inputmode="decimal" placeholder="1000.00">
+      </label>
+      <p id="down-warning" class="warn" role="alert" hidden></p>
+      <label>Progress payments, one per line: phase | amount | value of work
+        <textarea name="schedule" rows="6">{% for pay in saved.payments or [] %}{{ pay.phase }} | {{ pay.amount }} | {{ pay.work_value }}
+{% endfor %}</textarea>
+      </label>
+      <label>Approximate start date <input name="start_date" value="{{ saved.start_date or '' }}" placeholder="2026-06-01"></label>
+      <label>Approximate completion date <input name="completion_date" value="{{ saved.completion_date or '' }}" placeholder="2026-08-01"></label>
+      <label class="draw-check"><input type="checkbox" name="senior" value="1" {% if saved.senior %}checked{% endif %}> Homeowner is 65 or older (five-day cancellation notice)</label>
+      <label class="draw-check"><input type="checkbox" name="service_repair" value="1" {% if saved.service_repair %}checked{% endif %}> This is offered as a service and repair contract ($750 or less)</label>
+      <label class="draw-check"><input type="checkbox" name="buyer_initiated" value="1" {% if saved.buyer_initiated %}checked{% endif %}> The buyer started the contact</label>
+      <label class="draw-check"><input type="checkbox" name="payment_before_done" value="1" {% if saved.payment_before_done %}checked{% endif %}> Payment is due before the work is done</label>
+      <label class="draw-check"><input type="checkbox" name="salesperson_applicable" value="1" {% if saved.salesperson_applicable %}checked{% endif %}> A home improvement salesperson applies</label>
+      <label>Salesperson name <input name="salesperson_name" value="{{ saved.salesperson_name or '' }}"></label>
+      <label>Salesperson registration number <input name="salesperson_registration" value="{{ saved.salesperson_registration or '' }}"></label>
+      </div>
+      <h3>Manual checklist</h3>
+      {% for item in contract_results if item.check_type == 'manual' and not item.rule_id.startswith('NF') %}
+      <label class="draw-check"><input type="checkbox" name="manual" value="{{ item.rule_id }}" {% if saved.manual and saved.manual.get(item.rule_id) %}checked{% endif %}> {{ item.rule_id }} {{ item.requirement }}</label>
+      {% endfor %}
+      <button type="submit" data-swap="Updated">Run contract check</button>
+    </form>
+    <p><a class="btn" data-swap="Ready" href="/jobs/{{ job.id }}/contract.pdf">Generate CA home improvement contract</a></p>
+    <p class="warn">Template for review with a lawyer, not legal advice.</p>
+    <div class="table-wrap">
+    <table>
+      <tr><th>Rule</th><th>Result</th><th>Section</th><th>What to do</th></tr>
+      {% for item in contract_results if item.check_type != 'manual' or item.rule_id.startswith('NF') %}
+      <tr>
+        <td>{{ item.rule_id }}<br><small>{{ item.requirement }}</small></td>
+        <td>{{ item.status }}</td>
+        <td>{% if item.url %}<a href="{{ item.url }}">{{ item.section }}</a>{% else %}{{ item.section }}{% endif %}</td>
+        <td>{{ item.fix }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    </div>
+    <script>
+    (function () {
+      var form = document.getElementById("payment-schedule");
+      var price = parseFloat(form.getAttribute("data-price-cents"));
+      var cap = document.getElementById("down-cap");
+      var input = document.getElementById("down-payment");
+      var warning = document.getElementById("down-warning");
+      function limit() {
+        if (!isFinite(price)) { cap.textContent = "Set a price first."; return null; }
+        var dollars = price / 100;
+        var max = Math.min(1000, Math.round(dollars * 10) / 100);
+        cap.textContent = "$" + max.toFixed(2);
+        return max;
+      }
+      function check() {
+        var max = limit();
+        var value = parseFloat(input.value);
+        if (max !== null && isFinite(value) && value - max > 0.001) {
+          warning.hidden = false;
+          warning.textContent = "Over the down payment cap of $" + max.toFixed(2) + ".";
+        } else {
+          warning.hidden = true;
+        }
+      }
+      input.addEventListener("input", check);
+      check();
+    })();
+    </script>
+  </section>
+  {% include "actuals_tab.html" %}
+  {% include "quotes_tab.html" %}
+
+  <section id="proposal" class="tab-panel">
+    <h2>Client proposal</h2>
+    <form method="post" action="/jobs/{{ job.id }}/exclusions" class="noprint" id="exclusions">
+      <h3>Exclusions</h3>
+      <p>These words go on the client proposal. Sources and markup do not.</p>
+      {% for item in extras.exclusions %}
+      <label class="draw-check"><input type="checkbox" data-sync="exclusion" data-line="{{ item.text }}" {% if item.on %}checked{% endif %}> {{ item.text }}</label>
+      {% endfor %}
+      <textarea name="exclusions" hidden>{% for item in extras.exclusions %}{% if item.on %}{{ item.text }}
+{% endif %}{% endfor %}</textarea>
+      <h3>Allowances</h3>
+      <p>Check an allowance to put it on the proposal, and type the amount. The overage rule is added in plain language.</p>
+      {% for item in extras.allowances %}
+      <label class="draw-check"><input type="checkbox" data-sync="allowance" data-name="{{ item.name }}" {% if item.amount %}checked{% endif %}> {{ item.name }}
+        <input class="allow-amt short" value="{{ item.amount }}" placeholder="amount" aria-label="{{ item.name }} amount">
+      </label>
+      {% endfor %}
+      <textarea name="allowances" hidden>{% for item in extras.allowances %}{{ item.name }} | {{ item.amount }}
+{% endfor %}</textarea>
+      <button type="submit">Save exclusions and allowances</button>
+    </form>
+    <div id="proposal-client-text">
+      <h3>Not included</h3>
+      <ul>{% for item in extras.exclusions %}{% if item.on %}<li>{{ item.text }}</li>{% endif %}{% endfor %}</ul>
+      <h3>Allowances</h3>
+      {% set stated = [] %}
+      {% for item in extras.allowances %}{% if item.amount %}{% set _ = stated.append(item) %}{% endif %}{% endfor %}
+      {% if stated %}
+      <ul>{% for item in stated %}<li>{{ item.name }}: ${{ item.amount }}. {{ item.overage }}</li>{% endfor %}</ul>
+      {% else %}<p>Allowances: none stated.</p>{% endif %}
+    </div>
+    <p>This view is what the client sees: scope and price. Sources, wages, and markup stay on the other tabs and on the contractor PDF.</p>
+    {% if proposal %}
+      {% if proposal.logo_url %}<p><img class="logo-preview" src="{{ proposal.logo_url }}" alt="Logo"></p>{% endif %}
+      <p>{{ proposal.company }}</p>
+      {% if proposal.address %}<p>{{ proposal.address }}</p>{% endif %}
+      {% if proposal.phone %}<p>{{ proposal.phone }}</p>{% endif %}
+      <p>License no. {{ proposal.license or "______________" }}</p>
+      <p>Price valid through {{ proposal.valid_through }}.</p>
+      <div class="table-wrap">
+      <table>
+        {% for row in proposal.rows %}
+        <tr><td>{{ row.item }}</td><td class="num">{{ money(row.cents) }}</td></tr>
+        {% endfor %}
+        <tr><td>Total</td><td class="num">{{ money(proposal.total_cents) }}</td></tr>
+      </table>
+      </div>
+      <h3>Not included</h3>
+      <ul>{% for item in proposal.exclusions %}<li>{{ item }}</li>{% else %}<li>Work not listed above is not included.</li>{% endfor %}</ul>
+      <h3>Allowances</h3>
+      {% if proposal.allowances %}
+      <ul>{% for item in proposal.allowances %}<li>{{ item.name }}: ${{ item.amount }}. {{ item.overage }}</li>{% endfor %}</ul>
+      {% else %}
+      <p>Allowances: none stated.</p>
+      {% endif %}
+      <p class="noprint"><a class="btn" href="/jobs/{{ job.id }}/proposal.pdf">Download client PDF</a></p>
+    {% else %}
+      <p class="error">{{ proposal_block }}</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

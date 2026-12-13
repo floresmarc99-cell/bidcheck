@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="/jobs/{{ job.id }}#quotes">Back to sub quotes</a></p>
+<h2>Confirm sub quote</h2>
+<p>{{ read_note }}</p>
+<p>Nothing is saved onto the job until you confirm. Empty fields were not filled in.</p>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+{% for flag in flags %}<p class="warn">{{ flag.detail }}</p>{% endfor %}
+{% if image_url %}<p><img src="{{ image_url }}" alt="Uploaded quote" class="crop"></p>{% endif %}
+{% if file_url %}<p class="noprint"><a href="{{ file_url }}">Original file</a></p>{% endif %}
+<form method="post" action="/jobs/{{ job.id }}/quotes/{{ quote.id }}">
+  <label>Subcontractor <input name="sub_name" value="{{ quote.sub_name }}" required></label>
+  <label>Trade <input name="trade" list="quote-trades" value="{{ quote.trade }}" required></label>
+  <datalist id="quote-trades">{% for trade in known_trades() %}<option value="{{ trade }}">{% endfor %}</datalist>
+  <label>Date <input type="date" name="quote_date" value="{{ quote.quote_date }}"></label>
+  <label>Total <input name="total" inputmode="decimal" value="{{ quote.total_input }}" required></label>
+  <h3>Line items</h3>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Description</th><th>Qty</th><th>Unit</th><th>Amount</th></tr>
+    {% for item in quote.line_items %}
+    <tr>
+      <td><input name="item_desc" value="{{ item.description }}"></td>
+      <td><input class="short" name="item_qty" value="{{ item.qty_input }}"></td>
+      <td><input class="short" name="item_unit" value="{{ item.unit }}"></td>
+      <td><input class="short" name="item_amount" value="{{ item.amount_input }}"></td>
+    </tr>
+    {% endfor %}
+    <tr>
+      <td><input name="item_desc" placeholder="Add a line"></td>
+      <td><input class="short" name="item_qty"></td>
+      <td><input class="short" name="item_unit"></td>
+      <td><input class="short" name="item_amount"></td>
+    </tr>
+  </table>
+  </div>
+  <label>Inclusions <textarea name="inclusions" rows="4">{{ quote.inclusions_text }}</textarea></label>
+  <label>Exclusions <textarea name="exclusions" rows="4">{{ quote.exclusions_text }}</textarea></label>
+  <label><input type="checkbox" name="use_on_job" value="1" {% if use_on_job %}checked{% endif %}> Use this quote on the job</label>
+  <button type="submit">Confirm quote</button>
+</form>
+{% endblock %}

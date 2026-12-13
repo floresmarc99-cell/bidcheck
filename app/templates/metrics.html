@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<p>Within 10% of the reference quantity. Accept coverage is the share of lines marked Accept. Catch rate is how many lines more than 10% off landed in Check or Unknown. The research bar from the project notes is not claimed as passed.</p>
+{% for card in cards %}
+  <article class="card">
+    <h2>{{ card.job.name }}</h2>
+    <p>{{ card.label }}</p>
+    {% set s = card.score %}
+    <div class="cardgrid">
+      <div class="card">Accept accuracy<strong>{% if s.accept_accuracy is not none %}{{ "%.0f"|format(s.accept_accuracy * 100) }}%{% else %}n/a{% endif %}</strong></div>
+      <div class="card">Check accuracy<strong>{% if s.check_accuracy is not none %}{{ "%.0f"|format(s.check_accuracy * 100) }}%{% else %}n/a{% endif %}</strong></div>
+      <div class="card">Unknown accuracy<strong>{% if s.unknown_accuracy is not none %}{{ "%.0f"|format(s.unknown_accuracy * 100) }}%{% else %}n/a{% endif %}</strong></div>
+      <div class="card">Accept coverage<strong>{% if s.accept_coverage is not none %}{{ "%.0f"|format(s.accept_coverage * 100) }}%{% else %}n/a{% endif %}</strong></div>
+      <div class="card">Off by more than 10%, caught in Check or Unknown<strong>{% if s.catch_rate is not none %}{{ "%.0f"|format(s.catch_rate * 100) }}% of {{ s.bad_count }}{% else %}no line was more than 10% off{% endif %}</strong></div>
+    </div>
+    <p>Baseline: {% if card.baseline %}{{ card.baseline.error or card.baseline.ok }}{% else %}not run. Set BIDCHECK_LLM_API_KEY and BIDCHECK_LLM_MODEL.{% endif %}</p>
+  </article>
+{% else %}
+  <section class="empty"><h2>No reference loaded</h2><p>Load the author reference on a sample job. It is a hand calculation, not contractor data, and a match on the stud line is the same arithmetic, not field accuracy.</p></section>
+{% endfor %}
+{% endblock %}

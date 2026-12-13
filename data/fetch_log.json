@@ -1,0 +1,41 @@
+{
+  "retrieved": "2026-12-10",
+  "note": "Failures are left blank. No price was filled in where a page could not be read.",
+  "attempts": [
+    {
+      "source": "Home Depot product page",
+      "url": "https://www.homedepot.com/p/2-in-x-4-in-x-96-in-Premium-Kiln-Dried-Whitewood-Stud-161640/202091220",
+      "date": "2026-12-10",
+      "result": "HTTP 403 from curl and from the page fetch tool. No shelf price recorded."
+    },
+    {
+      "source": "Home Depot category page",
+      "url": "https://www.homedepot.com/b/Lumber-Composites-Dimensional-Lumber/2x4/N-5yc1vZc3tcZ1z0ywxv",
+      "date": "2026-12-10",
+      "result": "Not used. A search snippet showed prices, but the product page itself returned 403, so those snippets were not stored as prices."
+    },
+    {
+      "source": "Lowe's search",
+      "url": "https://www.lowes.com/search?searchTerm=2x4x8%20stud",
+      "date": "2026-12-10",
+      "result": "HTTP 403 Access Denied (Akamai). The same block returned for drywall and OSB searches. No shelf price recorded."
+    },
+    {
+      "source": "BLS OEWS May 2025 metropolitan file",
+      "url": "https://www.bls.gov/oes/special-requests/oesm25ma.zip",
+      "date": "2026-12-10",
+      "result": "A first byte-range read returned a zip header, then the full download returned HTTP 403. No wage was read from the file."
+    },
+    {
+      "source": "BLS OEWS Los Angeles-Long Beach-Anaheim HTML table",
+      "url": "https://www.bls.gov/oes/2025/may/oes_31080.htm",
+      "date": "2026-12-10",
+      "result": "curl returned HTTP 403. The fetch tool did not return the metro wage table (it returned the OEWS tables index). No BLS wage recorded."
+    }
+  ],
+  "worked": [
+    "California DIR prevailing wage PDFs and the Los Angeles County subtrade table, issue date 2026-08-22",
+    "Supreme Concrete published mix menu at https://supreme-concrete.com/pages/price-list",
+    "APLA Construction, YD Group, Green Design and Build, and NP Line Design cost-per-square-foot pages"
+  ]
+}

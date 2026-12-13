@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Bid-check</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <p class="banner">Bid-check for a small general contractor. Every quantity cites a sheet. Every dollar cites a source or stays blank. Design partner: Phoenix General Construction. This copy does not spend money and does not send a bid.</p>
+  <h1>Bid-check</h1>
+  <nav>
+    <a href="/">New</a>
+    <a href="/prices">Prices</a>
+    <a href="/metrics">Metrics</a>
+    <a href="/dashboard">Win / loss</a>
+    <a href="/import">Import an estimate</a>
+  </nav>
+</header>
+<main>
+  <h2>Company</h2>
+  <p>{{ user.company }} — {{ user.name }}. License no. is blank until you enter it. Nothing here is a license lookup.</p>
+  <form method="post" action="/settings">
+    <label>Company <input name="company" value="{{ user.company }}"></label>
+    <label>License number <input name="license_no" value="{{ user.license_no or '' }}" placeholder="Enter yours"></label>
+    <label>Overhead % (yours) <input name="overhead" value="{{ user.overhead or '' }}" placeholder="blank"></label>
+    <label>Contingency % (yours) <input name="contingency" value="{{ user.contingency or '' }}" placeholder="blank"></label>
+    <label>Profit / markup % (yours) <input name="profit" value="{{ user.profit or '' }}" placeholder="blank"></label>
+    <label>Wage basis
+      <select name="wage_basis">
+        <option value="" {% if not user.wage_basis %}selected{% endif %}>Not selected</option>
+        <option value="public" {% if user.wage_basis == 'public' %}selected{% endif %}>Public works (DIR)</option>
+        <option value="private" {% if user.wage_basis == 'private' %}selected{% endif %}>Private (your rate; BLS file was blocked)</option>
+      </select>
+    </label>
+    <label>Proposal validity, days <input name="validity_days" value="{{ user.validity_days or 30 }}"></label>
+    <button type="submit">Save</button>
+  </form>
+
+  <h2>Read a plan set</h2>
+  <form method="post" action="/jobs/sample">
+    <label>Trade
+      <select name="trade">
+        <option>framing</option><option>drywall</option><option>concrete</option><option>flooring</option>
+      </select>
+    </label>
+    <button type="submit">Run the Oakland studio sample</button>
+  </form>
+  <form method="post" action="/jobs/upload" enctype="multipart/form-data">
+    <label>Trade
+      <select name="trade">
+        <option>framing</option><option>drywall</option><option>concrete</option><option>flooring</option>
+      </select>
+    </label>
+    <label>Plan PDF <input type="file" name="plan" accept="application/pdf" required></label>
+    <label>Spec PDF, optional <input type="file" name="spec" accept="application/pdf"></label>
+    <button type="submit">Upload</button>
+  </form>
+  <p>Coming soon, not in this version: roofing, plumbing, HVAC, electrical, whole job.</p>
+
+  <h2>Jobs</h2>
+  <ul>
+  {% for job in jobs %}
+    <li><a href="/jobs/{{ job.id }}">{{ job.name }}</a> — {{ job.kind }} / {{ job.trade or 'full' }} / {{ job.status }}{% if job.demo %} — DEMO{% endif %}</li>
+  {% else %}
+    <li>No jobs yet.</li>
+  {% endfor %}
+  </ul>
+</main>
+</body>
+</html>

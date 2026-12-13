@@ -1,0 +1,685 @@
+series_id,series,title,date,value,preliminary
+WPU0811,Softwood lumber,PPI Commodity: Lumber and Wood Products: Softwood Lumber,2023-11,240.798,no
+WPU0811,Softwood lumber,PPI Commodity: Lumber and Wood Products: Softwood Lumber,2023-12,241.386,no
+WPU0811,Softwood lumber,PPI Commodity: Lumber and Wood Products: Softwood Lumber,2024-01,244.297,no
+WPU0811,Softwood lumber,PPI Commodity: Lumber and Wood Products: Softwood Lumber,2024-02,247.904,no
+WPU0811,Softwood lumber,PPI Commodity: Lumber and Wood Products: Softwood Lumber,2024-03,255.753,no
+WPU0811,Softwood lumber,PPI Commodity: Lumber and Wood Products: Softwood Lumber,2024-04,258.172,no
+WPU0811,Softwood lumber,PPI Commodity: Lumber and Wood Products: Softwood Lumber,2024-05,248.93,no
+WPU0811,Softwood lumber,PPI Commodity: Lumber and Wood Products: Softwood Lumber,2024-06,247.322,no
+WPU0811,Softwood lumber,PPI Commodity: Lumber and Wood Products: Softwood Lumber,2024-07,242.794,no
+WPU0811,Softwood lumber,PPI Commodity: Lumber and Wood Products: Softwood Lumber,2024-08,249.891,no
+WPU0811,Softwood lumber,PPI Commodity: Lumber and Wood Products: Softwood Lumber,2024-09,256.224,no
+WPU0811,Softwood lumber,PPI Commodity: Lumber and Wood Products: Softwood Lumber,2024-10,260.351,no
+WPU0811,Softwood lumber,PPI Commodity: Lumber and Wood Products: Softwood Lumber,2024-11,269.326,no
+WPU0811,Softwood lumber,PPI Commodity: Lumber and Wood Products: Softwood Lumber,2024-12,272.406,no
+WPU0811,Softwood lumber,PPI Commodity: Lumber and Wood Products: Softwood Lumber,2025-01,267.542,no
+WPU0811,Softwood lumber,PPI Commodity: Lumber and Wood Products: Softwood Lumber,2025-02,274.907,no
+WPU0811,Softwood lumber,PPI Commodity: Lumber and Wood Products: Softwood Lumber,2025-03,287.961,no
+WPU0811,Softwood lumber,PPI Commodity: Lumber and Wood Products: Softwood Lumber,2025-04,280.407,no
+WPU0811,Softwood lumber,PPI Commodity: Lumber and Wood Products: Softwood Lumber,2025-05,271.479,no
+WPU0811,Softwood lumber,PPI Commodity: Lumber and Wood Products: Softwood Lumber,2025-06,266.343,no
+WPU0811,Softwood lumber,PPI Commodity: Lumber and Wood Products: Softwood Lumber,2025-07,261.368,no
+WPU0811,Softwood lumber,PPI Commodity: Lumber and Wood Products: Softwood Lumber,2025-08,263.714,no
+WPU0811,Softwood lumber,PPI Commodity: Lumber and Wood Products: Softwood Lumber,2025-09,252.782,no
+WPU0811,Softwood lumber,PPI Commodity: Lumber and Wood Products: Softwood Lumber,2025-10,251.036,no
+WPU0811,Softwood lumber,PPI Commodity: Lumber and Wood Products: Softwood Lumber,2025-11,251.402,no
+WPU0811,Softwood lumber,PPI Commodity: Lumber and Wood Products: Softwood Lumber,2025-12,250.132,no
+WPU0811,Softwood lumber,PPI Commodity: Lumber and Wood Products: Softwood Lumber,2026-01,259.987,no
+WPU0811,Softwood lumber,PPI Commodity: Lumber and Wood Products: Softwood Lumber,2026-02,270.326,no
+WPU0811,Softwood lumber,PPI Commodity: Lumber and Wood Products: Softwood Lumber,2026-03,268.274,no
+WPU0811,Softwood lumber,PPI Commodity: Lumber and Wood Products: Softwood Lumber,2026-04,282.875,no
+WPU0811,Softwood lumber,PPI Commodity: Lumber and Wood Products: Softwood Lumber,2026-05,284.485,no
+WPU0811,Softwood lumber,PPI Commodity: Lumber and Wood Products: Softwood Lumber,2026-06,282.546,no
+WPU0811,Softwood lumber,PPI Commodity: Lumber and Wood Products: Softwood Lumber,2026-07,300.547,yes
+WPU0811,Softwood lumber,PPI Commodity: Lumber and Wood Products: Softwood Lumber,2026-08,294.497,yes
+WPU0811,Softwood lumber,PPI Commodity: Lumber and Wood Products: Softwood Lumber,2026-09,288.827,yes
+WPU0811,Softwood lumber,PPI Commodity: Lumber and Wood Products: Softwood Lumber,2026-10,277.612,yes
+WPU083,Plywood,PPI Commodity: Lumber and Wood Products: Plywood,2023-11,282.609,no
+WPU083,Plywood,PPI Commodity: Lumber and Wood Products: Plywood,2023-12,285.336,no
+WPU083,Plywood,PPI Commodity: Lumber and Wood Products: Plywood,2024-01,285.094,no
+WPU083,Plywood,PPI Commodity: Lumber and Wood Products: Plywood,2024-02,282.098,no
+WPU083,Plywood,PPI Commodity: Lumber and Wood Products: Plywood,2024-03,281.52,no
+WPU083,Plywood,PPI Commodity: Lumber and Wood Products: Plywood,2024-04,285.0,no
+WPU083,Plywood,PPI Commodity: Lumber and Wood Products: Plywood,2024-05,278.862,no
+WPU083,Plywood,PPI Commodity: Lumber and Wood Products: Plywood,2024-06,274.481,no
+WPU083,Plywood,PPI Commodity: Lumber and Wood Products: Plywood,2024-07,268.461,no
+WPU083,Plywood,PPI Commodity: Lumber and Wood Products: Plywood,2024-08,266.357,no
+WPU083,Plywood,PPI Commodity: Lumber and Wood Products: Plywood,2024-09,269.681,no
+WPU083,Plywood,PPI Commodity: Lumber and Wood Products: Plywood,2024-10,269.722,no
+WPU083,Plywood,PPI Commodity: Lumber and Wood Products: Plywood,2024-11,269.583,no
+WPU083,Plywood,PPI Commodity: Lumber and Wood Products: Plywood,2024-12,268.033,no
+WPU083,Plywood,PPI Commodity: Lumber and Wood Products: Plywood,2025-01,265.565,no
+WPU083,Plywood,PPI Commodity: Lumber and Wood Products: Plywood,2025-02,270.598,no
+WPU083,Plywood,PPI Commodity: Lumber and Wood Products: Plywood,2025-03,275.398,no
+WPU083,Plywood,PPI Commodity: Lumber and Wood Products: Plywood,2025-04,272.729,no
+WPU083,Plywood,PPI Commodity: Lumber and Wood Products: Plywood,2025-05,273.375,no
+WPU083,Plywood,PPI Commodity: Lumber and Wood Products: Plywood,2025-06,269.035,no
+WPU083,Plywood,PPI Commodity: Lumber and Wood Products: Plywood,2025-07,270.254,no
+WPU083,Plywood,PPI Commodity: Lumber and Wood Products: Plywood,2025-08,271.138,no
+WPU083,Plywood,PPI Commodity: Lumber and Wood Products: Plywood,2025-09,269.614,no
+WPU083,Plywood,PPI Commodity: Lumber and Wood Products: Plywood,2025-10,267.163,no
+WPU083,Plywood,PPI Commodity: Lumber and Wood Products: Plywood,2025-11,268.966,no
+WPU083,Plywood,PPI Commodity: Lumber and Wood Products: Plywood,2025-12,269.319,no
+WPU083,Plywood,PPI Commodity: Lumber and Wood Products: Plywood,2026-01,270.638,no
+WPU083,Plywood,PPI Commodity: Lumber and Wood Products: Plywood,2026-02,272.226,no
+WPU083,Plywood,PPI Commodity: Lumber and Wood Products: Plywood,2026-03,276.116,no
+WPU083,Plywood,PPI Commodity: Lumber and Wood Products: Plywood,2026-04,283.721,no
+WPU083,Plywood,PPI Commodity: Lumber and Wood Products: Plywood,2026-05,288.925,no
+WPU083,Plywood,PPI Commodity: Lumber and Wood Products: Plywood,2026-06,292.805,no
+WPU083,Plywood,PPI Commodity: Lumber and Wood Products: Plywood,2026-07,295.359,yes
+WPU083,Plywood,PPI Commodity: Lumber and Wood Products: Plywood,2026-08,298.353,yes
+WPU083,Plywood,PPI Commodity: Lumber and Wood Products: Plywood,2026-09,305.027,yes
+WPU083,Plywood,PPI Commodity: Lumber and Wood Products: Plywood,2026-10,312.362,yes
+WPU0831,Softwood plywood,PPI Commodity: Lumber and Wood Products: Softwood Veneer and Plywood,2023-11,332.403,no
+WPU0831,Softwood plywood,PPI Commodity: Lumber and Wood Products: Softwood Veneer and Plywood,2023-12,333.011,no
+WPU0831,Softwood plywood,PPI Commodity: Lumber and Wood Products: Softwood Veneer and Plywood,2024-01,335.289,no
+WPU0831,Softwood plywood,PPI Commodity: Lumber and Wood Products: Softwood Veneer and Plywood,2024-02,329.496,no
+WPU0831,Softwood plywood,PPI Commodity: Lumber and Wood Products: Softwood Veneer and Plywood,2024-03,328.569,no
+WPU0831,Softwood plywood,PPI Commodity: Lumber and Wood Products: Softwood Veneer and Plywood,2024-04,333.726,no
+WPU0831,Softwood plywood,PPI Commodity: Lumber and Wood Products: Softwood Veneer and Plywood,2024-05,320.873,no
+WPU0831,Softwood plywood,PPI Commodity: Lumber and Wood Products: Softwood Veneer and Plywood,2024-06,315.848,no
+WPU0831,Softwood plywood,PPI Commodity: Lumber and Wood Products: Softwood Veneer and Plywood,2024-07,305.415,no
+WPU0831,Softwood plywood,PPI Commodity: Lumber and Wood Products: Softwood Veneer and Plywood,2024-08,301.484,no
+WPU0831,Softwood plywood,PPI Commodity: Lumber and Wood Products: Softwood Veneer and Plywood,2024-09,307.01,no
+WPU0831,Softwood plywood,PPI Commodity: Lumber and Wood Products: Softwood Veneer and Plywood,2024-10,306.417,no
+WPU0831,Softwood plywood,PPI Commodity: Lumber and Wood Products: Softwood Veneer and Plywood,2024-11,306.736,no
+WPU0831,Softwood plywood,PPI Commodity: Lumber and Wood Products: Softwood Veneer and Plywood,2024-12,303.91,no
+WPU0831,Softwood plywood,PPI Commodity: Lumber and Wood Products: Softwood Veneer and Plywood,2025-01,297.628,no
+WPU0831,Softwood plywood,PPI Commodity: Lumber and Wood Products: Softwood Veneer and Plywood,2025-02,307.712,no
+WPU0831,Softwood plywood,PPI Commodity: Lumber and Wood Products: Softwood Veneer and Plywood,2025-03,317.706,no
+WPU0831,Softwood plywood,PPI Commodity: Lumber and Wood Products: Softwood Veneer and Plywood,2025-04,311.034,no
+WPU0831,Softwood plywood,PPI Commodity: Lumber and Wood Products: Softwood Veneer and Plywood,2025-05,311.591,no
+WPU0831,Softwood plywood,PPI Commodity: Lumber and Wood Products: Softwood Veneer and Plywood,2025-06,303.927,no
+WPU0831,Softwood plywood,PPI Commodity: Lumber and Wood Products: Softwood Veneer and Plywood,2025-07,298.894,no
+WPU0831,Softwood plywood,PPI Commodity: Lumber and Wood Products: Softwood Veneer and Plywood,2025-08,298.482,no
+WPU0831,Softwood plywood,PPI Commodity: Lumber and Wood Products: Softwood Veneer and Plywood,2025-09,295.402,no
+WPU0831,Softwood plywood,PPI Commodity: Lumber and Wood Products: Softwood Veneer and Plywood,2025-10,287.669,no
+WPU0831,Softwood plywood,PPI Commodity: Lumber and Wood Products: Softwood Veneer and Plywood,2025-11,291.074,no
+WPU0831,Softwood plywood,PPI Commodity: Lumber and Wood Products: Softwood Veneer and Plywood,2025-12,291.241,no
+WPU0831,Softwood plywood,PPI Commodity: Lumber and Wood Products: Softwood Veneer and Plywood,2026-01,294.184,no
+WPU0831,Softwood plywood,PPI Commodity: Lumber and Wood Products: Softwood Veneer and Plywood,2026-02,295.407,no
+WPU0831,Softwood plywood,PPI Commodity: Lumber and Wood Products: Softwood Veneer and Plywood,2026-03,301.492,no
+WPU0831,Softwood plywood,PPI Commodity: Lumber and Wood Products: Softwood Veneer and Plywood,2026-04,313.755,no
+WPU0831,Softwood plywood,PPI Commodity: Lumber and Wood Products: Softwood Veneer and Plywood,2026-05,321.977,no
+WPU0831,Softwood plywood,PPI Commodity: Lumber and Wood Products: Softwood Veneer and Plywood,2026-06,328.836,no
+WPU0831,Softwood plywood,PPI Commodity: Lumber and Wood Products: Softwood Veneer and Plywood,2026-07,330.229,yes
+WPU0831,Softwood plywood,PPI Commodity: Lumber and Wood Products: Softwood Veneer and Plywood,2026-08,333.147,yes
+WPU0831,Softwood plywood,PPI Commodity: Lumber and Wood Products: Softwood Veneer and Plywood,2026-09,345.599,yes
+WPU0831,Softwood plywood,PPI Commodity: Lumber and Wood Products: Softwood Veneer and Plywood,2026-10,358.19,yes
+PCU321219321219,OSB (proxy: reconstituted wood products),PPI Industry: Reconstituted wood product manufacturing,2023-11,277.706,no
+PCU321219321219,OSB (proxy: reconstituted wood products),PPI Industry: Reconstituted wood product manufacturing,2023-12,285.754,no
+PCU321219321219,OSB (proxy: reconstituted wood products),PPI Industry: Reconstituted wood product manufacturing,2024-01,285.774,no
+PCU321219321219,OSB (proxy: reconstituted wood products),PPI Industry: Reconstituted wood product manufacturing,2024-02,284.738,no
+PCU321219321219,OSB (proxy: reconstituted wood products),PPI Industry: Reconstituted wood product manufacturing,2024-03,303.645,no
+PCU321219321219,OSB (proxy: reconstituted wood products),PPI Industry: Reconstituted wood product manufacturing,2024-04,355.456,no
+PCU321219321219,OSB (proxy: reconstituted wood products),PPI Industry: Reconstituted wood product manufacturing,2024-05,310.614,no
+PCU321219321219,OSB (proxy: reconstituted wood products),PPI Industry: Reconstituted wood product manufacturing,2024-06,296.697,no
+PCU321219321219,OSB (proxy: reconstituted wood products),PPI Industry: Reconstituted wood product manufacturing,2024-07,258.573,no
+PCU321219321219,OSB (proxy: reconstituted wood products),PPI Industry: Reconstituted wood product manufacturing,2024-08,255.171,no
+PCU321219321219,OSB (proxy: reconstituted wood products),PPI Industry: Reconstituted wood product manufacturing,2024-09,253.869,no
+PCU321219321219,OSB (proxy: reconstituted wood products),PPI Industry: Reconstituted wood product manufacturing,2024-10,252.969,no
+PCU321219321219,OSB (proxy: reconstituted wood products),PPI Industry: Reconstituted wood product manufacturing,2024-11,268.627,no
+PCU321219321219,OSB (proxy: reconstituted wood products),PPI Industry: Reconstituted wood product manufacturing,2024-12,279.879,no
+PCU321219321219,OSB (proxy: reconstituted wood products),PPI Industry: Reconstituted wood product manufacturing,2025-01,268.469,no
+PCU321219321219,OSB (proxy: reconstituted wood products),PPI Industry: Reconstituted wood product manufacturing,2025-02,267.617,no
+PCU321219321219,OSB (proxy: reconstituted wood products),PPI Industry: Reconstituted wood product manufacturing,2025-03,269.829,no
+PCU321219321219,OSB (proxy: reconstituted wood products),PPI Industry: Reconstituted wood product manufacturing,2025-04,258.133,no
+PCU321219321219,OSB (proxy: reconstituted wood products),PPI Industry: Reconstituted wood product manufacturing,2025-05,248.285,no
+PCU321219321219,OSB (proxy: reconstituted wood products),PPI Industry: Reconstituted wood product manufacturing,2025-06,229.897,no
+PCU321219321219,OSB (proxy: reconstituted wood products),PPI Industry: Reconstituted wood product manufacturing,2025-07,223.931,no
+PCU321219321219,OSB (proxy: reconstituted wood products),PPI Industry: Reconstituted wood product manufacturing,2025-08,213.853,no
+PCU321219321219,OSB (proxy: reconstituted wood products),PPI Industry: Reconstituted wood product manufacturing,2025-09,211.24,no
+PCU321219321219,OSB (proxy: reconstituted wood products),PPI Industry: Reconstituted wood product manufacturing,2025-10,211.192,no
+PCU321219321219,OSB (proxy: reconstituted wood products),PPI Industry: Reconstituted wood product manufacturing,2025-11,210.743,no
+PCU321219321219,OSB (proxy: reconstituted wood products),PPI Industry: Reconstituted wood product manufacturing,2025-12,205.426,no
+PCU321219321219,OSB (proxy: reconstituted wood products),PPI Industry: Reconstituted wood product manufacturing,2026-01,207.948,no
+PCU321219321219,OSB (proxy: reconstituted wood products),PPI Industry: Reconstituted wood product manufacturing,2026-02,226.023,no
+PCU321219321219,OSB (proxy: reconstituted wood products),PPI Industry: Reconstituted wood product manufacturing,2026-03,234.586,no
+PCU321219321219,OSB (proxy: reconstituted wood products),PPI Industry: Reconstituted wood product manufacturing,2026-04,238.017,no
+PCU321219321219,OSB (proxy: reconstituted wood products),PPI Industry: Reconstituted wood product manufacturing,2026-05,230.39,no
+PCU321219321219,OSB (proxy: reconstituted wood products),PPI Industry: Reconstituted wood product manufacturing,2026-06,222.558,no
+PCU321219321219,OSB (proxy: reconstituted wood products),PPI Industry: Reconstituted wood product manufacturing,2026-07,225.973,yes
+PCU321219321219,OSB (proxy: reconstituted wood products),PPI Industry: Reconstituted wood product manufacturing,2026-08,220.806,yes
+PCU321219321219,OSB (proxy: reconstituted wood products),PPI Industry: Reconstituted wood product manufacturing,2026-09,228.102,yes
+PCU321219321219,OSB (proxy: reconstituted wood products),PPI Industry: Reconstituted wood product manufacturing,2026-10,239.526,yes
+WPU1333,Ready-mix concrete,PPI Commodity: Nonmetallic Mineral Products: Ready-Mix Concrete,2023-11,372.721,no
+WPU1333,Ready-mix concrete,PPI Commodity: Nonmetallic Mineral Products: Ready-Mix Concrete,2023-12,368.005,no
+WPU1333,Ready-mix concrete,PPI Commodity: Nonmetallic Mineral Products: Ready-Mix Concrete,2024-01,376.419,no
+WPU1333,Ready-mix concrete,PPI Commodity: Nonmetallic Mineral Products: Ready-Mix Concrete,2024-02,380.37,no
+WPU1333,Ready-mix concrete,PPI Commodity: Nonmetallic Mineral Products: Ready-Mix Concrete,2024-03,386.077,no
+WPU1333,Ready-mix concrete,PPI Commodity: Nonmetallic Mineral Products: Ready-Mix Concrete,2024-04,383.503,no
+WPU1333,Ready-mix concrete,PPI Commodity: Nonmetallic Mineral Products: Ready-Mix Concrete,2024-05,384.181,no
+WPU1333,Ready-mix concrete,PPI Commodity: Nonmetallic Mineral Products: Ready-Mix Concrete,2024-06,382.036,no
+WPU1333,Ready-mix concrete,PPI Commodity: Nonmetallic Mineral Products: Ready-Mix Concrete,2024-07,383.55,no
+WPU1333,Ready-mix concrete,PPI Commodity: Nonmetallic Mineral Products: Ready-Mix Concrete,2024-08,386.394,no
+WPU1333,Ready-mix concrete,PPI Commodity: Nonmetallic Mineral Products: Ready-Mix Concrete,2024-09,384.917,no
+WPU1333,Ready-mix concrete,PPI Commodity: Nonmetallic Mineral Products: Ready-Mix Concrete,2024-10,385.351,no
+WPU1333,Ready-mix concrete,PPI Commodity: Nonmetallic Mineral Products: Ready-Mix Concrete,2024-11,387.459,no
+WPU1333,Ready-mix concrete,PPI Commodity: Nonmetallic Mineral Products: Ready-Mix Concrete,2024-12,385.931,no
+WPU1333,Ready-mix concrete,PPI Commodity: Nonmetallic Mineral Products: Ready-Mix Concrete,2025-01,390.311,no
+WPU1333,Ready-mix concrete,PPI Commodity: Nonmetallic Mineral Products: Ready-Mix Concrete,2025-02,389.524,no
+WPU1333,Ready-mix concrete,PPI Commodity: Nonmetallic Mineral Products: Ready-Mix Concrete,2025-03,388.511,no
+WPU1333,Ready-mix concrete,PPI Commodity: Nonmetallic Mineral Products: Ready-Mix Concrete,2025-04,386.098,no
+WPU1333,Ready-mix concrete,PPI Commodity: Nonmetallic Mineral Products: Ready-Mix Concrete,2025-05,387.457,no
+WPU1333,Ready-mix concrete,PPI Commodity: Nonmetallic Mineral Products: Ready-Mix Concrete,2025-06,387.394,no
+WPU1333,Ready-mix concrete,PPI Commodity: Nonmetallic Mineral Products: Ready-Mix Concrete,2025-07,385.993,no
+WPU1333,Ready-mix concrete,PPI Commodity: Nonmetallic Mineral Products: Ready-Mix Concrete,2025-08,386.359,no
+WPU1333,Ready-mix concrete,PPI Commodity: Nonmetallic Mineral Products: Ready-Mix Concrete,2025-09,386.267,no
+WPU1333,Ready-mix concrete,PPI Commodity: Nonmetallic Mineral Products: Ready-Mix Concrete,2025-10,385.591,no
+WPU1333,Ready-mix concrete,PPI Commodity: Nonmetallic Mineral Products: Ready-Mix Concrete,2025-11,383.902,no
+WPU1333,Ready-mix concrete,PPI Commodity: Nonmetallic Mineral Products: Ready-Mix Concrete,2025-12,386.202,no
+WPU1333,Ready-mix concrete,PPI Commodity: Nonmetallic Mineral Products: Ready-Mix Concrete,2026-01,390.209,no
+WPU1333,Ready-mix concrete,PPI Commodity: Nonmetallic Mineral Products: Ready-Mix Concrete,2026-02,390.077,no
+WPU1333,Ready-mix concrete,PPI Commodity: Nonmetallic Mineral Products: Ready-Mix Concrete,2026-03,390.985,no
+WPU1333,Ready-mix concrete,PPI Commodity: Nonmetallic Mineral Products: Ready-Mix Concrete,2026-04,392.891,no
+WPU1333,Ready-mix concrete,PPI Commodity: Nonmetallic Mineral Products: Ready-Mix Concrete,2026-05,394.112,no
+WPU1333,Ready-mix concrete,PPI Commodity: Nonmetallic Mineral Products: Ready-Mix Concrete,2026-06,395.954,no
+WPU1333,Ready-mix concrete,PPI Commodity: Nonmetallic Mineral Products: Ready-Mix Concrete,2026-07,394.942,yes
+WPU1333,Ready-mix concrete,PPI Commodity: Nonmetallic Mineral Products: Ready-Mix Concrete,2026-08,395.309,yes
+WPU1333,Ready-mix concrete,PPI Commodity: Nonmetallic Mineral Products: Ready-Mix Concrete,2026-09,395.309,yes
+WPU1333,Ready-mix concrete,PPI Commodity: Nonmetallic Mineral Products: Ready-Mix Concrete,2026-10,394.843,yes
+PCU327320327320D,"Ready-mix concrete, West region",PPI Industry: Ready-Mix Concrete Manufacturing: West region ready-mix concrete,2023-11,177.112,no
+PCU327320327320D,"Ready-mix concrete, West region",PPI Industry: Ready-Mix Concrete Manufacturing: West region ready-mix concrete,2023-12,176.124,no
+PCU327320327320D,"Ready-mix concrete, West region",PPI Industry: Ready-Mix Concrete Manufacturing: West region ready-mix concrete,2024-01,178.649,no
+PCU327320327320D,"Ready-mix concrete, West region",PPI Industry: Ready-Mix Concrete Manufacturing: West region ready-mix concrete,2024-02,178.215,no
+PCU327320327320D,"Ready-mix concrete, West region",PPI Industry: Ready-Mix Concrete Manufacturing: West region ready-mix concrete,2024-03,177.744,no
+PCU327320327320D,"Ready-mix concrete, West region",PPI Industry: Ready-Mix Concrete Manufacturing: West region ready-mix concrete,2024-04,177.97,no
+PCU327320327320D,"Ready-mix concrete, West region",PPI Industry: Ready-Mix Concrete Manufacturing: West region ready-mix concrete,2024-05,180.063,no
+PCU327320327320D,"Ready-mix concrete, West region",PPI Industry: Ready-Mix Concrete Manufacturing: West region ready-mix concrete,2024-06,179.061,no
+PCU327320327320D,"Ready-mix concrete, West region",PPI Industry: Ready-Mix Concrete Manufacturing: West region ready-mix concrete,2024-07,179.696,no
+PCU327320327320D,"Ready-mix concrete, West region",PPI Industry: Ready-Mix Concrete Manufacturing: West region ready-mix concrete,2024-08,179.758,no
+PCU327320327320D,"Ready-mix concrete, West region",PPI Industry: Ready-Mix Concrete Manufacturing: West region ready-mix concrete,2024-09,179.133,no
+PCU327320327320D,"Ready-mix concrete, West region",PPI Industry: Ready-Mix Concrete Manufacturing: West region ready-mix concrete,2024-10,178.073,no
+PCU327320327320D,"Ready-mix concrete, West region",PPI Industry: Ready-Mix Concrete Manufacturing: West region ready-mix concrete,2024-11,178.995,no
+PCU327320327320D,"Ready-mix concrete, West region",PPI Industry: Ready-Mix Concrete Manufacturing: West region ready-mix concrete,2024-12,178.995,no
+PCU327320327320D,"Ready-mix concrete, West region",PPI Industry: Ready-Mix Concrete Manufacturing: West region ready-mix concrete,2025-01,180.877,no
+PCU327320327320D,"Ready-mix concrete, West region",PPI Industry: Ready-Mix Concrete Manufacturing: West region ready-mix concrete,2025-02,180.87,no
+PCU327320327320D,"Ready-mix concrete, West region",PPI Industry: Ready-Mix Concrete Manufacturing: West region ready-mix concrete,2025-03,180.596,no
+PCU327320327320D,"Ready-mix concrete, West region",PPI Industry: Ready-Mix Concrete Manufacturing: West region ready-mix concrete,2025-04,180.681,no
+PCU327320327320D,"Ready-mix concrete, West region",PPI Industry: Ready-Mix Concrete Manufacturing: West region ready-mix concrete,2025-05,182.308,no
+PCU327320327320D,"Ready-mix concrete, West region",PPI Industry: Ready-Mix Concrete Manufacturing: West region ready-mix concrete,2025-06,181.618,no
+PCU327320327320D,"Ready-mix concrete, West region",PPI Industry: Ready-Mix Concrete Manufacturing: West region ready-mix concrete,2025-07,181.616,no
+PCU327320327320D,"Ready-mix concrete, West region",PPI Industry: Ready-Mix Concrete Manufacturing: West region ready-mix concrete,2025-08,181.341,no
+PCU327320327320D,"Ready-mix concrete, West region",PPI Industry: Ready-Mix Concrete Manufacturing: West region ready-mix concrete,2025-09,181.341,no
+PCU327320327320D,"Ready-mix concrete, West region",PPI Industry: Ready-Mix Concrete Manufacturing: West region ready-mix concrete,2025-10,180.93,no
+PCU327320327320D,"Ready-mix concrete, West region",PPI Industry: Ready-Mix Concrete Manufacturing: West region ready-mix concrete,2025-11,179.738,no
+PCU327320327320D,"Ready-mix concrete, West region",PPI Industry: Ready-Mix Concrete Manufacturing: West region ready-mix concrete,2025-12,180.74,no
+PCU327320327320D,"Ready-mix concrete, West region",PPI Industry: Ready-Mix Concrete Manufacturing: West region ready-mix concrete,2026-01,185.824,no
+PCU327320327320D,"Ready-mix concrete, West region",PPI Industry: Ready-Mix Concrete Manufacturing: West region ready-mix concrete,2026-02,185.522,no
+PCU327320327320D,"Ready-mix concrete, West region",PPI Industry: Ready-Mix Concrete Manufacturing: West region ready-mix concrete,2026-03,185.522,no
+PCU327320327320D,"Ready-mix concrete, West region",PPI Industry: Ready-Mix Concrete Manufacturing: West region ready-mix concrete,2026-04,185.668,no
+PCU327320327320D,"Ready-mix concrete, West region",PPI Industry: Ready-Mix Concrete Manufacturing: West region ready-mix concrete,2026-05,185.668,no
+PCU327320327320D,"Ready-mix concrete, West region",PPI Industry: Ready-Mix Concrete Manufacturing: West region ready-mix concrete,2026-06,185.668,no
+PCU327320327320D,"Ready-mix concrete, West region",PPI Industry: Ready-Mix Concrete Manufacturing: West region ready-mix concrete,2026-07,185.668,yes
+PCU327320327320D,"Ready-mix concrete, West region",PPI Industry: Ready-Mix Concrete Manufacturing: West region ready-mix concrete,2026-08,185.668,yes
+PCU327320327320D,"Ready-mix concrete, West region",PPI Industry: Ready-Mix Concrete Manufacturing: West region ready-mix concrete,2026-09,185.329,yes
+PCU327320327320D,"Ready-mix concrete, West region",PPI Industry: Ready-Mix Concrete Manufacturing: West region ready-mix concrete,2026-10,185.329,yes
+WPU1322,Cement,"PPI Commodity: Nonmetallic Mineral Products: Cement, Hydraulic",2023-11,337.877,no
+WPU1322,Cement,"PPI Commodity: Nonmetallic Mineral Products: Cement, Hydraulic",2023-12,337.671,no
+WPU1322,Cement,"PPI Commodity: Nonmetallic Mineral Products: Cement, Hydraulic",2024-01,348.82,no
+WPU1322,Cement,"PPI Commodity: Nonmetallic Mineral Products: Cement, Hydraulic",2024-02,349.138,no
+WPU1322,Cement,"PPI Commodity: Nonmetallic Mineral Products: Cement, Hydraulic",2024-03,351.632,no
+WPU1322,Cement,"PPI Commodity: Nonmetallic Mineral Products: Cement, Hydraulic",2024-04,353.163,no
+WPU1322,Cement,"PPI Commodity: Nonmetallic Mineral Products: Cement, Hydraulic",2024-05,354.344,no
+WPU1322,Cement,"PPI Commodity: Nonmetallic Mineral Products: Cement, Hydraulic",2024-06,353.748,no
+WPU1322,Cement,"PPI Commodity: Nonmetallic Mineral Products: Cement, Hydraulic",2024-07,354.256,no
+WPU1322,Cement,"PPI Commodity: Nonmetallic Mineral Products: Cement, Hydraulic",2024-08,354.255,no
+WPU1322,Cement,"PPI Commodity: Nonmetallic Mineral Products: Cement, Hydraulic",2024-09,353.645,no
+WPU1322,Cement,"PPI Commodity: Nonmetallic Mineral Products: Cement, Hydraulic",2024-10,353.144,no
+WPU1322,Cement,"PPI Commodity: Nonmetallic Mineral Products: Cement, Hydraulic",2024-11,353.147,no
+WPU1322,Cement,"PPI Commodity: Nonmetallic Mineral Products: Cement, Hydraulic",2024-12,352.969,no
+WPU1322,Cement,"PPI Commodity: Nonmetallic Mineral Products: Cement, Hydraulic",2025-01,356.916,no
+WPU1322,Cement,"PPI Commodity: Nonmetallic Mineral Products: Cement, Hydraulic",2025-02,356.485,no
+WPU1322,Cement,"PPI Commodity: Nonmetallic Mineral Products: Cement, Hydraulic",2025-03,358.244,no
+WPU1322,Cement,"PPI Commodity: Nonmetallic Mineral Products: Cement, Hydraulic",2025-04,358.744,no
+WPU1322,Cement,"PPI Commodity: Nonmetallic Mineral Products: Cement, Hydraulic",2025-05,360.092,no
+WPU1322,Cement,"PPI Commodity: Nonmetallic Mineral Products: Cement, Hydraulic",2025-06,360.108,no
+WPU1322,Cement,"PPI Commodity: Nonmetallic Mineral Products: Cement, Hydraulic",2025-07,359.992,no
+WPU1322,Cement,"PPI Commodity: Nonmetallic Mineral Products: Cement, Hydraulic",2025-08,360.142,no
+WPU1322,Cement,"PPI Commodity: Nonmetallic Mineral Products: Cement, Hydraulic",2025-09,360.462,no
+WPU1322,Cement,"PPI Commodity: Nonmetallic Mineral Products: Cement, Hydraulic",2025-10,357.867,no
+WPU1322,Cement,"PPI Commodity: Nonmetallic Mineral Products: Cement, Hydraulic",2025-11,356.024,no
+WPU1322,Cement,"PPI Commodity: Nonmetallic Mineral Products: Cement, Hydraulic",2025-12,355.624,no
+WPU1322,Cement,"PPI Commodity: Nonmetallic Mineral Products: Cement, Hydraulic",2026-01,355.336,no
+WPU1322,Cement,"PPI Commodity: Nonmetallic Mineral Products: Cement, Hydraulic",2026-02,356.022,no
+WPU1322,Cement,"PPI Commodity: Nonmetallic Mineral Products: Cement, Hydraulic",2026-03,355.9,no
+WPU1322,Cement,"PPI Commodity: Nonmetallic Mineral Products: Cement, Hydraulic",2026-04,357.927,no
+WPU1322,Cement,"PPI Commodity: Nonmetallic Mineral Products: Cement, Hydraulic",2026-05,357.468,no
+WPU1322,Cement,"PPI Commodity: Nonmetallic Mineral Products: Cement, Hydraulic",2026-06,357.529,no
+WPU1322,Cement,"PPI Commodity: Nonmetallic Mineral Products: Cement, Hydraulic",2026-07,355.559,yes
+WPU1322,Cement,"PPI Commodity: Nonmetallic Mineral Products: Cement, Hydraulic",2026-08,356.107,yes
+WPU1322,Cement,"PPI Commodity: Nonmetallic Mineral Products: Cement, Hydraulic",2026-09,356.434,yes
+WPU1322,Cement,"PPI Commodity: Nonmetallic Mineral Products: Cement, Hydraulic",2026-10,356.434,yes
+WPU1017,Steel mill products,PPI Commodity: Metals and Metal Products: Steel Mill Products,2023-11,297.967,no
+WPU1017,Steel mill products,PPI Commodity: Metals and Metal Products: Steel Mill Products,2023-12,305.125,no
+WPU1017,Steel mill products,PPI Commodity: Metals and Metal Products: Steel Mill Products,2024-01,321.392,no
+WPU1017,Steel mill products,PPI Commodity: Metals and Metal Products: Steel Mill Products,2024-02,332.52,no
+WPU1017,Steel mill products,PPI Commodity: Metals and Metal Products: Steel Mill Products,2024-03,305.677,no
+WPU1017,Steel mill products,PPI Commodity: Metals and Metal Products: Steel Mill Products,2024-04,297.573,no
+WPU1017,Steel mill products,PPI Commodity: Metals and Metal Products: Steel Mill Products,2024-05,298.564,no
+WPU1017,Steel mill products,PPI Commodity: Metals and Metal Products: Steel Mill Products,2024-06,293.269,no
+WPU1017,Steel mill products,PPI Commodity: Metals and Metal Products: Steel Mill Products,2024-07,283.09,no
+WPU1017,Steel mill products,PPI Commodity: Metals and Metal Products: Steel Mill Products,2024-08,275.28,no
+WPU1017,Steel mill products,PPI Commodity: Metals and Metal Products: Steel Mill Products,2024-09,270.97,no
+WPU1017,Steel mill products,PPI Commodity: Metals and Metal Products: Steel Mill Products,2024-10,273.422,no
+WPU1017,Steel mill products,PPI Commodity: Metals and Metal Products: Steel Mill Products,2024-11,278.339,no
+WPU1017,Steel mill products,PPI Commodity: Metals and Metal Products: Steel Mill Products,2024-12,266.511,no
+WPU1017,Steel mill products,PPI Commodity: Metals and Metal Products: Steel Mill Products,2025-01,261.563,no
+WPU1017,Steel mill products,PPI Commodity: Metals and Metal Products: Steel Mill Products,2025-02,268.865,no
+WPU1017,Steel mill products,PPI Commodity: Metals and Metal Products: Steel Mill Products,2025-03,287.362,no
+WPU1017,Steel mill products,PPI Commodity: Metals and Metal Products: Steel Mill Products,2025-04,303.829,no
+WPU1017,Steel mill products,PPI Commodity: Metals and Metal Products: Steel Mill Products,2025-05,326.743,no
+WPU1017,Steel mill products,PPI Commodity: Metals and Metal Products: Steel Mill Products,2025-06,309.231,no
+WPU1017,Steel mill products,PPI Commodity: Metals and Metal Products: Steel Mill Products,2025-07,305.538,no
+WPU1017,Steel mill products,PPI Commodity: Metals and Metal Products: Steel Mill Products,2025-08,308.772,no
+WPU1017,Steel mill products,PPI Commodity: Metals and Metal Products: Steel Mill Products,2025-09,304.579,no
+WPU1017,Steel mill products,PPI Commodity: Metals and Metal Products: Steel Mill Products,2025-10,300.665,no
+WPU1017,Steel mill products,PPI Commodity: Metals and Metal Products: Steel Mill Products,2025-11,291.556,no
+WPU1017,Steel mill products,PPI Commodity: Metals and Metal Products: Steel Mill Products,2025-12,312.41,no
+WPU1017,Steel mill products,PPI Commodity: Metals and Metal Products: Steel Mill Products,2026-01,315.369,no
+WPU1017,Steel mill products,PPI Commodity: Metals and Metal Products: Steel Mill Products,2026-02,325.105,no
+WPU1017,Steel mill products,PPI Commodity: Metals and Metal Products: Steel Mill Products,2026-03,331.357,no
+WPU1017,Steel mill products,PPI Commodity: Metals and Metal Products: Steel Mill Products,2026-04,341.57,no
+WPU1017,Steel mill products,PPI Commodity: Metals and Metal Products: Steel Mill Products,2026-05,349.997,no
+WPU1017,Steel mill products,PPI Commodity: Metals and Metal Products: Steel Mill Products,2026-06,359.945,no
+WPU1017,Steel mill products,PPI Commodity: Metals and Metal Products: Steel Mill Products,2026-07,374.679,yes
+WPU1017,Steel mill products,PPI Commodity: Metals and Metal Products: Steel Mill Products,2026-08,381.212,yes
+WPU1017,Steel mill products,PPI Commodity: Metals and Metal Products: Steel Mill Products,2026-09,389.05,yes
+WPU1017,Steel mill products,PPI Commodity: Metals and Metal Products: Steel Mill Products,2026-10,399.645,yes
+WPU1074051,Rebar (proxy: bar joists + concrete reinforcing bars),PPI Commodity: Metals and Metal Products: Fabricated Structural Metal Bar Joists and Concrete Reinforcing Bars,2023-11,359.39,no
+WPU1074051,Rebar (proxy: bar joists + concrete reinforcing bars),PPI Commodity: Metals and Metal Products: Fabricated Structural Metal Bar Joists and Concrete Reinforcing Bars,2023-12,373.083,no
+WPU1074051,Rebar (proxy: bar joists + concrete reinforcing bars),PPI Commodity: Metals and Metal Products: Fabricated Structural Metal Bar Joists and Concrete Reinforcing Bars,2024-01,378.625,no
+WPU1074051,Rebar (proxy: bar joists + concrete reinforcing bars),PPI Commodity: Metals and Metal Products: Fabricated Structural Metal Bar Joists and Concrete Reinforcing Bars,2024-02,369.934,no
+WPU1074051,Rebar (proxy: bar joists + concrete reinforcing bars),PPI Commodity: Metals and Metal Products: Fabricated Structural Metal Bar Joists and Concrete Reinforcing Bars,2024-03,290.048,no
+WPU1074051,Rebar (proxy: bar joists + concrete reinforcing bars),PPI Commodity: Metals and Metal Products: Fabricated Structural Metal Bar Joists and Concrete Reinforcing Bars,2024-04,286.147,no
+WPU1074051,Rebar (proxy: bar joists + concrete reinforcing bars),PPI Commodity: Metals and Metal Products: Fabricated Structural Metal Bar Joists and Concrete Reinforcing Bars,2024-05,288.741,no
+WPU1074051,Rebar (proxy: bar joists + concrete reinforcing bars),PPI Commodity: Metals and Metal Products: Fabricated Structural Metal Bar Joists and Concrete Reinforcing Bars,2024-06,283.789,no
+WPU1074051,Rebar (proxy: bar joists + concrete reinforcing bars),PPI Commodity: Metals and Metal Products: Fabricated Structural Metal Bar Joists and Concrete Reinforcing Bars,2024-07,283.93,no
+WPU1074051,Rebar (proxy: bar joists + concrete reinforcing bars),PPI Commodity: Metals and Metal Products: Fabricated Structural Metal Bar Joists and Concrete Reinforcing Bars,2024-08,286.494,no
+WPU1074051,Rebar (proxy: bar joists + concrete reinforcing bars),PPI Commodity: Metals and Metal Products: Fabricated Structural Metal Bar Joists and Concrete Reinforcing Bars,2024-09,283.504,no
+WPU1074051,Rebar (proxy: bar joists + concrete reinforcing bars),PPI Commodity: Metals and Metal Products: Fabricated Structural Metal Bar Joists and Concrete Reinforcing Bars,2024-10,279.119,no
+WPU1074051,Rebar (proxy: bar joists + concrete reinforcing bars),PPI Commodity: Metals and Metal Products: Fabricated Structural Metal Bar Joists and Concrete Reinforcing Bars,2024-11,277.807,no
+WPU1074051,Rebar (proxy: bar joists + concrete reinforcing bars),PPI Commodity: Metals and Metal Products: Fabricated Structural Metal Bar Joists and Concrete Reinforcing Bars,2024-12,275.97,no
+WPU1074051,Rebar (proxy: bar joists + concrete reinforcing bars),PPI Commodity: Metals and Metal Products: Fabricated Structural Metal Bar Joists and Concrete Reinforcing Bars,2025-01,276.259,no
+WPU1074051,Rebar (proxy: bar joists + concrete reinforcing bars),PPI Commodity: Metals and Metal Products: Fabricated Structural Metal Bar Joists and Concrete Reinforcing Bars,2025-02,283.896,no
+WPU1074051,Rebar (proxy: bar joists + concrete reinforcing bars),PPI Commodity: Metals and Metal Products: Fabricated Structural Metal Bar Joists and Concrete Reinforcing Bars,2025-03,305.284,no
+WPU1074051,Rebar (proxy: bar joists + concrete reinforcing bars),PPI Commodity: Metals and Metal Products: Fabricated Structural Metal Bar Joists and Concrete Reinforcing Bars,2025-04,313.315,no
+WPU1074051,Rebar (proxy: bar joists + concrete reinforcing bars),PPI Commodity: Metals and Metal Products: Fabricated Structural Metal Bar Joists and Concrete Reinforcing Bars,2025-05,313.242,no
+WPU1074051,Rebar (proxy: bar joists + concrete reinforcing bars),PPI Commodity: Metals and Metal Products: Fabricated Structural Metal Bar Joists and Concrete Reinforcing Bars,2025-06,311.729,no
+WPU1074051,Rebar (proxy: bar joists + concrete reinforcing bars),PPI Commodity: Metals and Metal Products: Fabricated Structural Metal Bar Joists and Concrete Reinforcing Bars,2025-07,311.458,no
+WPU1074051,Rebar (proxy: bar joists + concrete reinforcing bars),PPI Commodity: Metals and Metal Products: Fabricated Structural Metal Bar Joists and Concrete Reinforcing Bars,2025-08,311.675,no
+WPU1074051,Rebar (proxy: bar joists + concrete reinforcing bars),PPI Commodity: Metals and Metal Products: Fabricated Structural Metal Bar Joists and Concrete Reinforcing Bars,2025-09,313.812,no
+WPU1074051,Rebar (proxy: bar joists + concrete reinforcing bars),PPI Commodity: Metals and Metal Products: Fabricated Structural Metal Bar Joists and Concrete Reinforcing Bars,2025-10,318.72,no
+WPU1074051,Rebar (proxy: bar joists + concrete reinforcing bars),PPI Commodity: Metals and Metal Products: Fabricated Structural Metal Bar Joists and Concrete Reinforcing Bars,2025-11,328.419,no
+WPU1074051,Rebar (proxy: bar joists + concrete reinforcing bars),PPI Commodity: Metals and Metal Products: Fabricated Structural Metal Bar Joists and Concrete Reinforcing Bars,2025-12,331.082,no
+WPU1074051,Rebar (proxy: bar joists + concrete reinforcing bars),PPI Commodity: Metals and Metal Products: Fabricated Structural Metal Bar Joists and Concrete Reinforcing Bars,2026-01,331.421,no
+WPU1074051,Rebar (proxy: bar joists + concrete reinforcing bars),PPI Commodity: Metals and Metal Products: Fabricated Structural Metal Bar Joists and Concrete Reinforcing Bars,2026-02,339.062,no
+WPU1074051,Rebar (proxy: bar joists + concrete reinforcing bars),PPI Commodity: Metals and Metal Products: Fabricated Structural Metal Bar Joists and Concrete Reinforcing Bars,2026-03,350.103,no
+WPU1074051,Rebar (proxy: bar joists + concrete reinforcing bars),PPI Commodity: Metals and Metal Products: Fabricated Structural Metal Bar Joists and Concrete Reinforcing Bars,2026-04,358.192,no
+WPU1074051,Rebar (proxy: bar joists + concrete reinforcing bars),PPI Commodity: Metals and Metal Products: Fabricated Structural Metal Bar Joists and Concrete Reinforcing Bars,2026-05,357.894,no
+WPU1074051,Rebar (proxy: bar joists + concrete reinforcing bars),PPI Commodity: Metals and Metal Products: Fabricated Structural Metal Bar Joists and Concrete Reinforcing Bars,2026-06,370.714,no
+WPU1074051,Rebar (proxy: bar joists + concrete reinforcing bars),PPI Commodity: Metals and Metal Products: Fabricated Structural Metal Bar Joists and Concrete Reinforcing Bars,2026-07,376.911,yes
+WPU1074051,Rebar (proxy: bar joists + concrete reinforcing bars),PPI Commodity: Metals and Metal Products: Fabricated Structural Metal Bar Joists and Concrete Reinforcing Bars,2026-08,389.018,yes
+WPU1074051,Rebar (proxy: bar joists + concrete reinforcing bars),PPI Commodity: Metals and Metal Products: Fabricated Structural Metal Bar Joists and Concrete Reinforcing Bars,2026-09,408.026,yes
+WPU1074051,Rebar (proxy: bar joists + concrete reinforcing bars),PPI Commodity: Metals and Metal Products: Fabricated Structural Metal Bar Joists and Concrete Reinforcing Bars,2026-10,427.549,yes
+PCU3323123323121,"Rebar (proxy, industry basis)",PPI Industry: Fabricated structural metal mfg - Fabricated structural metal bar joists and concrete reinforcing bars,2023-11,351.476,no
+PCU3323123323121,"Rebar (proxy, industry basis)",PPI Industry: Fabricated structural metal mfg - Fabricated structural metal bar joists and concrete reinforcing bars,2023-12,364.856,no
+PCU3323123323121,"Rebar (proxy, industry basis)",PPI Industry: Fabricated structural metal mfg - Fabricated structural metal bar joists and concrete reinforcing bars,2024-01,370.295,no
+PCU3323123323121,"Rebar (proxy, industry basis)",PPI Industry: Fabricated structural metal mfg - Fabricated structural metal bar joists and concrete reinforcing bars,2024-02,340.675,no
+PCU3323123323121,"Rebar (proxy, industry basis)",PPI Industry: Fabricated structural metal mfg - Fabricated structural metal bar joists and concrete reinforcing bars,2024-03,330.217,no
+PCU3323123323121,"Rebar (proxy, industry basis)",PPI Industry: Fabricated structural metal mfg - Fabricated structural metal bar joists and concrete reinforcing bars,2024-04,324.198,no
+PCU3323123323121,"Rebar (proxy, industry basis)",PPI Industry: Fabricated structural metal mfg - Fabricated structural metal bar joists and concrete reinforcing bars,2024-05,320.396,no
+PCU3323123323121,"Rebar (proxy, industry basis)",PPI Industry: Fabricated structural metal mfg - Fabricated structural metal bar joists and concrete reinforcing bars,2024-06,314.062,no
+PCU3323123323121,"Rebar (proxy, industry basis)",PPI Industry: Fabricated structural metal mfg - Fabricated structural metal bar joists and concrete reinforcing bars,2024-07,314.252,no
+PCU3323123323121,"Rebar (proxy, industry basis)",PPI Industry: Fabricated structural metal mfg - Fabricated structural metal bar joists and concrete reinforcing bars,2024-08,316.747,no
+PCU3323123323121,"Rebar (proxy, industry basis)",PPI Industry: Fabricated structural metal mfg - Fabricated structural metal bar joists and concrete reinforcing bars,2024-09,311.983,no
+PCU3323123323121,"Rebar (proxy, industry basis)",PPI Industry: Fabricated structural metal mfg - Fabricated structural metal bar joists and concrete reinforcing bars,2024-10,307.833,no
+PCU3323123323121,"Rebar (proxy, industry basis)",PPI Industry: Fabricated structural metal mfg - Fabricated structural metal bar joists and concrete reinforcing bars,2024-11,306.639,no
+PCU3323123323121,"Rebar (proxy, industry basis)",PPI Industry: Fabricated structural metal mfg - Fabricated structural metal bar joists and concrete reinforcing bars,2024-12,304.924,no
+PCU3323123323121,"Rebar (proxy, industry basis)",PPI Industry: Fabricated structural metal mfg - Fabricated structural metal bar joists and concrete reinforcing bars,2025-01,305.23,no
+PCU3323123323121,"Rebar (proxy, industry basis)",PPI Industry: Fabricated structural metal mfg - Fabricated structural metal bar joists and concrete reinforcing bars,2025-02,314.088,no
+PCU3323123323121,"Rebar (proxy, industry basis)",PPI Industry: Fabricated structural metal mfg - Fabricated structural metal bar joists and concrete reinforcing bars,2025-03,338.71,no
+PCU3323123323121,"Rebar (proxy, industry basis)",PPI Industry: Fabricated structural metal mfg - Fabricated structural metal bar joists and concrete reinforcing bars,2025-04,349.407,no
+PCU3323123323121,"Rebar (proxy, industry basis)",PPI Industry: Fabricated structural metal mfg - Fabricated structural metal bar joists and concrete reinforcing bars,2025-05,351.871,no
+PCU3323123323121,"Rebar (proxy, industry basis)",PPI Industry: Fabricated structural metal mfg - Fabricated structural metal bar joists and concrete reinforcing bars,2025-06,349.564,no
+PCU3323123323121,"Rebar (proxy, industry basis)",PPI Industry: Fabricated structural metal mfg - Fabricated structural metal bar joists and concrete reinforcing bars,2025-07,348.503,no
+PCU3323123323121,"Rebar (proxy, industry basis)",PPI Industry: Fabricated structural metal mfg - Fabricated structural metal bar joists and concrete reinforcing bars,2025-08,348.187,no
+PCU3323123323121,"Rebar (proxy, industry basis)",PPI Industry: Fabricated structural metal mfg - Fabricated structural metal bar joists and concrete reinforcing bars,2025-09,351.898,no
+PCU3323123323121,"Rebar (proxy, industry basis)",PPI Industry: Fabricated structural metal mfg - Fabricated structural metal bar joists and concrete reinforcing bars,2025-10,359.671,no
+PCU3323123323121,"Rebar (proxy, industry basis)",PPI Industry: Fabricated structural metal mfg - Fabricated structural metal bar joists and concrete reinforcing bars,2025-11,372.28,no
+PCU3323123323121,"Rebar (proxy, industry basis)",PPI Industry: Fabricated structural metal mfg - Fabricated structural metal bar joists and concrete reinforcing bars,2025-12,370.967,no
+PCU3323123323121,"Rebar (proxy, industry basis)",PPI Industry: Fabricated structural metal mfg - Fabricated structural metal bar joists and concrete reinforcing bars,2026-01,369.578,no
+PCU3323123323121,"Rebar (proxy, industry basis)",PPI Industry: Fabricated structural metal mfg - Fabricated structural metal bar joists and concrete reinforcing bars,2026-02,377.533,no
+PCU3323123323121,"Rebar (proxy, industry basis)",PPI Industry: Fabricated structural metal mfg - Fabricated structural metal bar joists and concrete reinforcing bars,2026-03,389.359,no
+PCU3323123323121,"Rebar (proxy, industry basis)",PPI Industry: Fabricated structural metal mfg - Fabricated structural metal bar joists and concrete reinforcing bars,2026-04,397.956,no
+PCU3323123323121,"Rebar (proxy, industry basis)",PPI Industry: Fabricated structural metal mfg - Fabricated structural metal bar joists and concrete reinforcing bars,2026-05,398.335,no
+PCU3323123323121,"Rebar (proxy, industry basis)",PPI Industry: Fabricated structural metal mfg - Fabricated structural metal bar joists and concrete reinforcing bars,2026-06,412.98,no
+PCU3323123323121,"Rebar (proxy, industry basis)",PPI Industry: Fabricated structural metal mfg - Fabricated structural metal bar joists and concrete reinforcing bars,2026-07,421.868,yes
+PCU3323123323121,"Rebar (proxy, industry basis)",PPI Industry: Fabricated structural metal mfg - Fabricated structural metal bar joists and concrete reinforcing bars,2026-08,435.638,yes
+PCU3323123323121,"Rebar (proxy, industry basis)",PPI Industry: Fabricated structural metal mfg - Fabricated structural metal bar joists and concrete reinforcing bars,2026-09,457.477,yes
+PCU3323123323121,"Rebar (proxy, industry basis)",PPI Industry: Fabricated structural metal mfg - Fabricated structural metal bar joists and concrete reinforcing bars,2026-10,479.719,yes
+WPU10260314,Copper wire and cable,PPI Commodity: Metals and Metal Products: Copper Wire and Cable,2023-11,378.282,no
+WPU10260314,Copper wire and cable,PPI Commodity: Metals and Metal Products: Copper Wire and Cable,2023-12,383.871,no
+WPU10260314,Copper wire and cable,PPI Commodity: Metals and Metal Products: Copper Wire and Cable,2024-01,385.557,no
+WPU10260314,Copper wire and cable,PPI Commodity: Metals and Metal Products: Copper Wire and Cable,2024-02,389.217,no
+WPU10260314,Copper wire and cable,PPI Commodity: Metals and Metal Products: Copper Wire and Cable,2024-03,393.201,no
+WPU10260314,Copper wire and cable,PPI Commodity: Metals and Metal Products: Copper Wire and Cable,2024-04,416.15,no
+WPU10260314,Copper wire and cable,PPI Commodity: Metals and Metal Products: Copper Wire and Cable,2024-05,458.519,no
+WPU10260314,Copper wire and cable,PPI Commodity: Metals and Metal Products: Copper Wire and Cable,2024-06,451.317,no
+WPU10260314,Copper wire and cable,PPI Commodity: Metals and Metal Products: Copper Wire and Cable,2024-07,433.256,no
+WPU10260314,Copper wire and cable,PPI Commodity: Metals and Metal Products: Copper Wire and Cable,2024-08,414.0,no
+WPU10260314,Copper wire and cable,PPI Commodity: Metals and Metal Products: Copper Wire and Cable,2024-09,415.246,no
+WPU10260314,Copper wire and cable,PPI Commodity: Metals and Metal Products: Copper Wire and Cable,2024-10,427.015,no
+WPU10260314,Copper wire and cable,PPI Commodity: Metals and Metal Products: Copper Wire and Cable,2024-11,419.065,no
+WPU10260314,Copper wire and cable,PPI Commodity: Metals and Metal Products: Copper Wire and Cable,2024-12,412.99,no
+WPU10260314,Copper wire and cable,PPI Commodity: Metals and Metal Products: Copper Wire and Cable,2025-01,417.399,no
+WPU10260314,Copper wire and cable,PPI Commodity: Metals and Metal Products: Copper Wire and Cable,2025-02,424.95,no
+WPU10260314,Copper wire and cable,PPI Commodity: Metals and Metal Products: Copper Wire and Cable,2025-03,450.704,no
+WPU10260314,Copper wire and cable,PPI Commodity: Metals and Metal Products: Copper Wire and Cable,2025-04,472.654,no
+WPU10260314,Copper wire and cable,PPI Commodity: Metals and Metal Products: Copper Wire and Cable,2025-05,459.176,no
+WPU10260314,Copper wire and cable,PPI Commodity: Metals and Metal Products: Copper Wire and Cable,2025-06,467.032,no
+WPU10260314,Copper wire and cable,PPI Commodity: Metals and Metal Products: Copper Wire and Cable,2025-07,490.236,no
+WPU10260314,Copper wire and cable,PPI Commodity: Metals and Metal Products: Copper Wire and Cable,2025-08,473.485,no
+WPU10260314,Copper wire and cable,PPI Commodity: Metals and Metal Products: Copper Wire and Cable,2025-09,464.522,no
+WPU10260314,Copper wire and cable,PPI Commodity: Metals and Metal Products: Copper Wire and Cable,2025-10,486.071,no
+WPU10260314,Copper wire and cable,PPI Commodity: Metals and Metal Products: Copper Wire and Cable,2025-11,486.901,no
+WPU10260314,Copper wire and cable,PPI Commodity: Metals and Metal Products: Copper Wire and Cable,2025-12,510.784,no
+WPU10260314,Copper wire and cable,PPI Commodity: Metals and Metal Products: Copper Wire and Cable,2026-01,530.917,no
+WPU10260314,Copper wire and cable,PPI Commodity: Metals and Metal Products: Copper Wire and Cable,2026-02,537.87,no
+WPU10260314,Copper wire and cable,PPI Commodity: Metals and Metal Products: Copper Wire and Cable,2026-03,536.77,no
+WPU10260314,Copper wire and cable,PPI Commodity: Metals and Metal Products: Copper Wire and Cable,2026-04,533.808,no
+WPU10260314,Copper wire and cable,PPI Commodity: Metals and Metal Products: Copper Wire and Cable,2026-05,564.877,no
+WPU10260314,Copper wire and cable,PPI Commodity: Metals and Metal Products: Copper Wire and Cable,2026-06,577.166,no
+WPU10260314,Copper wire and cable,PPI Commodity: Metals and Metal Products: Copper Wire and Cable,2026-07,578.69,yes
+WPU10260314,Copper wire and cable,PPI Commodity: Metals and Metal Products: Copper Wire and Cable,2026-08,601.761,yes
+WPU10260314,Copper wire and cable,PPI Commodity: Metals and Metal Products: Copper Wire and Cable,2026-09,606.518,yes
+WPU10260314,Copper wire and cable,PPI Commodity: Metals and Metal Products: Copper Wire and Cable,2026-10,610.018,yes
+WPU137,Gypsum products (drywall),PPI Commodity: Nonmetallic Mineral Products: Gypsum Products,2023-11,455.648,no
+WPU137,Gypsum products (drywall),PPI Commodity: Nonmetallic Mineral Products: Gypsum Products,2023-12,454.844,no
+WPU137,Gypsum products (drywall),PPI Commodity: Nonmetallic Mineral Products: Gypsum Products,2024-01,454.833,no
+WPU137,Gypsum products (drywall),PPI Commodity: Nonmetallic Mineral Products: Gypsum Products,2024-02,464.353,no
+WPU137,Gypsum products (drywall),PPI Commodity: Nonmetallic Mineral Products: Gypsum Products,2024-03,471.881,no
+WPU137,Gypsum products (drywall),PPI Commodity: Nonmetallic Mineral Products: Gypsum Products,2024-04,468.649,no
+WPU137,Gypsum products (drywall),PPI Commodity: Nonmetallic Mineral Products: Gypsum Products,2024-05,476.982,no
+WPU137,Gypsum products (drywall),PPI Commodity: Nonmetallic Mineral Products: Gypsum Products,2024-06,476.982,no
+WPU137,Gypsum products (drywall),PPI Commodity: Nonmetallic Mineral Products: Gypsum Products,2024-07,477.304,no
+WPU137,Gypsum products (drywall),PPI Commodity: Nonmetallic Mineral Products: Gypsum Products,2024-08,477.129,no
+WPU137,Gypsum products (drywall),PPI Commodity: Nonmetallic Mineral Products: Gypsum Products,2024-09,477.876,no
+WPU137,Gypsum products (drywall),PPI Commodity: Nonmetallic Mineral Products: Gypsum Products,2024-10,477.282,no
+WPU137,Gypsum products (drywall),PPI Commodity: Nonmetallic Mineral Products: Gypsum Products,2024-11,479.856,no
+WPU137,Gypsum products (drywall),PPI Commodity: Nonmetallic Mineral Products: Gypsum Products,2024-12,480.497,no
+WPU137,Gypsum products (drywall),PPI Commodity: Nonmetallic Mineral Products: Gypsum Products,2025-01,479.793,no
+WPU137,Gypsum products (drywall),PPI Commodity: Nonmetallic Mineral Products: Gypsum Products,2025-02,485.503,no
+WPU137,Gypsum products (drywall),PPI Commodity: Nonmetallic Mineral Products: Gypsum Products,2025-03,487.363,no
+WPU137,Gypsum products (drywall),PPI Commodity: Nonmetallic Mineral Products: Gypsum Products,2025-04,485.1,no
+WPU137,Gypsum products (drywall),PPI Commodity: Nonmetallic Mineral Products: Gypsum Products,2025-05,483.874,no
+WPU137,Gypsum products (drywall),PPI Commodity: Nonmetallic Mineral Products: Gypsum Products,2025-06,483.719,no
+WPU137,Gypsum products (drywall),PPI Commodity: Nonmetallic Mineral Products: Gypsum Products,2025-07,483.409,no
+WPU137,Gypsum products (drywall),PPI Commodity: Nonmetallic Mineral Products: Gypsum Products,2025-08,484.016,no
+WPU137,Gypsum products (drywall),PPI Commodity: Nonmetallic Mineral Products: Gypsum Products,2025-09,482.101,no
+WPU137,Gypsum products (drywall),PPI Commodity: Nonmetallic Mineral Products: Gypsum Products,2025-10,482.281,no
+WPU137,Gypsum products (drywall),PPI Commodity: Nonmetallic Mineral Products: Gypsum Products,2025-11,480.76,no
+WPU137,Gypsum products (drywall),PPI Commodity: Nonmetallic Mineral Products: Gypsum Products,2025-12,480.241,no
+WPU137,Gypsum products (drywall),PPI Commodity: Nonmetallic Mineral Products: Gypsum Products,2026-01,480.334,no
+WPU137,Gypsum products (drywall),PPI Commodity: Nonmetallic Mineral Products: Gypsum Products,2026-02,480.694,no
+WPU137,Gypsum products (drywall),PPI Commodity: Nonmetallic Mineral Products: Gypsum Products,2026-03,479.517,no
+WPU137,Gypsum products (drywall),PPI Commodity: Nonmetallic Mineral Products: Gypsum Products,2026-04,480.366,no
+WPU137,Gypsum products (drywall),PPI Commodity: Nonmetallic Mineral Products: Gypsum Products,2026-05,475.063,no
+WPU137,Gypsum products (drywall),PPI Commodity: Nonmetallic Mineral Products: Gypsum Products,2026-06,477.52,no
+WPU137,Gypsum products (drywall),PPI Commodity: Nonmetallic Mineral Products: Gypsum Products,2026-07,481.644,yes
+WPU137,Gypsum products (drywall),PPI Commodity: Nonmetallic Mineral Products: Gypsum Products,2026-08,481.575,yes
+WPU137,Gypsum products (drywall),PPI Commodity: Nonmetallic Mineral Products: Gypsum Products,2026-09,483.436,yes
+WPU137,Gypsum products (drywall),PPI Commodity: Nonmetallic Mineral Products: Gypsum Products,2026-10,486.546,yes
+WPU1361,Asphalt roofing,PPI Commodity: Nonmetallic Mineral Products: Prepared Asphalt and Tar Roofing and Siding Products,2023-11,346.044,no
+WPU1361,Asphalt roofing,PPI Commodity: Nonmetallic Mineral Products: Prepared Asphalt and Tar Roofing and Siding Products,2023-12,347.137,no
+WPU1361,Asphalt roofing,PPI Commodity: Nonmetallic Mineral Products: Prepared Asphalt and Tar Roofing and Siding Products,2024-01,345.616,no
+WPU1361,Asphalt roofing,PPI Commodity: Nonmetallic Mineral Products: Prepared Asphalt and Tar Roofing and Siding Products,2024-02,349.485,no
+WPU1361,Asphalt roofing,PPI Commodity: Nonmetallic Mineral Products: Prepared Asphalt and Tar Roofing and Siding Products,2024-03,349.873,no
+WPU1361,Asphalt roofing,PPI Commodity: Nonmetallic Mineral Products: Prepared Asphalt and Tar Roofing and Siding Products,2024-04,342.543,no
+WPU1361,Asphalt roofing,PPI Commodity: Nonmetallic Mineral Products: Prepared Asphalt and Tar Roofing and Siding Products,2024-05,351.859,no
+WPU1361,Asphalt roofing,PPI Commodity: Nonmetallic Mineral Products: Prepared Asphalt and Tar Roofing and Siding Products,2024-06,349.495,no
+WPU1361,Asphalt roofing,PPI Commodity: Nonmetallic Mineral Products: Prepared Asphalt and Tar Roofing and Siding Products,2024-07,350.861,no
+WPU1361,Asphalt roofing,PPI Commodity: Nonmetallic Mineral Products: Prepared Asphalt and Tar Roofing and Siding Products,2024-08,346.495,no
+WPU1361,Asphalt roofing,PPI Commodity: Nonmetallic Mineral Products: Prepared Asphalt and Tar Roofing and Siding Products,2024-09,349.7,no
+WPU1361,Asphalt roofing,PPI Commodity: Nonmetallic Mineral Products: Prepared Asphalt and Tar Roofing and Siding Products,2024-10,358.55,no
+WPU1361,Asphalt roofing,PPI Commodity: Nonmetallic Mineral Products: Prepared Asphalt and Tar Roofing and Siding Products,2024-11,352.975,no
+WPU1361,Asphalt roofing,PPI Commodity: Nonmetallic Mineral Products: Prepared Asphalt and Tar Roofing and Siding Products,2024-12,352.495,no
+WPU1361,Asphalt roofing,PPI Commodity: Nonmetallic Mineral Products: Prepared Asphalt and Tar Roofing and Siding Products,2025-01,351.626,no
+WPU1361,Asphalt roofing,PPI Commodity: Nonmetallic Mineral Products: Prepared Asphalt and Tar Roofing and Siding Products,2025-02,348.518,no
+WPU1361,Asphalt roofing,PPI Commodity: Nonmetallic Mineral Products: Prepared Asphalt and Tar Roofing and Siding Products,2025-03,347.865,no
+WPU1361,Asphalt roofing,PPI Commodity: Nonmetallic Mineral Products: Prepared Asphalt and Tar Roofing and Siding Products,2025-04,345.02,no
+WPU1361,Asphalt roofing,PPI Commodity: Nonmetallic Mineral Products: Prepared Asphalt and Tar Roofing and Siding Products,2025-05,357.967,no
+WPU1361,Asphalt roofing,PPI Commodity: Nonmetallic Mineral Products: Prepared Asphalt and Tar Roofing and Siding Products,2025-06,359.639,no
+WPU1361,Asphalt roofing,PPI Commodity: Nonmetallic Mineral Products: Prepared Asphalt and Tar Roofing and Siding Products,2025-07,359.364,no
+WPU1361,Asphalt roofing,PPI Commodity: Nonmetallic Mineral Products: Prepared Asphalt and Tar Roofing and Siding Products,2025-08,360.038,no
+WPU1361,Asphalt roofing,PPI Commodity: Nonmetallic Mineral Products: Prepared Asphalt and Tar Roofing and Siding Products,2025-09,356.618,no
+WPU1361,Asphalt roofing,PPI Commodity: Nonmetallic Mineral Products: Prepared Asphalt and Tar Roofing and Siding Products,2025-10,357.814,no
+WPU1361,Asphalt roofing,PPI Commodity: Nonmetallic Mineral Products: Prepared Asphalt and Tar Roofing and Siding Products,2025-11,357.916,no
+WPU1361,Asphalt roofing,PPI Commodity: Nonmetallic Mineral Products: Prepared Asphalt and Tar Roofing and Siding Products,2025-12,354.925,no
+WPU1361,Asphalt roofing,PPI Commodity: Nonmetallic Mineral Products: Prepared Asphalt and Tar Roofing and Siding Products,2026-01,347.005,no
+WPU1361,Asphalt roofing,PPI Commodity: Nonmetallic Mineral Products: Prepared Asphalt and Tar Roofing and Siding Products,2026-02,352.546,no
+WPU1361,Asphalt roofing,PPI Commodity: Nonmetallic Mineral Products: Prepared Asphalt and Tar Roofing and Siding Products,2026-03,346.394,no
+WPU1361,Asphalt roofing,PPI Commodity: Nonmetallic Mineral Products: Prepared Asphalt and Tar Roofing and Siding Products,2026-04,347.632,no
+WPU1361,Asphalt roofing,PPI Commodity: Nonmetallic Mineral Products: Prepared Asphalt and Tar Roofing and Siding Products,2026-05,354.678,no
+WPU1361,Asphalt roofing,PPI Commodity: Nonmetallic Mineral Products: Prepared Asphalt and Tar Roofing and Siding Products,2026-06,367.585,no
+WPU1361,Asphalt roofing,PPI Commodity: Nonmetallic Mineral Products: Prepared Asphalt and Tar Roofing and Siding Products,2026-07,372.165,yes
+WPU1361,Asphalt roofing,PPI Commodity: Nonmetallic Mineral Products: Prepared Asphalt and Tar Roofing and Siding Products,2026-08,373.881,yes
+WPU1361,Asphalt roofing,PPI Commodity: Nonmetallic Mineral Products: Prepared Asphalt and Tar Roofing and Siding Products,2026-09,366.372,yes
+WPU1361,Asphalt roofing,PPI Commodity: Nonmetallic Mineral Products: Prepared Asphalt and Tar Roofing and Siding Products,2026-10,365.899,yes
+WPU1392,Insulation materials,PPI Commodity: Nonmetallic Mineral Products: Insulation Materials,2023-11,266.337,no
+WPU1392,Insulation materials,PPI Commodity: Nonmetallic Mineral Products: Insulation Materials,2023-12,267.236,no
+WPU1392,Insulation materials,PPI Commodity: Nonmetallic Mineral Products: Insulation Materials,2024-01,272.265,no
+WPU1392,Insulation materials,PPI Commodity: Nonmetallic Mineral Products: Insulation Materials,2024-02,277.133,no
+WPU1392,Insulation materials,PPI Commodity: Nonmetallic Mineral Products: Insulation Materials,2024-03,277.972,no
+WPU1392,Insulation materials,PPI Commodity: Nonmetallic Mineral Products: Insulation Materials,2024-04,278.03,no
+WPU1392,Insulation materials,PPI Commodity: Nonmetallic Mineral Products: Insulation Materials,2024-05,279.649,no
+WPU1392,Insulation materials,PPI Commodity: Nonmetallic Mineral Products: Insulation Materials,2024-06,284.058,no
+WPU1392,Insulation materials,PPI Commodity: Nonmetallic Mineral Products: Insulation Materials,2024-07,284.18,no
+WPU1392,Insulation materials,PPI Commodity: Nonmetallic Mineral Products: Insulation Materials,2024-08,284.47,no
+WPU1392,Insulation materials,PPI Commodity: Nonmetallic Mineral Products: Insulation Materials,2024-09,286.309,no
+WPU1392,Insulation materials,PPI Commodity: Nonmetallic Mineral Products: Insulation Materials,2024-10,286.632,no
+WPU1392,Insulation materials,PPI Commodity: Nonmetallic Mineral Products: Insulation Materials,2024-11,285.167,no
+WPU1392,Insulation materials,PPI Commodity: Nonmetallic Mineral Products: Insulation Materials,2024-12,286.2,no
+WPU1392,Insulation materials,PPI Commodity: Nonmetallic Mineral Products: Insulation Materials,2025-01,287.811,no
+WPU1392,Insulation materials,PPI Commodity: Nonmetallic Mineral Products: Insulation Materials,2025-02,288.652,no
+WPU1392,Insulation materials,PPI Commodity: Nonmetallic Mineral Products: Insulation Materials,2025-03,289.677,no
+WPU1392,Insulation materials,PPI Commodity: Nonmetallic Mineral Products: Insulation Materials,2025-04,287.836,no
+WPU1392,Insulation materials,PPI Commodity: Nonmetallic Mineral Products: Insulation Materials,2025-05,289.29,no
+WPU1392,Insulation materials,PPI Commodity: Nonmetallic Mineral Products: Insulation Materials,2025-06,287.612,no
+WPU1392,Insulation materials,PPI Commodity: Nonmetallic Mineral Products: Insulation Materials,2025-07,285.333,no
+WPU1392,Insulation materials,PPI Commodity: Nonmetallic Mineral Products: Insulation Materials,2025-08,285.999,no
+WPU1392,Insulation materials,PPI Commodity: Nonmetallic Mineral Products: Insulation Materials,2025-09,285.809,no
+WPU1392,Insulation materials,PPI Commodity: Nonmetallic Mineral Products: Insulation Materials,2025-10,283.458,no
+WPU1392,Insulation materials,PPI Commodity: Nonmetallic Mineral Products: Insulation Materials,2025-11,284.808,no
+WPU1392,Insulation materials,PPI Commodity: Nonmetallic Mineral Products: Insulation Materials,2025-12,286.654,no
+WPU1392,Insulation materials,PPI Commodity: Nonmetallic Mineral Products: Insulation Materials,2026-01,286.427,no
+WPU1392,Insulation materials,PPI Commodity: Nonmetallic Mineral Products: Insulation Materials,2026-02,288.121,no
+WPU1392,Insulation materials,PPI Commodity: Nonmetallic Mineral Products: Insulation Materials,2026-03,290.15,no
+WPU1392,Insulation materials,PPI Commodity: Nonmetallic Mineral Products: Insulation Materials,2026-04,288.045,no
+WPU1392,Insulation materials,PPI Commodity: Nonmetallic Mineral Products: Insulation Materials,2026-05,289.542,no
+WPU1392,Insulation materials,PPI Commodity: Nonmetallic Mineral Products: Insulation Materials,2026-06,289.248,no
+WPU1392,Insulation materials,PPI Commodity: Nonmetallic Mineral Products: Insulation Materials,2026-07,287.742,yes
+WPU1392,Insulation materials,PPI Commodity: Nonmetallic Mineral Products: Insulation Materials,2026-08,289.196,yes
+WPU1392,Insulation materials,PPI Commodity: Nonmetallic Mineral Products: Insulation Materials,2026-09,294.469,yes
+WPU1392,Insulation materials,PPI Commodity: Nonmetallic Mineral Products: Insulation Materials,2026-10,296.495,yes
+WPU07210603,Plastic pipe,PPI Commodity: Rubber and Plastic Products: Plastics Pipe,2023-11,193.056,no
+WPU07210603,Plastic pipe,PPI Commodity: Rubber and Plastic Products: Plastics Pipe,2023-12,190.59,no
+WPU07210603,Plastic pipe,PPI Commodity: Rubber and Plastic Products: Plastics Pipe,2024-01,191.252,no
+WPU07210603,Plastic pipe,PPI Commodity: Rubber and Plastic Products: Plastics Pipe,2024-02,189.818,no
+WPU07210603,Plastic pipe,PPI Commodity: Rubber and Plastic Products: Plastics Pipe,2024-03,188.879,no
+WPU07210603,Plastic pipe,PPI Commodity: Rubber and Plastic Products: Plastics Pipe,2024-04,191.401,no
+WPU07210603,Plastic pipe,PPI Commodity: Rubber and Plastic Products: Plastics Pipe,2024-05,189.281,no
+WPU07210603,Plastic pipe,PPI Commodity: Rubber and Plastic Products: Plastics Pipe,2024-06,187.932,no
+WPU07210603,Plastic pipe,PPI Commodity: Rubber and Plastic Products: Plastics Pipe,2024-07,188.462,no
+WPU07210603,Plastic pipe,PPI Commodity: Rubber and Plastic Products: Plastics Pipe,2024-08,188.039,no
+WPU07210603,Plastic pipe,PPI Commodity: Rubber and Plastic Products: Plastics Pipe,2024-09,186.89,no
+WPU07210603,Plastic pipe,PPI Commodity: Rubber and Plastic Products: Plastics Pipe,2024-10,183.555,no
+WPU07210603,Plastic pipe,PPI Commodity: Rubber and Plastic Products: Plastics Pipe,2024-11,183.366,no
+WPU07210603,Plastic pipe,PPI Commodity: Rubber and Plastic Products: Plastics Pipe,2024-12,183.048,no
+WPU07210603,Plastic pipe,PPI Commodity: Rubber and Plastic Products: Plastics Pipe,2025-01,183.959,no
+WPU07210603,Plastic pipe,PPI Commodity: Rubber and Plastic Products: Plastics Pipe,2025-02,179.213,no
+WPU07210603,Plastic pipe,PPI Commodity: Rubber and Plastic Products: Plastics Pipe,2025-03,178.722,no
+WPU07210603,Plastic pipe,PPI Commodity: Rubber and Plastic Products: Plastics Pipe,2025-04,180.234,no
+WPU07210603,Plastic pipe,PPI Commodity: Rubber and Plastic Products: Plastics Pipe,2025-05,179.135,no
+WPU07210603,Plastic pipe,PPI Commodity: Rubber and Plastic Products: Plastics Pipe,2025-06,177.655,no
+WPU07210603,Plastic pipe,PPI Commodity: Rubber and Plastic Products: Plastics Pipe,2025-07,176.039,no
+WPU07210603,Plastic pipe,PPI Commodity: Rubber and Plastic Products: Plastics Pipe,2025-08,174.402,no
+WPU07210603,Plastic pipe,PPI Commodity: Rubber and Plastic Products: Plastics Pipe,2025-09,175.294,no
+WPU07210603,Plastic pipe,PPI Commodity: Rubber and Plastic Products: Plastics Pipe,2025-10,172.367,no
+WPU07210603,Plastic pipe,PPI Commodity: Rubber and Plastic Products: Plastics Pipe,2025-11,172.212,no
+WPU07210603,Plastic pipe,PPI Commodity: Rubber and Plastic Products: Plastics Pipe,2025-12,169.387,no
+WPU07210603,Plastic pipe,PPI Commodity: Rubber and Plastic Products: Plastics Pipe,2026-01,171.28,no
+WPU07210603,Plastic pipe,PPI Commodity: Rubber and Plastic Products: Plastics Pipe,2026-02,170.223,no
+WPU07210603,Plastic pipe,PPI Commodity: Rubber and Plastic Products: Plastics Pipe,2026-03,170.789,no
+WPU07210603,Plastic pipe,PPI Commodity: Rubber and Plastic Products: Plastics Pipe,2026-04,171.91,no
+WPU07210603,Plastic pipe,PPI Commodity: Rubber and Plastic Products: Plastics Pipe,2026-05,181.246,no
+WPU07210603,Plastic pipe,PPI Commodity: Rubber and Plastic Products: Plastics Pipe,2026-06,181.268,no
+WPU07210603,Plastic pipe,PPI Commodity: Rubber and Plastic Products: Plastics Pipe,2026-07,182.454,yes
+WPU07210603,Plastic pipe,PPI Commodity: Rubber and Plastic Products: Plastics Pipe,2026-08,182.44,yes
+WPU07210603,Plastic pipe,PPI Commodity: Rubber and Plastic Products: Plastics Pipe,2026-09,181.791,yes
+WPU07210603,Plastic pipe,PPI Commodity: Rubber and Plastic Products: Plastics Pipe,2026-10,178.941,yes
+WPU105402,Plumbing fixtures,"PPI Commodity: Metals and Metal Products: Plumbing Fixtures, Fittings, and Trim",2023-11,394.971,no
+WPU105402,Plumbing fixtures,"PPI Commodity: Metals and Metal Products: Plumbing Fixtures, Fittings, and Trim",2023-12,394.971,no
+WPU105402,Plumbing fixtures,"PPI Commodity: Metals and Metal Products: Plumbing Fixtures, Fittings, and Trim",2024-01,400.046,no
+WPU105402,Plumbing fixtures,"PPI Commodity: Metals and Metal Products: Plumbing Fixtures, Fittings, and Trim",2024-02,400.046,no
+WPU105402,Plumbing fixtures,"PPI Commodity: Metals and Metal Products: Plumbing Fixtures, Fittings, and Trim",2024-03,400.046,no
+WPU105402,Plumbing fixtures,"PPI Commodity: Metals and Metal Products: Plumbing Fixtures, Fittings, and Trim",2024-04,400.046,no
+WPU105402,Plumbing fixtures,"PPI Commodity: Metals and Metal Products: Plumbing Fixtures, Fittings, and Trim",2024-05,401.121,no
+WPU105402,Plumbing fixtures,"PPI Commodity: Metals and Metal Products: Plumbing Fixtures, Fittings, and Trim",2024-06,401.989,no
+WPU105402,Plumbing fixtures,"PPI Commodity: Metals and Metal Products: Plumbing Fixtures, Fittings, and Trim",2024-07,401.989,no
+WPU105402,Plumbing fixtures,"PPI Commodity: Metals and Metal Products: Plumbing Fixtures, Fittings, and Trim",2024-08,401.989,no
+WPU105402,Plumbing fixtures,"PPI Commodity: Metals and Metal Products: Plumbing Fixtures, Fittings, and Trim",2024-09,401.989,no
+WPU105402,Plumbing fixtures,"PPI Commodity: Metals and Metal Products: Plumbing Fixtures, Fittings, and Trim",2024-10,401.989,no
+WPU105402,Plumbing fixtures,"PPI Commodity: Metals and Metal Products: Plumbing Fixtures, Fittings, and Trim",2024-11,401.989,no
+WPU105402,Plumbing fixtures,"PPI Commodity: Metals and Metal Products: Plumbing Fixtures, Fittings, and Trim",2024-12,401.989,no
+WPU105402,Plumbing fixtures,"PPI Commodity: Metals and Metal Products: Plumbing Fixtures, Fittings, and Trim",2025-01,410.497,no
+WPU105402,Plumbing fixtures,"PPI Commodity: Metals and Metal Products: Plumbing Fixtures, Fittings, and Trim",2025-02,410.497,no
+WPU105402,Plumbing fixtures,"PPI Commodity: Metals and Metal Products: Plumbing Fixtures, Fittings, and Trim",2025-03,410.497,no
+WPU105402,Plumbing fixtures,"PPI Commodity: Metals and Metal Products: Plumbing Fixtures, Fittings, and Trim",2025-04,415.656,no
+WPU105402,Plumbing fixtures,"PPI Commodity: Metals and Metal Products: Plumbing Fixtures, Fittings, and Trim",2025-05,420.185,no
+WPU105402,Plumbing fixtures,"PPI Commodity: Metals and Metal Products: Plumbing Fixtures, Fittings, and Trim",2025-06,420.185,no
+WPU105402,Plumbing fixtures,"PPI Commodity: Metals and Metal Products: Plumbing Fixtures, Fittings, and Trim",2025-07,431.085,no
+WPU105402,Plumbing fixtures,"PPI Commodity: Metals and Metal Products: Plumbing Fixtures, Fittings, and Trim",2025-08,431.085,no
+WPU105402,Plumbing fixtures,"PPI Commodity: Metals and Metal Products: Plumbing Fixtures, Fittings, and Trim",2025-09,431.085,no
+WPU105402,Plumbing fixtures,"PPI Commodity: Metals and Metal Products: Plumbing Fixtures, Fittings, and Trim",2025-10,431.085,no
+WPU105402,Plumbing fixtures,"PPI Commodity: Metals and Metal Products: Plumbing Fixtures, Fittings, and Trim",2025-11,431.085,no
+WPU105402,Plumbing fixtures,"PPI Commodity: Metals and Metal Products: Plumbing Fixtures, Fittings, and Trim",2025-12,444.484,no
+WPU105402,Plumbing fixtures,"PPI Commodity: Metals and Metal Products: Plumbing Fixtures, Fittings, and Trim",2026-01,451.121,no
+WPU105402,Plumbing fixtures,"PPI Commodity: Metals and Metal Products: Plumbing Fixtures, Fittings, and Trim",2026-02,451.121,no
+WPU105402,Plumbing fixtures,"PPI Commodity: Metals and Metal Products: Plumbing Fixtures, Fittings, and Trim",2026-03,453.009,no
+WPU105402,Plumbing fixtures,"PPI Commodity: Metals and Metal Products: Plumbing Fixtures, Fittings, and Trim",2026-04,453.009,no
+WPU105402,Plumbing fixtures,"PPI Commodity: Metals and Metal Products: Plumbing Fixtures, Fittings, and Trim",2026-05,453.009,no
+WPU105402,Plumbing fixtures,"PPI Commodity: Metals and Metal Products: Plumbing Fixtures, Fittings, and Trim",2026-06,453.009,no
+WPU105402,Plumbing fixtures,"PPI Commodity: Metals and Metal Products: Plumbing Fixtures, Fittings, and Trim",2026-07,453.009,yes
+WPU105402,Plumbing fixtures,"PPI Commodity: Metals and Metal Products: Plumbing Fixtures, Fittings, and Trim",2026-08,453.009,yes
+WPU105402,Plumbing fixtures,"PPI Commodity: Metals and Metal Products: Plumbing Fixtures, Fittings, and Trim",2026-09,453.009,yes
+WPU105402,Plumbing fixtures,"PPI Commodity: Metals and Metal Products: Plumbing Fixtures, Fittings, and Trim",2026-10,453.009,yes
+WPUIP2311001,Residential construction inputs (goods),"PPI Commodity: Inputs to Industries: Net Inputs to Residential Construction, Goods",2023-11,310.443,no
+WPUIP2311001,Residential construction inputs (goods),"PPI Commodity: Inputs to Industries: Net Inputs to Residential Construction, Goods",2023-12,308.671,no
+WPUIP2311001,Residential construction inputs (goods),"PPI Commodity: Inputs to Industries: Net Inputs to Residential Construction, Goods",2024-01,312.378,no
+WPUIP2311001,Residential construction inputs (goods),"PPI Commodity: Inputs to Industries: Net Inputs to Residential Construction, Goods",2024-02,316.099,no
+WPUIP2311001,Residential construction inputs (goods),"PPI Commodity: Inputs to Industries: Net Inputs to Residential Construction, Goods",2024-03,317.283,no
+WPUIP2311001,Residential construction inputs (goods),"PPI Commodity: Inputs to Industries: Net Inputs to Residential Construction, Goods",2024-04,318.765,no
+WPUIP2311001,Residential construction inputs (goods),"PPI Commodity: Inputs to Industries: Net Inputs to Residential Construction, Goods",2024-05,316.159,no
+WPUIP2311001,Residential construction inputs (goods),"PPI Commodity: Inputs to Industries: Net Inputs to Residential Construction, Goods",2024-06,315.185,no
+WPUIP2311001,Residential construction inputs (goods),"PPI Commodity: Inputs to Industries: Net Inputs to Residential Construction, Goods",2024-07,315.613,no
+WPUIP2311001,Residential construction inputs (goods),"PPI Commodity: Inputs to Industries: Net Inputs to Residential Construction, Goods",2024-08,315.735,no
+WPUIP2311001,Residential construction inputs (goods),"PPI Commodity: Inputs to Industries: Net Inputs to Residential Construction, Goods",2024-09,313.403,no
+WPUIP2311001,Residential construction inputs (goods),"PPI Commodity: Inputs to Industries: Net Inputs to Residential Construction, Goods",2024-10,314.316,no
+WPUIP2311001,Residential construction inputs (goods),"PPI Commodity: Inputs to Industries: Net Inputs to Residential Construction, Goods",2024-11,313.877,no
+WPUIP2311001,Residential construction inputs (goods),"PPI Commodity: Inputs to Industries: Net Inputs to Residential Construction, Goods",2024-12,313.578,no
+WPUIP2311001,Residential construction inputs (goods),"PPI Commodity: Inputs to Industries: Net Inputs to Residential Construction, Goods",2025-01,318.317,no
+WPUIP2311001,Residential construction inputs (goods),"PPI Commodity: Inputs to Industries: Net Inputs to Residential Construction, Goods",2025-02,320.028,no
+WPUIP2311001,Residential construction inputs (goods),"PPI Commodity: Inputs to Industries: Net Inputs to Residential Construction, Goods",2025-03,321.342,no
+WPUIP2311001,Residential construction inputs (goods),"PPI Commodity: Inputs to Industries: Net Inputs to Residential Construction, Goods",2025-04,320.346,no
+WPUIP2311001,Residential construction inputs (goods),"PPI Commodity: Inputs to Industries: Net Inputs to Residential Construction, Goods",2025-05,321.184,no
+WPUIP2311001,Residential construction inputs (goods),"PPI Commodity: Inputs to Industries: Net Inputs to Residential Construction, Goods",2025-06,322.158,no
+WPUIP2311001,Residential construction inputs (goods),"PPI Commodity: Inputs to Industries: Net Inputs to Residential Construction, Goods",2025-07,323.198,no
+WPUIP2311001,Residential construction inputs (goods),"PPI Commodity: Inputs to Industries: Net Inputs to Residential Construction, Goods",2025-08,323.79,no
+WPUIP2311001,Residential construction inputs (goods),"PPI Commodity: Inputs to Industries: Net Inputs to Residential Construction, Goods",2025-09,323.904,no
+WPUIP2311001,Residential construction inputs (goods),"PPI Commodity: Inputs to Industries: Net Inputs to Residential Construction, Goods",2025-10,323.182,no
+WPUIP2311001,Residential construction inputs (goods),"PPI Commodity: Inputs to Industries: Net Inputs to Residential Construction, Goods",2025-11,324.348,no
+WPUIP2311001,Residential construction inputs (goods),"PPI Commodity: Inputs to Industries: Net Inputs to Residential Construction, Goods",2025-12,323.036,no
+WPUIP2311001,Residential construction inputs (goods),"PPI Commodity: Inputs to Industries: Net Inputs to Residential Construction, Goods",2026-01,326.043,no
+WPUIP2311001,Residential construction inputs (goods),"PPI Commodity: Inputs to Industries: Net Inputs to Residential Construction, Goods",2026-02,329.943,no
+WPUIP2311001,Residential construction inputs (goods),"PPI Commodity: Inputs to Industries: Net Inputs to Residential Construction, Goods",2026-03,336.2,no
+WPUIP2311001,Residential construction inputs (goods),"PPI Commodity: Inputs to Industries: Net Inputs to Residential Construction, Goods",2026-04,340.195,no
+WPUIP2311001,Residential construction inputs (goods),"PPI Commodity: Inputs to Industries: Net Inputs to Residential Construction, Goods",2026-05,346.977,no
+WPUIP2311001,Residential construction inputs (goods),"PPI Commodity: Inputs to Industries: Net Inputs to Residential Construction, Goods",2026-06,344.495,no
+WPUIP2311001,Residential construction inputs (goods),"PPI Commodity: Inputs to Industries: Net Inputs to Residential Construction, Goods",2026-07,346.014,yes
+WPUIP2311001,Residential construction inputs (goods),"PPI Commodity: Inputs to Industries: Net Inputs to Residential Construction, Goods",2026-08,349.012,yes
+WPUIP2311001,Residential construction inputs (goods),"PPI Commodity: Inputs to Industries: Net Inputs to Residential Construction, Goods",2026-09,355.005,yes
+WPUIP2311001,Residential construction inputs (goods),"PPI Commodity: Inputs to Industries: Net Inputs to Residential Construction, Goods",2026-10,355.005,yes
+WPUIP231100,New residential construction inputs (goods + services),"PPI Commodity: Inputs to Industries: Net Inputs to New Residential Construction, Excluding Capital Investment, Labor, and Imports",2023-11,147.297,no
+WPUIP231100,New residential construction inputs (goods + services),"PPI Commodity: Inputs to Industries: Net Inputs to New Residential Construction, Excluding Capital Investment, Labor, and Imports",2023-12,146.707,no
+WPUIP231100,New residential construction inputs (goods + services),"PPI Commodity: Inputs to Industries: Net Inputs to New Residential Construction, Excluding Capital Investment, Labor, and Imports",2024-01,148.32,no
+WPUIP231100,New residential construction inputs (goods + services),"PPI Commodity: Inputs to Industries: Net Inputs to New Residential Construction, Excluding Capital Investment, Labor, and Imports",2024-02,149.409,no
+WPUIP231100,New residential construction inputs (goods + services),"PPI Commodity: Inputs to Industries: Net Inputs to New Residential Construction, Excluding Capital Investment, Labor, and Imports",2024-03,149.647,no
+WPUIP231100,New residential construction inputs (goods + services),"PPI Commodity: Inputs to Industries: Net Inputs to New Residential Construction, Excluding Capital Investment, Labor, and Imports",2024-04,150.753,no
+WPUIP231100,New residential construction inputs (goods + services),"PPI Commodity: Inputs to Industries: Net Inputs to New Residential Construction, Excluding Capital Investment, Labor, and Imports",2024-05,149.279,no
+WPUIP231100,New residential construction inputs (goods + services),"PPI Commodity: Inputs to Industries: Net Inputs to New Residential Construction, Excluding Capital Investment, Labor, and Imports",2024-06,149.352,no
+WPUIP231100,New residential construction inputs (goods + services),"PPI Commodity: Inputs to Industries: Net Inputs to New Residential Construction, Excluding Capital Investment, Labor, and Imports",2024-07,149.467,no
+WPUIP231100,New residential construction inputs (goods + services),"PPI Commodity: Inputs to Industries: Net Inputs to New Residential Construction, Excluding Capital Investment, Labor, and Imports",2024-08,149.58,no
+WPUIP231100,New residential construction inputs (goods + services),"PPI Commodity: Inputs to Industries: Net Inputs to New Residential Construction, Excluding Capital Investment, Labor, and Imports",2024-09,148.545,no
+WPUIP231100,New residential construction inputs (goods + services),"PPI Commodity: Inputs to Industries: Net Inputs to New Residential Construction, Excluding Capital Investment, Labor, and Imports",2024-10,148.199,no
+WPUIP231100,New residential construction inputs (goods + services),"PPI Commodity: Inputs to Industries: Net Inputs to New Residential Construction, Excluding Capital Investment, Labor, and Imports",2024-11,147.77,no
+WPUIP231100,New residential construction inputs (goods + services),"PPI Commodity: Inputs to Industries: Net Inputs to New Residential Construction, Excluding Capital Investment, Labor, and Imports",2024-12,148.036,no
+WPUIP231100,New residential construction inputs (goods + services),"PPI Commodity: Inputs to Industries: Net Inputs to New Residential Construction, Excluding Capital Investment, Labor, and Imports",2025-01,150.187,no
+WPUIP231100,New residential construction inputs (goods + services),"PPI Commodity: Inputs to Industries: Net Inputs to New Residential Construction, Excluding Capital Investment, Labor, and Imports",2025-02,151.172,no
+WPUIP231100,New residential construction inputs (goods + services),"PPI Commodity: Inputs to Industries: Net Inputs to New Residential Construction, Excluding Capital Investment, Labor, and Imports",2025-03,152.433,no
+WPUIP231100,New residential construction inputs (goods + services),"PPI Commodity: Inputs to Industries: Net Inputs to New Residential Construction, Excluding Capital Investment, Labor, and Imports",2025-04,151.981,no
+WPUIP231100,New residential construction inputs (goods + services),"PPI Commodity: Inputs to Industries: Net Inputs to New Residential Construction, Excluding Capital Investment, Labor, and Imports",2025-05,152.104,no
+WPUIP231100,New residential construction inputs (goods + services),"PPI Commodity: Inputs to Industries: Net Inputs to New Residential Construction, Excluding Capital Investment, Labor, and Imports",2025-06,153.306,no
+WPUIP231100,New residential construction inputs (goods + services),"PPI Commodity: Inputs to Industries: Net Inputs to New Residential Construction, Excluding Capital Investment, Labor, and Imports",2025-07,153.28,no
+WPUIP231100,New residential construction inputs (goods + services),"PPI Commodity: Inputs to Industries: Net Inputs to New Residential Construction, Excluding Capital Investment, Labor, and Imports",2025-08,152.926,no
+WPUIP231100,New residential construction inputs (goods + services),"PPI Commodity: Inputs to Industries: Net Inputs to New Residential Construction, Excluding Capital Investment, Labor, and Imports",2025-09,153.479,no
+WPUIP231100,New residential construction inputs (goods + services),"PPI Commodity: Inputs to Industries: Net Inputs to New Residential Construction, Excluding Capital Investment, Labor, and Imports",2025-10,153.865,no
+WPUIP231100,New residential construction inputs (goods + services),"PPI Commodity: Inputs to Industries: Net Inputs to New Residential Construction, Excluding Capital Investment, Labor, and Imports",2025-11,153.797,no
+WPUIP231100,New residential construction inputs (goods + services),"PPI Commodity: Inputs to Industries: Net Inputs to New Residential Construction, Excluding Capital Investment, Labor, and Imports",2025-12,154.051,no
+WPUIP231100,New residential construction inputs (goods + services),"PPI Commodity: Inputs to Industries: Net Inputs to New Residential Construction, Excluding Capital Investment, Labor, and Imports",2026-01,155.247,no
+WPUIP231100,New residential construction inputs (goods + services),"PPI Commodity: Inputs to Industries: Net Inputs to New Residential Construction, Excluding Capital Investment, Labor, and Imports",2026-02,156.489,no
+WPUIP231100,New residential construction inputs (goods + services),"PPI Commodity: Inputs to Industries: Net Inputs to New Residential Construction, Excluding Capital Investment, Labor, and Imports",2026-03,159.069,no
+WPUIP231100,New residential construction inputs (goods + services),"PPI Commodity: Inputs to Industries: Net Inputs to New Residential Construction, Excluding Capital Investment, Labor, and Imports",2026-04,160.584,no
+WPUIP231100,New residential construction inputs (goods + services),"PPI Commodity: Inputs to Industries: Net Inputs to New Residential Construction, Excluding Capital Investment, Labor, and Imports",2026-05,163.236,no
+WPUIP231100,New residential construction inputs (goods + services),"PPI Commodity: Inputs to Industries: Net Inputs to New Residential Construction, Excluding Capital Investment, Labor, and Imports",2026-06,163.508,no
+WPUIP231100,New residential construction inputs (goods + services),"PPI Commodity: Inputs to Industries: Net Inputs to New Residential Construction, Excluding Capital Investment, Labor, and Imports",2026-07,163.276,yes
+WPUIP231100,New residential construction inputs (goods + services),"PPI Commodity: Inputs to Industries: Net Inputs to New Residential Construction, Excluding Capital Investment, Labor, and Imports",2026-08,165.915,yes
+WPUIP231100,New residential construction inputs (goods + services),"PPI Commodity: Inputs to Industries: Net Inputs to New Residential Construction, Excluding Capital Investment, Labor, and Imports",2026-09,169.353,yes
+WPUIP231100,New residential construction inputs (goods + services),"PPI Commodity: Inputs to Industries: Net Inputs to New Residential Construction, Excluding Capital Investment, Labor, and Imports",2026-10,169.83,yes
+WPUSI012011,Construction materials (special index),PPI Commodity: Special Indexes: Construction Materials,2023-11,326.844,no
+WPUSI012011,Construction materials (special index),PPI Commodity: Special Indexes: Construction Materials,2023-12,327.644,no
+WPUSI012011,Construction materials (special index),PPI Commodity: Special Indexes: Construction Materials,2024-01,334.374,no
+WPUSI012011,Construction materials (special index),PPI Commodity: Special Indexes: Construction Materials,2024-02,337.766,no
+WPUSI012011,Construction materials (special index),PPI Commodity: Special Indexes: Construction Materials,2024-03,330.963,no
+WPUSI012011,Construction materials (special index),PPI Commodity: Special Indexes: Construction Materials,2024-04,330.135,no
+WPUSI012011,Construction materials (special index),PPI Commodity: Special Indexes: Construction Materials,2024-05,329.435,no
+WPUSI012011,Construction materials (special index),PPI Commodity: Special Indexes: Construction Materials,2024-06,328.304,no
+WPUSI012011,Construction materials (special index),PPI Commodity: Special Indexes: Construction Materials,2024-07,325.556,no
+WPUSI012011,Construction materials (special index),PPI Commodity: Special Indexes: Construction Materials,2024-08,324.65,no
+WPUSI012011,Construction materials (special index),PPI Commodity: Special Indexes: Construction Materials,2024-09,324.1,no
+WPUSI012011,Construction materials (special index),PPI Commodity: Special Indexes: Construction Materials,2024-10,325.428,no
+WPUSI012011,Construction materials (special index),PPI Commodity: Special Indexes: Construction Materials,2024-11,326.929,no
+WPUSI012011,Construction materials (special index),PPI Commodity: Special Indexes: Construction Materials,2024-12,324.621,no
+WPUSI012011,Construction materials (special index),PPI Commodity: Special Indexes: Construction Materials,2025-01,326.249,no
+WPUSI012011,Construction materials (special index),PPI Commodity: Special Indexes: Construction Materials,2025-02,329.203,no
+WPUSI012011,Construction materials (special index),PPI Commodity: Special Indexes: Construction Materials,2025-03,334.983,no
+WPUSI012011,Construction materials (special index),PPI Commodity: Special Indexes: Construction Materials,2025-04,337.18,no
+WPUSI012011,Construction materials (special index),PPI Commodity: Special Indexes: Construction Materials,2025-05,344.056,no
+WPUSI012011,Construction materials (special index),PPI Commodity: Special Indexes: Construction Materials,2025-06,338.652,no
+WPUSI012011,Construction materials (special index),PPI Commodity: Special Indexes: Construction Materials,2025-07,338.6,no
+WPUSI012011,Construction materials (special index),PPI Commodity: Special Indexes: Construction Materials,2025-08,341.458,no
+WPUSI012011,Construction materials (special index),PPI Commodity: Special Indexes: Construction Materials,2025-09,341.005,no
+WPUSI012011,Construction materials (special index),PPI Commodity: Special Indexes: Construction Materials,2025-10,340.3,no
+WPUSI012011,Construction materials (special index),PPI Commodity: Special Indexes: Construction Materials,2025-11,338.556,no
+WPUSI012011,Construction materials (special index),PPI Commodity: Special Indexes: Construction Materials,2025-12,344.679,no
+WPUSI012011,Construction materials (special index),PPI Commodity: Special Indexes: Construction Materials,2026-01,347.872,no
+WPUSI012011,Construction materials (special index),PPI Commodity: Special Indexes: Construction Materials,2026-02,352.767,no
+WPUSI012011,Construction materials (special index),PPI Commodity: Special Indexes: Construction Materials,2026-03,355.488,no
+WPUSI012011,Construction materials (special index),PPI Commodity: Special Indexes: Construction Materials,2026-04,359.534,no
+WPUSI012011,Construction materials (special index),PPI Commodity: Special Indexes: Construction Materials,2026-05,364.07,no
+WPUSI012011,Construction materials (special index),PPI Commodity: Special Indexes: Construction Materials,2026-06,369.071,no
+WPUSI012011,Construction materials (special index),PPI Commodity: Special Indexes: Construction Materials,2026-07,375.078,yes
+WPUSI012011,Construction materials (special index),PPI Commodity: Special Indexes: Construction Materials,2026-08,375.942,yes
+WPUSI012011,Construction materials (special index),PPI Commodity: Special Indexes: Construction Materials,2026-09,378.523,yes
+WPUSI012011,Construction materials (special index),PPI Commodity: Special Indexes: Construction Materials,2026-10,381.552,yes

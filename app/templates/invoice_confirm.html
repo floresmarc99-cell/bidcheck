@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="/prices/mine">Back to My prices</a></p>
+<h2>Confirm invoice</h2>
+<p>{{ read_note }}</p>
+<p>Nothing is saved until you confirm. A suggested price-book match is filled in when one is close. Choose No match to leave it unmatched. These prices stay on this company account.</p>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+{% if image_url %}<p><img src="{{ image_url }}" alt="Uploaded invoice" class="crop"></p>{% endif %}
+{% if file_url %}<p class="noprint"><a href="{{ file_url }}">Original file</a></p>{% endif %}
+<form method="post" action="/prices/mine/{{ invoice.id }}">
+  <label>Supplier <input name="supplier" value="{{ invoice.supplier }}" required></label>
+  <label>Date <input type="date" name="invoice_date" value="{{ invoice.invoice_date }}"></label>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Description</th><th>SKU</th><th>Qty</th><th>Unit</th><th>Unit price</th><th>Price book</th></tr>
+    {% for line in invoice.lines %}
+    <tr>
+      <td><input name="description" value="{{ line.description }}"></td>
+      <td><input class="short" name="sku" value="{{ line.sku }}"></td>
+      <td><input class="short" name="qty" value="{{ line.qty_input }}"></td>
+      <td><input class="short" name="unit" value="{{ line.unit }}"></td>
+      <td><input class="short" name="unit_price" value="{{ line.price_input }}"></td>
+      <td>
+        <select name="match_item">
+          <option value="">No match</option>
+          {% for suggestion in line.suggestions %}
+            <option value="{{ suggestion.item }}" {% if suggestion.item == line.chosen %}selected{% endif %}>{{ suggestion.item }}</option>
+          {% endfor %}
+        </select>
+      </td>
+    </tr>
+    {% endfor %}
+    <tr>
+      <td><input name="description" placeholder="Add a line"></td>
+      <td><input class="short" name="sku"></td>
+      <td><input class="short" name="qty"></td>
+      <td><input class="short" name="unit"></td>
+      <td><input class="short" name="unit_price"></td>
+      <td>
+        <select name="match_item"><option value="">No match</option></select>
+      </td>
+    </tr>
+  </table>
+  </div>
+  <button type="submit">Confirm invoice</button>
+</form>
+{% endblock %}

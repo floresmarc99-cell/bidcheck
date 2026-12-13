@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="/jobs/{{ job.id }}">Back to the job</a></p>
+<div class="split">
+  <section>
+    <h2>Contractor</h2>
+    <p>Sources and markup stay on this side.</p>
+    <p>Priced direct {{ card.priced }}. Bid {{ card.bid }}. {{ card.profit }}.</p>
+    <ul>
+    {% for line in lines %}
+      <li>{{ line.item }} — {% if line.direct_cents %}{{ money(line.direct_cents) }}{% else %}{{ line.price_label or line.bucket }}{% endif %}
+        {% if line.price_record and line.price_record.source_name %} ({{ line.price_record.source_name }}){% endif %}
+      </li>
+    {% endfor %}
+    </ul>
+  </section>
+  <section>
+    <h2>Client</h2>
+    {% if proposal_html %}
+      <iframe title="Client proposal" style="width:100%; min-height:720px; border:1px solid #e2dacd; background:#fff; border-radius:10px" srcdoc="{{ proposal_html|e }}"></iframe>
+    {% else %}
+      <p class="error">{{ proposal_block }}</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

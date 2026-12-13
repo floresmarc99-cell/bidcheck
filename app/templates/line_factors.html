@@ -1,0 +1,62 @@
+{% if sales_tax %}
+<p class="sales-tax">Sales tax <strong>{{ sales_tax.rate_percent }}%</strong> on priced materials
+  {% if sales_tax.material_cents %}({{ money(sales_tax.material_cents) }}) is <strong>{{ money(sales_tax.tax_cents) }}</strong>{% else %}is $0.00 because no material line is priced yet{% endif %}.
+  {{ sales_tax.location }}. CDTFA data last updated {{ sales_tax.effective }}.
+  <a href="{{ sales_tax.url }}">{{ sales_tax.source }}</a>.
+  Applied to material dollars on this tab. Not written onto the client proposal.</p>
+{% else %}
+<p>No CDTFA rate for this city is in the LA County table.</p>
+{% endif %}
+{% if price_flags %}
+<p class="warn">This job's materials include a category whose national producer price moved 5% or more in three months. {{ ppi_note }}.</p>
+<ul>
+  {% for row in price_flags %}
+  <li>{{ row.series }}: {{ row.chg_3mo_pct }}% in 3 months{% if row.stand_in %} <span class="badge">stand-in series</span>{% endif %}</li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% set factor_lines = [] %}
+{% for line in lines %}
+  {% if line.waste_factor or line.labor_ref %}{% set _ = factor_lines.append(line) %}{% endif %}
+{% endfor %}
+{% if factor_lines %}
+<div class="table-wrap">
+<table>
+  <tr><th>Line</th><th>Waste</th><th>Labor reference</th></tr>
+  {% for line in factor_lines %}
+  <tr>
+    <td>{{ line.item }}</td>
+    <td>
+      {% if line.waste_factor %}
+        {% set waste = line.waste_factor %}
+        <form method="post" action="/jobs/{{ job.id }}/waste" class="noprint">
+          <input type="hidden" name="code" value="{{ line.code }}">
+          <input type="hidden" name="back" value="{{ back }}">
+          <label>Waste %
+            <input name="waste" inputmode="decimal" value="{{ waste.percent }}" style="width:5rem">
+          </label>
+          <button type="submit">Save waste</button>
+        </form>
+        <small>Cited range {{ waste.low }}–{{ waste.high }}% for {{ waste.category }}. Midpoint {{ waste.midpoint }}%{% if waste.saved %} is overridden on this line{% else %} is the default and is not in the quantity until you save it{% endif %}.</small>
+        {% if waste.sources %}
+          <br><small><a href="{{ waste.sources[0].url }}">{{ waste.sources[0].source }}</a> — {{ waste.sources[0].condition }}</small>
+          {% if waste.sources|length > 1 %}<br><small>{{ waste.sources|length }} cited conditions in this range.</small>{% endif %}
+        {% endif %}
+      {% else %}—{% endif %}
+    </td>
+    <td>
+      {% if line.labor_ref %}
+        {% set ref = line.labor_ref %}
+        {{ ref.hours }} h × {% if ref.rate is not none %}${{ ref.rate }}{% else %}no rate{% endif %}
+        {% if ref.extended is not none %} = ${{ ref.extended }} per {{ ref.unit }}{% endif %}.
+        <span class="badge">{{ ref.label or "reference only" }}</span>
+        {% if ref.older_benchmark %}<span class="badge">older benchmark</span>{% endif %}
+        {% if ref.burden_pct %}<br><small>Burden {{ ref.burden_pct }}% <span class="badge">{{ ref.burden_label }}</span>. Not added to the line.</small>{% endif %}
+        <br><small>{{ ref.task }}. {{ ref.source }}, {{ ref.year }}. Not filled in.</small>
+      {% else %}—{% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+{% endif %}

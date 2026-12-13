@@ -1,0 +1,16 @@
+<section class="card" id="trends">
+  <h2>Price trends</h2>
+  <p><strong>{{ ppi_note }}.</strong> Data month {{ ppi_month }}{% if ppi_preliminary == 'yes' %}, preliminary{% elif ppi_preliminary %} ({{ ppi_preliminary }}){% endif %}. Next release {{ ppi_next }}. <a href="{{ ppi_schedule }}">BLS PPI schedule</a>.</p>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Series</th><th>3-month</th><th>12-month</th></tr>
+    {% for row in trends %}
+    <tr class="{% if row.flagged %}flagged{% endif %}">
+      <td>{{ row.series }}{% if row.stand_in %} <span class="badge">stand-in series</span>{% endif %}{% if row.flagged %} <span class="badge warn">5% flag</span>{% endif %}</td>
+      <td class="num">{{ row.chg_3mo_pct }}%</td>
+      <td class="num">{{ row.chg_12mo_pct }}%</td>
+    </tr>
+    {% endfor %}
+  </table>
+  </div>
+</section>
