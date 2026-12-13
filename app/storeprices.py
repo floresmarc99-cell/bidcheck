@@ -1,7 +1,8 @@
 """LA store shelf prices. Primary when a store covers the item; national book is the fallback.
 
-Home Depot Huntington Park is dated 2026-12-12. Lowe's Pico Rivera and Ace Maywood
-are dated 2026-12-13. A later file with the same columns is picked up automatically.
+Home Depot Huntington Park is dated 2026-12-12. Lowe's Pico Rivera, Lowe's Norwalk,
+and Ace Maywood are dated 2026-12-13. Lowe's item numbers are not a shared list, so a
+row is matched on the product text. A later file with the same columns is picked up automatically.
 Package prices are converted (a batt bag becomes $/sf) before stores are averaged.
 A NOT FOUND or NOT RETRIEVED row is left blank. It is not entered as zero.
 Listings that do not share a unit are not blended.
@@ -34,22 +35,58 @@ BOOK_LINKS = {
     "Architectural shingles - Owens Corning Duration": ("architectural shingles", "$/square"),
 }
 
-# Lowe's / Ace search numbers in la_store_prices.csv.
-SEARCH_KEYS = {
-    "1": "8d framing nails",
-    "2": "16d framing nails",
-    "3": "R-13 kraft insulation",
-    "4": "R-19 kraft insulation",
-    "5": "architectural shingles",
-    "6": "synthetic roof underlayment",
-    "7": "OSB 23/32 4x8 T&G",
-    "8": "Tyvek HomeWrap",
-    "9": "80 lb concrete mix",
-    "10": "Tyvek tape",
-    "11": "OSB 7/16 4x8",
-    "12": "2x4x8 stud",
-    "13": "1/2 in 4x8 drywall",
-}
+def _store_label(chain: str, location: str) -> str:
+    """One shelf location is one store. Two Lowe's buildings are not averaged together first."""
+    loc = (location or "").lower()
+    if "norwalk" in loc:
+        return "Lowe's Norwalk"
+    if "pico" in loc:
+        return "Lowe's Pico Rivera"
+    if "maywood" in loc or "ace" in (chain or "").lower():
+        return "Ace Hardware Maywood"
+    if "huntington" in loc or chain == "Home Depot":
+        return "Home Depot Huntington Park"
+    return f"{chain} {location}".strip()
+
+
+def _key_from_text(text: str) -> str:
+    """Classify a shelf row from the product words. Item numbers differ by store list."""
+    p = (text or "").lower()
+    if re.search(r"\b8d\b", p):
+        return "8d framing nails"
+    if re.search(r"\b16d\b", p):
+        return "16d framing nails"
+    if "r-13" in p or "r13" in p:
+        return "R-13 kraft insulation"
+    if "r-19" in p or "r19" in p:
+        return "R-19 kraft insulation"
+    if "tape" in p and "tyvek" in p:
+        return "Tyvek tape"
+    if "not tyvek" in p:
+        return "generic house wrap"
+    if "tyvek" in p and ("house wrap" in p or "homewrap" in p or "housewrap" in p or "house-wrap" in p):
+        return "Tyvek HomeWrap"
+    if any(word in p for word in ("underlayment", "feltbuster", "shinglelayment", "proarmor")):
+        return "synthetic roof underlayment"
+    if any(word in p for word in ("shingle", "timberline", "oakridge", "duration")):
+        return "architectural shingles"
+    if "23/32" in p and any(word in p for word in ("osb", "tongue", "subfloor")):
+        return "OSB 23/32 4x8 T&G"
+    if "7/16" in p and "osb" in p:
+        return "OSB 7/16 4x8"
+    if "5/8" in p and any(word in p for word in ("type x", "fire-shield", "firecode", "fire shield")):
+        return "5/8 in 4x8 Type X drywall"
+    if ("1/2" in p or "1-2" in p) and "drywall" in p:
+        return "1/2 in 4x8 drywall"
+    if "15/32" in p and "plywood" in p:
+        return "15/32 plywood sheathing"
+    if "80 lb" in p or "80-lb" in p:
+        return "80 lb concrete mix"
+    if re.search(r"2\s*in\s*x\s*4\s*in\s*x\s*96|2x4x8", p):
+        return "2x4x8 stud"
+    if re.search(r"2\s*in\s*x\s*6\s*in\s*x\s*8|2x6x8", p):
+        return "2x6x8"
+    return ""
 
 
 def _dec(value) -> Decimal | None:
@@ -119,30 +156,34 @@ def _conversions(price: Decimal, unit: str, product: str) -> dict[str, Decimal]:
 
 
 def _canonical(item: str, product: str) -> tuple[str, bool]:
-    """Return (key, include_in_average). A stand-in product is not blended into the named item."""
+    """Return (key, include_in_average). Product text wins over the item number."""
     name = (item or "").strip()
     product_l = (product or "").lower()
-    if name.isdigit():
-        key = SEARCH_KEYS.get(name, name)
-    else:
-        key = {
-            "OSB 7/16 4x8 sheathing": "OSB 7/16 4x8",
-            "OSB 23/32 4x8 T&G subfloor (generic)": "OSB 23/32 4x8 T&G",
-            "OSB 23/32 4x8 T&G (alt)": "OSB 23/32 LP Premium",
-            "Tyvek HomeWrap 9x150": "Tyvek HomeWrap",
-            "Tyvek tape 3 in": "Tyvek tape",
-            "80 lb Quikrete concrete mix": "80 lb concrete mix",
-        }.get(name, name)
-    include = True
     if "(alt)" in name.lower() and "forcefield" in product_l:
-        key = "OSB 7/16 ForceField"
-    elif "not tyvek" in product_l:
-        key = "generic house wrap"
-    elif name == "Tyvek HomeWrap 9x100" and product.lower().startswith("not found"):
-        key = "generic house wrap 9x100"
-    elif "advantech not confirmed" in product_l:
-        key = "OSB 23/32 4x8 T&G"
-    return key, include
+        return "OSB 7/16 ForceField", True
+    if "not tyvek" in product_l:
+        return "generic house wrap", True
+    if name == "Tyvek HomeWrap 9x100" and product_l.startswith("not found"):
+        return "generic house wrap 9x100", True
+    if "advantech not confirmed" in product_l:
+        return "OSB 23/32 4x8 T&G", True
+    if "(alt)" in name.lower():
+        return name, True
+    # A bare item number is a store's private list. Read the product instead.
+    if name.isdigit() or not name:
+        return _key_from_text(product) or name, True
+    named = {
+        "OSB 7/16 4x8 sheathing": "OSB 7/16 4x8",
+        "OSB 23/32 4x8 T&G subfloor (generic)": "OSB 23/32 4x8 T&G",
+        "Tyvek HomeWrap 9x150": "Tyvek HomeWrap",
+        "Tyvek tape 3 in": "Tyvek tape",
+        "80 lb Quikrete concrete mix": "80 lb concrete mix",
+        "5/8 in 4x8 Type X drywall": "5/8 in 4x8 Type X drywall",
+        "2x6x8": "2x6x8",
+        "R-13 batt": "R-13 kraft insulation",
+        "R-19 batt": "R-19 kraft insulation",
+    }
+    return named.get(name, name), True
 
 
 def _read_hd(path: Path) -> list[dict]:
@@ -222,7 +263,8 @@ def _listing_view(row: dict, key: str, include: bool) -> dict:
     return {
         "key": key,
         "include": include and not row["missing"],
-        "store": row["store"],
+        "store": _store_label(row["store"], row["location"]),
+        "chain": row["store"],
         "location": row["location"],
         "product": row["product"],
         "brand": row["brand"],
