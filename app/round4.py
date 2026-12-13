@@ -644,7 +644,7 @@ def allowance_table() -> list[dict]:
     return out
 
 
-def apply_allowance_defaults(lines: list[dict], project_type: str, flags: list[str], sqft=None) -> Decimal:
+def apply_allowance_defaults(lines: list[dict], project_type: str, flags: list[str], sqft=None, gates: dict | None = None) -> Decimal:
     """Fill blank lines with the mid default. Returns the dollars added.
 
     One architect fee matches the project type. Liquefaction, flood, and hillside are filled only when that flag is on.
@@ -667,6 +667,8 @@ def apply_allowance_defaults(lines: list[dict], project_type: str, flags: list[s
         "duplex": "custom",
     }.get(kind, "room addition")
     flags_l = {flag.lower() for flag in flags or []}
+    gates = gates or {}
+    drawn = bool(gates.get("plans_already_drawn"))
 
     def fill(line: dict, row: dict, extra: str = "", amount: Decimal | None = None) -> None:
         nonlocal added
@@ -690,16 +692,33 @@ def apply_allowance_defaults(lines: list[dict], project_type: str, flags: list[s
             continue
         name = (line.get("item") or "").lower()
         if name.startswith("sprinkler system cost") and "small adu" in name:
+            if gates.get("sprinklers") != "on":
+                if gates.get("sprinklers") == "confirm":
+                    line["assumption"] = "Plans are ambiguous on sprinklers. Confirm before pricing. Not entered as zero. " + (line.get("assumption") or "")
+                continue
             row = table.get("Fire sprinklers, NFPA 13D, small ADU 400-800 sf")
             if row and kind in {"adu", "duplex", "addition"}:
-                fill(line, row, "Maryland per-sf figure is not used. The addition/duplex sprinkler rule is still unpublished. ")
+                fill(line, row, "On because the plans show sprinklers. ")
             continue
         if name.startswith("architect") and architect_token in name:
+            if drawn:
+                line["amount"] = Decimal(0)
+                line["status"] = "priced"
+                line["allowance"] = True
+                line["in_total"] = True
+                line["assumption"] = "Plans already drawn. Design cost is already incurred, so this allowance is $0. Turn the toggle off to price a new design."
+                continue
+            if gates.get("architect") != "on":
+                continue
             row = table.get(architect_row)
             if row:
                 fill(line, row)
             continue
         if name.startswith("structural engineer - per project"):
+            if gates.get("structural") != "on":
+                if gates.get("structural") == "confirm":
+                    line["assumption"] = "Plans mention calcs but do not show an engineer stamp or S-sheet. Confirm. Not priced. " + (line.get("assumption") or "")
+                continue
             row = table.get("Structural engineering per project")
             if row:
                 fill(line, row)

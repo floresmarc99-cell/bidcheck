@@ -401,9 +401,34 @@
       <label><input type="checkbox" name="condition_hillside" value="1" {% if 'hillside' in (cost_saved.conditions or []) %}checked{% endif %}> Hillside</label>
       <label><input type="checkbox" name="condition_flood" value="1" {% if 'flood' in (cost_saved.conditions or []) %}checked{% endif %}> Flood</label>
       <label><input type="checkbox" name="condition_demolition" value="1" {% if 'demolition' in (cost_saved.conditions or []) %}checked{% endif %}> Demolition and hazmat</label>
+      <label><input type="checkbox" name="plans_already_drawn" value="1" {% if cost_saved.plans_already_drawn == '1' or (cost_saved.plans_already_drawn != '0' and job_cost.gates and job_cost.gates.plans_already_drawn) %}checked{% endif %}> Plans already drawn (architect allowance $0)</label>
+      {% for key, label in [('sprinklers','Sprinklers'), ('structural','Structural engineering'), ('survey','Survey'), ('soils','Soils'), ('demolition','Demolition')] %}
+      {% set choice = cost_saved.get('scope_' ~ key, '') %}
+      <label>{{ label }}
+        <select name="scope_{{ key }}">
+          <option value="" {% if not choice %}selected{% endif %}>From the plans</option>
+          <option value="on" {% if choice == 'on' %}selected{% endif %}>On</option>
+          <option value="off" {% if choice == 'off' %}selected{% endif %}>Off</option>
+        </select>
+      </label>
+      {% endfor %}
+      <h3>Equipment rentals</h3>
+      <p>These stay out of the construction direct. I own this sets the rental to $0. A blank day count stays blank.</p>
+      <div class="table-wrap">
+      <table>
+        <tr><th>Machine</th><th>Rental</th><th></th></tr>
+        {% for line in job_cost.lines if line.category == 'equipment_rental' %}
+        <tr>
+          <td>{{ line.item }}{% if line.assumption %}<br><small class="muted">{{ line.assumption }}</small>{% endif %}</td>
+          <td class="num">{% if line.owned %}$0.00{% elif line.amount_text %}{{ line.amount_text }}{% else %}—{% endif %}</td>
+          <td><label><input type="checkbox" name="own:{{ line.rental_key }}" value="1" {% if line.owned %}checked{% endif %}> I own this</label></td>
+        </tr>
+        {% endfor %}
+      </table>
+      </div>
       <button type="submit">Update cost book</button>
     </form>
-    <p>Direct {{ job_cost.direct_text }}. Bid {{ job_cost.bid_text }}.</p>
+    <p>Direct {{ job_cost.direct_text }}. Construction bid {{ job_cost.bid_without_rentals_text or job_cost.bid_text }}. Equipment rentals {{ job_cost.rental_total_text or '$0.00' }}. Bid with rentals {{ job_cost.bid_with_rentals_text or job_cost.bid_text }}.</p>
     <div class="table-wrap">
     <table>
       <tr><th>Line</th><th>Amount</th><th>Status</th><th>Source</th></tr>
@@ -431,6 +456,17 @@
     <p>Overhead, contingency, and profit are the percentages on Bid Defaults. They replace the cited margin.</p>
     {% else %}
     <p>Your percentages are blank until you type them in Settings. They are not a published rate.</p>
+    {% endif %}
+    {% if job_cost.margin_bids %}
+    <div class="table-wrap">
+    <table>
+      <tr><th>Margin</th><th>Construction bid</th></tr>
+      {% for row in job_cost.margin_bids %}
+      <tr><td>{{ row.label }}</td><td class="num">{{ row.bid_text }}</td></tr>
+      {% endfor %}
+      <tr><td>Custom company percents</td><td class="num">{% if markup_mode == 'custom' and waterfall %}{{ money(waterfall.bid_cents) }}{% else %}Use Bid Defaults{% endif %}</td></tr>
+    </table>
+    </div>
     {% endif %}
     {% if waterfall %}
       <div class="table-wrap">

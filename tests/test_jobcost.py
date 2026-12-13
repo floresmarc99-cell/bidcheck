@@ -75,7 +75,7 @@ def test_sub_rates_and_roofing_are_line_items():
 def test_finish_level_changes_the_total_and_high_is_an_allowance():
     bids = {}
     for tier in ("basic", "mid", "high"):
-        sheet = _sheet(include_finish=True, finish=tier, sqft="545")
+        sheet = _sheet(include_finish=True, finish=tier, sqft="545", finish_qty={"Flooring": "100", "Paint": "100", "Tile": "100"})
         bids[tier] = sheet["bid"]
         if tier == "high":
             assert any(line["allowance"] for line in sheet["lines"] if line.get("in_total"))
@@ -94,8 +94,7 @@ def test_soft_costs_leave_missing_fees_blank():
     hers = next(line for line in sheet["lines"] if line["item"].startswith("ECC (HERS)"))
     assert hers["amount"] == Decimal(400)
     sprinkler = next(line for line in sheet["lines"] if "small ADU" in line["item"])
-    assert sprinkler["amount"] == Decimal("8000")
-    assert sprinkler["allowance"] is True
+    assert sprinkler["amount"] is None
     rule = next(line for line in sheet["lines"] if "sprinkler rule" in line["item"].lower())
     assert rule["amount"] is None
 
@@ -125,8 +124,14 @@ def test_sample_waterfall_against_the_actual_bid():
     duplex = jobs["2,726 sf duplex"]
     assert addition["before_psf"].quantize(Decimal("0.01")) == Decimal("243.90")
     assert duplex["before_psf"].quantize(Decimal("0.01")) == Decimal("231.72")
-    assert addition["after_psf"].quantize(Decimal("0.01")) == Decimal("423.55")
-    assert duplex["after_psf"].quantize(Decimal("0.01")) == Decimal("353.77")
+    assert addition["after_psf"].quantize(Decimal("0.01")) == Decimal("307.56")
+    assert duplex["after_psf"].quantize(Decimal("0.01")) == Decimal("293.27")
+    assert addition["rental_total"] == Decimal("874")
+    assert duplex["rental_total"] == Decimal("1748")
+    margins = {row["key"]: row["psf"].quantize(Decimal("0.01")) for row in addition["margins"]}
+    assert margins["15"] == Decimal("253.65")
+    assert margins["20"] == Decimal("269.50")
+    assert margins["29.9"] == Decimal("307.56")
     assert addition["actual_psf"].quantize(Decimal("0.01")) == Decimal("320.00")
     assert any(row["amount"] == "" for row in addition["allowances"])
     assert all(row["amount"] != "0" or True for row in addition["allowances"])

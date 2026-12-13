@@ -80,6 +80,11 @@
     <input name="gl_on_job" value="{{ insurance.gl_on_job or '' }}" inputmode="decimal" placeholder="blank = needs a quote">
   </label>
   <p class="muted">{{ cited.gl_label }}</p>
+  <h2>Equipment I own</h2>
+  <p>Checked machines cost $0 rental on a job. A job can change that. Rentals are not part of the construction direct. No owned-equipment operating rate was published, so none is added.</p>
+  {% for item in rentals %}
+  <label><input type="checkbox" name="own:{{ item.key }}" value="1" {% if item.key in owned_equipment %}checked{% endif %}> I own this: {{ item.label }}</label>
+  {% endfor %}
   <h2>Calibration</h2>
   <p>After 3 completed jobs have per-trade actuals, a job can show a per-trade factor. It stays off on that job until you check Apply calibration there. It is not applied on its own, and it is not on the client proposal.</p>
   <label><input type="checkbox" name="offer_calibration" value="1" {% if user.offer_calibration %}checked{% endif %}> Offer calibration from completed jobs</label>

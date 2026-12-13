@@ -141,7 +141,20 @@ def test_allowance_mid_is_editable_and_not_applied_to_a_rule():
         "mobilization": False,
     }, {"markup_mode": "cited"})
     plans = next(line for line in sheet["lines"] if "room addition" in line["item"].lower())
-    assert plans["amount"] == Decimal("11500")
-    assert plans["allowance"] is True
+    assert plans["amount"] is None
+    drawn = estimate_job({
+        "project_type": "addition",
+        "sqft": "545",
+        "base_direct": "0",
+        "include_subs": False,
+        "include_finish": False,
+        "include_energy": False,
+        "list_allowances": True,
+        "estimate_missing": False,
+        "mobilization": False,
+        "plans_already_drawn": "1",
+    }, {"markup_mode": "cited"})
+    drawn_plans = next(line for line in drawn["lines"] if "room addition" in line["item"].lower())
+    assert drawn_plans["amount"] == Decimal(0)
     interior = next(line for line in sheet["lines"] if "interior remodel" in line["item"].lower())
     assert interior["amount"] is None
